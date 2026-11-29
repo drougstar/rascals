@@ -692,7 +692,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const CFG = { n: 3, recap: true, fx: true, sound: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0 })) };
+  const CFG = { n: 3, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -1185,7 +1185,7 @@
     'Preparation round': 'Hazırlık turu', 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.': 'İlk turda kimse kapı açmaz: herkes eşyalarını bedavaya kuşanır ve hazırlanır. Kapalıyken ilk turdan itibaren kapı açılır.',
     'The first round is for getting ready: gear goes on for free and nobody opens a door.': 'İlk tur hazırlık içindir: eşyalar bedavaya kuşanılır ve kimse kapı açmaz.',
     '<h2>{}, get ready</h2><p>This is the preparation round: nobody opens a door yet. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Hand limit is {}.</p>{}': '<h2>{0}, hazırlan</h2><p>Bu hazırlık turu: henüz kimse kapı açmıyor. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. El sınırı {1}.</p>{2}',
-    'Speed: {}': 'Hız: {0}', 'Relaxed': 'Sakin', 'Normal': 'Normal', 'Quick': 'Hızlı', 'Sound: {}': 'Ses: {0}', 'Computer players talk: {}': 'Bilgisayar oyuncuları konuşsun: {0}',
+    'Speed: {}': 'Hız: {0}', 'Relaxed': 'Sakin', 'Normal': 'Normal', 'Quick': 'Hızlı', 'Sound: {}': 'Ses: {0}', 'Voices: {}': 'Seslendirme: {0}', 'Computer players talk: {}': 'Bilgisayar oyuncuları konuşsun: {0}',
     'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must be held two rounds longer.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da iki tur daha uzun taşınmalıdır.',
     'No more cards': 'Başka kart yok', '<h2>{}, play a card in your duel?</h2>{}<p>{} Play cards from your hand one after another, then say you are done. {}{}</p>{}': '<h2>{0}, düellonda kart oynayacak mısın?</h2>{1}<p>{2} Elinden kartları art arda oyna, sonra bitirdiğini söyle. {3}{4}</p>{5}',
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
@@ -1438,6 +1438,7 @@
   function levelUp(p, n, byFight) {
     p.level = Math.min(byFight ? 10 : 9, p.level + n);
     if (p.level >= 10) win(S.players.indexOf(p), 'level');
+    bark(S.players.indexOf(p), 'levelUp', false, 0.3);
   }
   function gainGold(p, n) {
     p.gold += n;
@@ -1619,7 +1620,7 @@
     S.fight = null; fx('dice', { roll, shown, ok: tot >= 5, by: i });
     if (tot < 5) S.fate = 'caught';
     if (tot >= 5) {
-      say(tl`${p.name} rolls a ${shown} and gets away from the ${m.name}.`);
+      say(tl`${p.name} rolls a ${shown} and gets away from the ${m.name}.`); bark(i, 'flee', false, 0.5);
       const boots = wears(p, 'Boots of Brisk Retreat');
       if (boots) say(tl`${boots.name}: the boots left first.`);
       groupPay(F);
@@ -1894,7 +1895,7 @@
       if (c.en && c.en[0] === 'Just a Ladder') say(tx('It is still just a ladder.'));
     }
     else if (name === 'stash') { const c = take(p, id); p.pack.push(c); say(tl`${p.name} puts the ${c.name} in their backpack, face up.`); }
-    else if (name === 'trip') { const c = take(p, id), n = costOf(p, c); p.energy -= n; F.trip -= 2; F.against.add(i); say(tl`${p.name} drops a ${c.name} in ${P(F.who).name}'s path: -2 to the roll${EC(n)}.`); }
+    else if (name === 'trip') { const c = take(p, id), n = costOf(p, c); p.energy -= n; F.trip -= 2; F.against.add(i); bark(i, 'betray', false, 0.5); say(tl`${p.name} drops a ${c.name} in ${P(F.who).name}'s path: -2 to the roll${EC(n)}.`); }
     else if (name === 'market') {   // swap class or race with a face-up market card; the old one takes its place
       const k = S.market.findIndex(c => c.id === id), c = S.market[k], old = p[c.slot];
       p.gold -= SWAP_GOLD; p[c.slot] = c; S.market[k] = old; p.marketUsed = true; stat('market');
@@ -2012,7 +2013,7 @@
       heal(p, c.eat); say(tl`${p.name} eats the ${c.name} and is back to ${plural(p.hearts, 'heart')}.`);
     }
     else if (name === 'haunt') { p.hauntUsed = true; addBoost(i, x, -2, tx('a haunting')); }
-    else if (name === 'duel') await duel(i, id);
+    else if (name === 'duel') { bark(i, 'taunt', false, 0.5); await duel(i, id); }
     else if (name === 'skill2') {
       const pf = PROFS[p.prof], e = EC(pf.cost2); p.energy -= pf.cost2; p.skillUsed = true; stat('skill2:' + p.prof); fx('skill', { by: i, text: pf.skill2 });
       if (p.prof === 'cook') { S.players.forEach(q => heal(q, 1)); give(p, 1); say(tl`${p.name} lays on a ${pf.skill2}: everyone heals 1 heart, and ${p.name} draws a loot card${e}.`); }
@@ -2061,7 +2062,7 @@
     }
     else if (c.kind === 'quiet') {
       const n = 1 + (trait(p, 'mole') ? 1 : 0), h = c.heal || 1;
-      give(p, n); heal(p, h); say(tl`${p.name} finds the ${c.name}: ${plural(n, 'loot card')} and ${plural(h, 'heart')} back.`);
+      give(p, n); heal(p, h); say(tl`${p.name} finds the ${c.name}: ${plural(n, 'loot card')} and ${plural(h, 'heart')} back.`); bark(i, 'lootFind', false, 0.3);
       if (c.shop && p.gold >= SHOP_GOLD && (await ask(i, 'shop')) === 'buy') { p.gold -= SHOP_GOLD; give(p, 1); say(tl`${p.name} leaves ${SHOP_GOLD} gold on the counter and takes a second loot card.`); }
     }
     else {
@@ -2098,7 +2099,7 @@
       if (a === 'door' || a === 'rest') break;
       await act(i, a);
     }
-    if (a === 'door') { p.opened = true; await door(i); }
+    if (a === 'door') { p.opened = true; bark(i, 'doorKick', false, 0.25); await door(i); }
     for (;;) {
       a = await ask(i, 'end');
       if (a === 'end') break;
@@ -2686,37 +2687,82 @@
     ko: [['Five more minutes...', 'Beş dakika daha...']],
     win: [['I\'d like to thank my gear.', 'Eşyalarıma teşekkür ederim.'], ['Was there ever any doubt?', 'Şüphesi olan var mıydı?']]
   };
+  // Extra remarks that exist only as recordings (voice/manifest.json): no recording in this device's language, no bubble.
+  const BARK_EXTRA = { doorKick: 'door-kick', levelUp: 'level-up', lootFind: 'loot-find', flee: 'flee', betray: 'betray', taunt: 'taunt' };
   const barkAt = {};
-  let barkLast = 0;
+  let barkLast = 0, talkUntil = 0;
   const otherBot = i => { const b = S.players.map((p, k) => k).filter(k => k !== i && !P(k).human && P(k).state !== 'ghost'); return b.length ? b[rnd(b.length)] : -1; };
   function bark(i, key, sure, chance) {   // never a rule and never in the log: only a bubble, and not too often
     if (i == null || i < 0 || !CFG.talk || calm() || !S || !S.players[i] || P(i).human) return;
     const now = Date.now();
-    if (!sure && (now - barkLast < 1500 || now - (barkAt[i] || 0) < 7000 || (chance && Math.random() > chance))) return;
-    barkLast = now; barkAt[i] = now;
-    const line = BARKS[key][rnd(BARKS[key].length)];
-    fx('bark', { by: i, text: line[LANG === 'tr' ? 1 : 0], alt: line[LANG === 'tr' ? 0 : 1] });
+    if (!sure && (now < talkUntil || now - barkLast < 1500 || now - (barkAt[i] || 0) < 7000 || (chance && Math.random() > chance))) return;   // nobody talks over a recording that is still playing
+    // The file name of the line, as the voice brief has it: slow-1, duel-win-2, door-kick. Voices are recorded per race.
+    const set = BARKS[key], race = P(i).race ? avaFile(P(i).race.key) : 'shared', id = k => key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '-' + (k + 1);
+    // a race whose voice is only partly recorded says the lines it has in its own voice, before borrowing the shared one
+    const own = set && VOICE && VOICE[race] && VOICE[race][LANG] ? set.map((x, k) => k).filter(k => VOICE[race][LANG][id(k)]) : [];
+    const n = own.length ? own[rnd(own.length)] : set ? rnd(set.length) : 0, line = set ? id(n) : BARK_EXTRA[key], clip = voiceClip(race, line);
+    if (!set && !clip) return;
+    barkLast = now; barkAt[i] = now; talkUntil = clip && voiceOn() ? now + clip.duration_s * 1000 + 400 : 0;
+    fx('bark', set ? { by: i, text: set[n][LANG === 'tr' ? 1 : 0], alt: set[n][LANG === 'tr' ? 0 : 1], line, race } : { by: i, text: '', alt: '', line, race });
   }
   function showBark(d) {
     const r = rectOf(d.by); if (!r) return;
+    // A recorded line brings its own words (each race says it its own way); without a recording the built-in words are shown.
+    const clip = voiceClip(d.race, d.line), text = clip ? esc(clip.text) : d.text;
+    if (!text) return;
     document.querySelectorAll('#fx .bark').forEach(b => b.remove());   // one remark at a time, so two bubbles never cross
     // The bubble hangs from the speaker's own portrait and stays inside the speaker's own panel: its tail starts at the face,
     // and it is never wider than the panel, so it does not cover another player or the "what just happened" line.
-    const e = spawn('bark', d.text), a = document.querySelector(`.player[data-view="${d.by}"] .ava`), q = a ? a.getBoundingClientRect() : null;
+    const heard = speak(clip, d.by);   // seconds the recording runs, or 0 when nothing is played
+    const e = spawn('bark', text), a = document.querySelector(`.player[data-view="${d.by}"] .ava`), q = a ? a.getBoundingClientRect() : null;
     const left = Math.max(8, q ? q.left + q.width / 2 - 14 : r.left + 12);
     e.style.maxWidth = Math.max(116, Math.min(230, r.right - 4 - left, document.documentElement.clientWidth - 8 - left)) + 'px';
     let top = q ? q.top + q.height * 0.62 : r.top + 30;
     if (q) top -= Math.max(0, Math.min(top + e.offsetHeight - r.bottom, q.height * 0.36));   // a long remark moves up the face a little before it would leave the panel
     e.style.left = left + 'px'; e.style.top = top + 'px';
-    e.style.animationDuration = 3.2 * Math.min(pace(), 1.7) + 's';
-    setTimeout(() => e.remove(), 3300 * Math.min(pace(), 1.7));
+    const secs = Math.max(3.2 * Math.min(pace(), 1.7), heard ? heard + 0.6 : 0);   // the bubble stays for as long as the voice speaks
+    e.style.animationDuration = secs + 's';
+    setTimeout(() => e.remove(), secs * 1000 + 100);
   }
-  // Sound effects are made in code, a few short tones each, so there are no sound files to load.
-  let AC = null;
+  // ----- sound -----
+  // Sound effects and voices are files beside the page: sfx/<id>.mp3, and voice/<language>/<line>.mp3 for the shared voice
+  // with voice/<language>/<race>/<line>.mp3 where a race has a voice of its own. Each folder has a manifest.json that says
+  // what exists, so new recordings only need to be dropped in. Where a file or a whole folder is missing the game still
+  // works: effects fall back to a few tones made in code, and remarks to silent bubbles with the built-in words.
+  let AC = null, VOICE = null, talking = null, talkNo = 0;
+  const SFX = {}, SFX_BUF = {}, VOICE_BUF = new Map(), SOUND_FILE = /^(sfx|voice)\/[\w\-/]+\.mp3$/;
   const SOUND_FOR = { card: 'flip', deal: 'flip', equip: 'flip', skill: 'blip', dice: 'dice', duel: 'clash', burst: 'hit', win: 'win', bark: 'pop' };
-  function wakeSound() { if (!CFG.sound || window.__fast) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+  const loadBuf = url => fetch(url).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('no file'))).then(b => new Promise((ok, no) => AC.decodeAudioData(b, ok, no)));
+  function loadSfx() { if (AC) for (const id in SFX) if (!(id in SFX_BUF)) { SFX_BUF[id] = null; loadBuf(SFX[id]).then(b => { SFX_BUF[id] = b; }).catch(() => { /* this one stays a tone */ }); } }
+  fetch('sfx/manifest.json').then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) for (const s of list) if (s && typeof s.id === 'string' && SOUND_FILE.test(s.file)) SFX[s.id] = s.file; loadSfx(); }).catch(() => { /* no sound files here */ });
+  fetch('voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => { if (m && m.clips && typeof m.clips === 'object') VOICE = m.clips; }).catch(() => { /* no voices here */ });
+  const voiceOn = () => CFG.sound && CFG.voice && !!AC;
+  function voiceClip(race, line) {   // in this device's language: the race's own recording when there is one, the shared voice otherwise
+    if (!VOICE || !line) return null;
+    const pick = r => { const c = VOICE[r] && VOICE[r][LANG] && VOICE[r][LANG][line]; return c && typeof c.text === 'string' && SOUND_FILE.test(c.file) ? c : null; };
+    return pick(race) || pick('shared');
+  }
+  function playBuf(buf, vol, rate) {
+    const s = AC.createBufferSource(), g = AC.createGain();
+    s.buffer = buf; s.playbackRate.value = rate || 1; g.gain.value = vol; s.connect(g); g.connect(AC.destination); s.start();
+    return s;
+  }
+  function hush() { talkNo++; if (talking) { try { talking.stop(); } catch (e) { /* already over */ } talking = null; } }
+  function speak(clip, by) {   // plays a recorded line; the answer is how many seconds it runs
+    hush();
+    if (!clip || !voiceOn() || calm()) return 0;
+    // every seat speaks a touch higher or lower, so two players of one race, or two who share the common voice, do not sound identical
+    const own = clip.file.split('/').length > 3, rate = 1 + ((Number(by) * 3) % 5 - 2) * (own ? 0.015 : 0.035), no = talkNo;
+    const go = buf => { if (no === talkNo && voiceOn()) talking = playBuf(buf, 1, rate); };
+    const had = VOICE_BUF.get(clip.file);
+    if (had) go(had);
+    else loadBuf(clip.file).then(buf => { VOICE_BUF.set(clip.file, buf); if (VOICE_BUF.size > 48) VOICE_BUF.delete(VOICE_BUF.keys().next().value); go(buf); }).catch(() => { /* a silent bubble */ });
+    return (Number(clip.duration_s) || 3) / rate;
+  }
+  function wakeSound() { if (!CFG.sound || window.__fast) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); loadSfx(); } catch (e) { AC = null; } }
   function snd(name) {
     if (!name || !CFG.sound || calm() || !AC) return;
+    if (SFX_BUF[name]) { try { playBuf(SFX_BUF[name], 0.6, 1); } catch (e) { /* no sound on this device */ } return; }
     const t = AC.currentTime;
     const tone = (f, at, dur, type, vol, to) => {
       const o = AC.createOscillator(), g = AC.createGain();
@@ -2775,7 +2821,7 @@
     const e = d.card ? spawn('fly', `<div class="pic">${artFor(d.card)}</div><b>${d.card.name}</b>`) : spawn('fly facedown', backArt('loot'));   // a card nobody may see (a stolen one) travels face down, showing the loot deck's back
     const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, x1 = b.left + b.width / 2, y1 = b.top + Math.min(b.height / 2, 100);
     anim(e, [{ transform: at(x0, y0, 'scale(.3) rotate(-14deg)'), opacity: 0 }, { transform: at(x0, y0, 'scale(.5) rotate(-10deg)'), opacity: 1, offset: 0.12 }, { transform: at(x1, y1, 'scale(1) rotate(4deg)'), opacity: 1, offset: 0.5 }, { transform: at(x1, y1, 'scale(1.06) rotate(0deg)'), opacity: 1, offset: 0.82 }, { transform: at(x1, y1 - 14, 'scale(.9)'), opacity: 0 }], 1250, 'cubic-bezier(.2,.8,.3,1)');
-    if (typeof d.to === 'number' && d.to !== d.by) setTimeout(() => { const hex = d.card && d.card.kind === 'hex'; burst(d.to, hex ? '#b79be0' : SUN, hex ? 'hex-zap' : null); }, 620 * pace());
+    if (typeof d.to === 'number' && d.to !== d.by) setTimeout(() => { const hex = d.card && d.card.kind === 'hex'; burst(d.to, hex ? '#b79be0' : SUN, hex ? 'hex-zap' : null); if (hex) snd('hex-zap'); }, 620 * pace());
   }
   function dealCards(d) {   // face-down cards leave their deck for a player, or for the door's place on the table
     const a = rectOf('deck:' + d.deck), b = rectOf(d.to); if (!a || !b) return;
@@ -2786,7 +2832,7 @@
       setTimeout(() => e.remove(), ms + wait + 60);
     }
     stamp('card-swoosh', 'deck:' + d.deck, { size: 78, dy: -6, ms: 480 });
-    if (d.deck === 'door') stamp('door-creak', 'card', { size: 150, wait: 420, ms: 700 });   // warm light as the door opens
+    if (d.deck === 'door') { stamp('door-creak', 'card', { size: 150, wait: 420, ms: 700 }); setTimeout(() => snd('door-creak'), 300 * pace()); }   // warm light as the door opens
   }
   const PIPS = [[], [[20, 20]], [[11, 11], [29, 29]], [[11, 11], [20, 20], [29, 29]], [[11, 11], [29, 11], [11, 29], [29, 29]], [[11, 11], [29, 11], [20, 20], [11, 29], [29, 29]], [[11, 11], [29, 11], [11, 20], [29, 20], [11, 29], [29, 29]]];
   const dieFace = n => UI_ART.has('die/die-' + n) ? `<img src="rascals-art/web/die/die-${n}.webp" alt="" decoding="sync" draggable="false">` : `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${PIPS[n].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="${INK}"/>`).join('')}</svg>`;
@@ -2838,7 +2884,7 @@
         else if (d.type === 'bark') { showBark(d); wait = 250; }
         else if (d.type === 'equip') { pop(d.by, `<span class="tiny">${artFor(d.card)}</span>`, 'good', 2); stamp('sparkle', d.by, { size: 64, dx: 46, dy: -18, ms: 700 }); }
         else if (d.type === 'skill') { pop(d.by, d.text, 'skill', 2); if (d.snd === 'squeak') stamp('squeak-burst', d.by, { size: innerWidth <= 640 ? 84 : 104 }); }
-        else if (d.type === 'stamp') { stamp(d.id, d.at, { move: d.move, size: d.size }); wait = 520; }
+        else if (d.type === 'stamp') { stamp(d.id, d.at, { move: d.move, size: d.size }); snd(d.id); wait = 520; }
         else if (d.type === 'dice') { rollDie(d); wait = 950; }
         else if (d.type === 'duel') { clash(d); wait = 1150; }
         else if (d.type === 'burst') burst(d.at, d.color);
@@ -2866,7 +2912,7 @@
       if (a.st !== b.st && a.st === 'ghost') stampOn(i, 'ghost-wisp', 'rise', n++);
       if (e && a.h < b.h) e.classList.add('hit');
       if (e && a.lv > b.lv) e.classList.add('up');
-      if (a.h < b.h) snd('hit'); else if (a.lv > b.lv) snd('level'); else if (a.g > b.g) snd('coin');
+      if (a.h < b.h) snd('hit'); else if (a.lv > b.lv) snd('level'); else if (a.lv < b.lv) snd('level-down'); else if (a.h > b.h) snd('heal'); else if (a.g > b.g) snd('coin'); else if (a.g < b.g) snd('coin-loss');
     });
     SNAP = { gen: GEN, list: now };
   }
@@ -3084,7 +3130,7 @@
     // Everything except "who is playing" is folded away until someone opens it, so the start screen stays short.
     // Each heading says the current choice, so nothing has to be opened just to check it.
     const fold = (key, title, note, body) => `<details class="house" data-fold="${key}"${FOLD_OPEN[key] ? ' open' : ''}><summary><span>${title}</span><small>${note}</small></summary><div class="inner">${body}</div></details>`;
-    const optsRow = `<div class="row">${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`;
+    const optsRow = `<div class="row">${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`;
     const dangerFold = fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
       $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` + fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, optsRow) +
@@ -3097,7 +3143,7 @@
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
       `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>${seats}` +
       `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
-      fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${btn('cfg:recap:0', tl`Pause after each computer turn: ${onOff(CFG.recap)}`, 'ghost')}${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`) +
+      fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${btn('cfg:recap:0', tl`Pause after each computer turn: ${onOff(CFG.recap)}`, 'ghost')}${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`) +
       fold('lang', 'Dil · Language', LANG === 'tr' ? 'Türkçe' : 'English', `<div class="row">${btn('cfg:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost')}${btn('cfg:lang:en', 'English', LANG === 'en' ? '' : 'ghost')}</div>`) +
       dangerFold +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
@@ -3457,7 +3503,8 @@
       else if (x === 'recap') CFG.recap = !CFG.recap;
       else if (x === 'fx') CFG.fx = !CFG.fx;
       else if (x === 'pace') CFG.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[CFG.pace];
-      else if (x === 'sound') CFG.sound = !CFG.sound;
+      else if (x === 'sound') { CFG.sound = !CFG.sound; hush(); }
+      else if (x === 'voice') { CFG.voice = !CFG.voice; hush(); }
       else if (x === 'talk') CFG.talk = !CFG.talk;
       else if (x === 'lang') setLang(y);
       else if (x === 'danger') { RULES.danger = Number(y); $('#cardlist').innerHTML = cardListHTML(); }   // the card list shows the monsters at this difficulty
@@ -3468,7 +3515,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
   render();
 })();

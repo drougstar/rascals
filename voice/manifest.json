@@ -1,0 +1,1302 @@
+{
+  "version": 1,
+  "wave": "wave-1",
+  "format": {
+    "codec": "mp3",
+    "sample_rate_hz": 44100,
+    "channels": 1,
+    "bitrate_kbps": 96,
+    "leading_silence_ms": 0,
+    "models": [
+      "gemini-3.8-flash-tts",
+      "gemini-3.8-flash-lite-tts"
+    ]
+  },
+  "path_pattern": {
+    "shared_fallback": "voice/{lang}/{line}.mp3",
+    "by_race": "voice/{lang}/{race}/{line}.mp3"
+  },
+  "races": [
+    "giant",
+    "troll",
+    "goblin",
+    "gnome",
+    "molefolk",
+    "fairy",
+    "skeleton"
+  ],
+  "fallback": "shared",
+  "languages": [
+    "en",
+    "tr"
+  ],
+  "core_lines": [
+    "slow-1",
+    "slow-2",
+    "slow-3",
+    "low-1",
+    "low-2",
+    "big-1",
+    "big-2",
+    "hexed-1",
+    "hexed-2",
+    "duel-win-1",
+    "duel-win-2",
+    "lost-1",
+    "lost-2",
+    "danger-1",
+    "danger-2",
+    "think-1",
+    "think-2",
+    "ko-1",
+    "win-1",
+    "win-2"
+  ],
+  "bonus_lines": [
+    "door-kick",
+    "level-up",
+    "loot-find",
+    "flee",
+    "betray",
+    "taunt"
+  ],
+  "lines": [
+    "slow-1",
+    "slow-2",
+    "slow-3",
+    "low-1",
+    "low-2",
+    "big-1",
+    "big-2",
+    "hexed-1",
+    "hexed-2",
+    "duel-win-1",
+    "duel-win-2",
+    "lost-1",
+    "lost-2",
+    "danger-1",
+    "danger-2",
+    "think-1",
+    "think-2",
+    "ko-1",
+    "win-1",
+    "win-2",
+    "door-kick",
+    "level-up",
+    "loot-find",
+    "flee",
+    "betray",
+    "taunt"
+  ],
+  "coverage": {
+    "shared": {
+      "core_en": "20/20",
+      "core_tr": "20/20",
+      "bonus_en": "4/6",
+      "bonus_tr": "2/6",
+      "core_complete": true,
+      "all_complete": false
+    },
+    "giant": {
+      "core_en": "20/20",
+      "core_tr": "20/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": true,
+      "all_complete": false
+    },
+    "troll": {
+      "core_en": "20/20",
+      "core_tr": "20/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": true,
+      "all_complete": false
+    },
+    "goblin": {
+      "core_en": "20/20",
+      "core_tr": "20/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": true,
+      "all_complete": false
+    },
+    "gnome": {
+      "core_en": "3/20",
+      "core_tr": "6/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": false,
+      "all_complete": false
+    },
+    "molefolk": {
+      "core_en": "1/20",
+      "core_tr": "1/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": false,
+      "all_complete": false
+    },
+    "fairy": {
+      "core_en": "1/20",
+      "core_tr": "1/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": false,
+      "all_complete": false
+    },
+    "skeleton": {
+      "core_en": "1/20",
+      "core_tr": "1/20",
+      "bonus_en": "0/6",
+      "bonus_tr": "0/6",
+      "core_complete": false,
+      "all_complete": false
+    }
+  },
+  "stats": {
+    "packaged_files": 181,
+    "target_files": 416,
+    "pending_files": 235,
+    "total_mb": 8.18,
+    "avg_duration_s": 3.91,
+    "min_duration_s": 0.62,
+    "max_duration_s": 8.26
+  },
+  "clips": {
+    "shared": {
+      "en": {
+        "slow-1": {
+          "file": "voice/en/slow-1.mp3",
+          "text": "Any day now.",
+          "duration_s": 1.95,
+          "size_kb": 23.3
+        },
+        "slow-2": {
+          "file": "voice/en/slow-2.mp3",
+          "text": "I have aged.",
+          "duration_s": 1.53,
+          "size_kb": 18.4
+        },
+        "slow-3": {
+          "file": "voice/en/slow-3.mp3",
+          "text": "Take your time. We only have forever.",
+          "duration_s": 2.88,
+          "size_kb": 34.3
+        },
+        "low-1": {
+          "file": "voice/en/low-1.mp3",
+          "text": "I don't feel so good.",
+          "duration_s": 2.06,
+          "size_kb": 24.5
+        },
+        "low-2": {
+          "file": "voice/en/low-2.mp3",
+          "text": "Is the floor meant to spin?",
+          "duration_s": 3.03,
+          "size_kb": 35.8
+        },
+        "big-1": {
+          "file": "voice/en/big-1.mp3",
+          "text": "I'd like to speak to the dungeon manager.",
+          "duration_s": 2.84,
+          "size_kb": 33.7
+        },
+        "big-2": {
+          "file": "voice/en/big-2.mp3",
+          "text": "That is not in my job description.",
+          "duration_s": 2.52,
+          "size_kb": 30.0
+        },
+        "hexed-1": {
+          "file": "voice/en/hexed-1.mp3",
+          "text": "Rude.",
+          "duration_s": 0.62,
+          "size_kb": 7.7
+        },
+        "hexed-2": {
+          "file": "voice/en/hexed-2.mp3",
+          "text": "I felt that in my wallet.",
+          "duration_s": 2.12,
+          "size_kb": 25.1
+        },
+        "duel-win-1": {
+          "file": "voice/en/duel-win-1.mp3",
+          "text": "Nothing personal. Mostly.",
+          "duration_s": 2.62,
+          "size_kb": 31.2
+        },
+        "duel-win-2": {
+          "file": "voice/en/duel-win-2.mp3",
+          "text": "Same time next round?",
+          "duration_s": 1.49,
+          "size_kb": 18.1
+        },
+        "lost-1": {
+          "file": "voice/en/lost-1.mp3",
+          "text": "I was wearing that!",
+          "duration_s": 1.16,
+          "size_kb": 14.1
+        },
+        "lost-2": {
+          "file": "voice/en/lost-2.mp3",
+          "text": "That was a gift!",
+          "duration_s": 0.87,
+          "size_kb": 10.7
+        },
+        "danger-1": {
+          "file": "voice/en/danger-1.mp3",
+          "text": "Somebody stop them! Not me, I'm busy.",
+          "duration_s": 4.35,
+          "size_kb": 51.4
+        },
+        "danger-2": {
+          "file": "voice/en/danger-2.mp3",
+          "text": "Is nobody going to do anything?",
+          "duration_s": 3.41,
+          "size_kb": 40.4
+        },
+        "think-1": {
+          "file": "voice/en/think-1.mp3",
+          "text": "Hmm...",
+          "duration_s": 0.62,
+          "size_kb": 7.7
+        },
+        "think-2": {
+          "file": "voice/en/think-2.mp3",
+          "text": "Let me see...",
+          "duration_s": 1.61,
+          "size_kb": 19.3
+        },
+        "ko-1": {
+          "file": "voice/en/ko-1.mp3",
+          "text": "Five more minutes...",
+          "duration_s": 3.66,
+          "size_kb": 43.5
+        },
+        "win-1": {
+          "file": "voice/en/win-1.mp3",
+          "text": "I'd like to thank my gear.",
+          "duration_s": 3.2,
+          "size_kb": 38.0
+        },
+        "win-2": {
+          "file": "voice/en/win-2.mp3",
+          "text": "Was there ever any doubt?",
+          "duration_s": 2.09,
+          "size_kb": 24.8
+        },
+        "door-kick": {
+          "file": "voice/en/door-kick.mp3",
+          "text": "Knock knock. Hope nobody's home.",
+          "duration_s": 2.66,
+          "size_kb": 31.5
+        },
+        "level-up": {
+          "file": "voice/en/level-up.mp3",
+          "text": "Ooh, shiny new level. Put it on my resume.",
+          "duration_s": 3.98,
+          "size_kb": 47.1
+        },
+        "loot-find": {
+          "file": "voice/en/loot-find.mp3",
+          "text": "Finders keepers. Don't look at the receipt.",
+          "duration_s": 3.31,
+          "size_kb": 39.2
+        },
+        "flee": {
+          "file": "voice/en/flee.mp3",
+          "text": "Tactical retreat! Totally planned!",
+          "duration_s": 2.18,
+          "size_kb": 26.0
+        }
+      },
+      "tr": {
+        "slow-1": {
+          "file": "voice/tr/slow-1.mp3",
+          "text": "Bugün içinde olur mu?",
+          "duration_s": 1.78,
+          "size_kb": 21.4
+        },
+        "slow-2": {
+          "file": "voice/tr/slow-2.mp3",
+          "text": "Yaşlandım burada.",
+          "duration_s": 1.8,
+          "size_kb": 21.4
+        },
+        "slow-3": {
+          "file": "voice/tr/slow-3.mp3",
+          "text": "Acele etme. Nasılsa sonsuza kadar buradayız.",
+          "duration_s": 3.91,
+          "size_kb": 46.2
+        },
+        "low-1": {
+          "file": "voice/tr/low-1.mp3",
+          "text": "Kendimi pek iyi hissetmiyorum.",
+          "duration_s": 2.92,
+          "size_kb": 34.6
+        },
+        "low-2": {
+          "file": "voice/tr/low-2.mp3",
+          "text": "Zemin hep böyle döner miydi?",
+          "duration_s": 1.88,
+          "size_kb": 22.7
+        },
+        "big-1": {
+          "file": "voice/tr/big-1.mp3",
+          "text": "Zindan müdürüyle görüşmek istiyorum.",
+          "duration_s": 2.02,
+          "size_kb": 24.2
+        },
+        "big-2": {
+          "file": "voice/tr/big-2.mp3",
+          "text": "Bu benim görev tanımımda yok.",
+          "duration_s": 1.89,
+          "size_kb": 22.7
+        },
+        "hexed-1": {
+          "file": "voice/tr/hexed-1.mp3",
+          "text": "Ayıp.",
+          "duration_s": 0.65,
+          "size_kb": 8.0
+        },
+        "hexed-2": {
+          "file": "voice/tr/hexed-2.mp3",
+          "text": "Bunu cüzdanımda hissettim.",
+          "duration_s": 2.42,
+          "size_kb": 28.8
+        },
+        "duel-win-1": {
+          "file": "voice/tr/duel-win-1.mp3",
+          "text": "Kişisel bir şey değil. Çoğunlukla.",
+          "duration_s": 2.67,
+          "size_kb": 31.8
+        },
+        "duel-win-2": {
+          "file": "voice/tr/duel-win-2.mp3",
+          "text": "Gelecek tur aynı saatte?",
+          "duration_s": 1.73,
+          "size_kb": 20.8
+        },
+        "lost-1": {
+          "file": "voice/tr/lost-1.mp3",
+          "text": "O üstümdeydi!",
+          "duration_s": 1.23,
+          "size_kb": 15.0
+        },
+        "lost-2": {
+          "file": "voice/tr/lost-2.mp3",
+          "text": "O hediyeydi!",
+          "duration_s": 1.22,
+          "size_kb": 14.7
+        },
+        "danger-1": {
+          "file": "voice/tr/danger-1.mp3",
+          "text": "Biri durdursun şunu! Ben olmam, meşgulüm.",
+          "duration_s": 3.27,
+          "size_kb": 38.9
+        },
+        "danger-2": {
+          "file": "voice/tr/danger-2.mp3",
+          "text": "Kimse bir şey yapmayacak mı?",
+          "duration_s": 1.58,
+          "size_kb": 19.0
+        },
+        "think-1": {
+          "file": "voice/tr/think-1.mp3",
+          "text": "Hmm...",
+          "duration_s": 0.7,
+          "size_kb": 8.6
+        },
+        "think-2": {
+          "file": "voice/tr/think-2.mp3",
+          "text": "Bir bakalım...",
+          "duration_s": 1.96,
+          "size_kb": 23.6
+        },
+        "ko-1": {
+          "file": "voice/tr/ko-1.mp3",
+          "text": "Beş dakika daha...",
+          "duration_s": 1.27,
+          "size_kb": 15.3
+        },
+        "win-1": {
+          "file": "voice/tr/win-1.mp3",
+          "text": "Eşyalarıma teşekkür ederim.",
+          "duration_s": 1.48,
+          "size_kb": 17.8
+        },
+        "win-2": {
+          "file": "voice/tr/win-2.mp3",
+          "text": "Şüphesi olan var mıydı?",
+          "duration_s": 1.41,
+          "size_kb": 16.8
+        },
+        "door-kick": {
+          "file": "voice/tr/door-kick.mp3",
+          "text": "Tık tık. Umarım kimse yoktur.",
+          "duration_s": 3.03,
+          "size_kb": 36.1
+        },
+        "loot-find": {
+          "file": "voice/tr/loot-find.mp3",
+          "text": "Bulanındır. Fişine hiç bakma.",
+          "duration_s": 2.37,
+          "size_kb": 28.2
+        }
+      }
+    },
+    "giant": {
+      "en": {
+        "slow-1": {
+          "file": "voice/en/giant/slow-1.mp3",
+          "text": "Move, mortal! My patience burns!",
+          "duration_s": 6.71,
+          "size_kb": 79.3
+        },
+        "slow-2": {
+          "file": "voice/en/giant/slow-2.mp3",
+          "text": "Mountains crumble faster than your turn!",
+          "duration_s": 4.63,
+          "size_kb": 54.8
+        },
+        "slow-3": {
+          "file": "voice/en/giant/slow-3.mp3",
+          "text": "Take forever, little worm. Doom waits.",
+          "duration_s": 6.85,
+          "size_kb": 80.8
+        },
+        "low-1": {
+          "file": "voice/en/giant/low-1.mp3",
+          "text": "Even titans bleed... barely!",
+          "duration_s": 6.04,
+          "size_kb": 71.3
+        },
+        "low-2": {
+          "file": "voice/en/giant/low-2.mp3",
+          "text": "Why does the cavern sway?! Stand still!",
+          "duration_s": 6.67,
+          "size_kb": 78.7
+        },
+        "big-1": {
+          "file": "voice/en/giant/big-1.mp3",
+          "text": "Summon the dungeon manager! I will NOT be denied!",
+          "duration_s": 8.01,
+          "size_kb": 94.3
+        },
+        "big-2": {
+          "file": "voice/en/giant/big-2.mp3",
+          "text": "You DARE strike a giant?! Unacceptable!",
+          "duration_s": 5.69,
+          "size_kb": 67.0
+        },
+        "hexed-1": {
+          "file": "voice/en/giant/hexed-1.mp3",
+          "text": "Pathetic magic!",
+          "duration_s": 3.2,
+          "size_kb": 38.0
+        },
+        "hexed-2": {
+          "file": "voice/en/giant/hexed-2.mp3",
+          "text": "A curse?! I will crush your spellbook!",
+          "duration_s": 4.75,
+          "size_kb": 56.0
+        },
+        "duel-win-1": {
+          "file": "voice/en/giant/duel-win-1.mp3",
+          "text": "Kneel! That felt glorious.",
+          "duration_s": 5.56,
+          "size_kb": 65.5
+        },
+        "duel-win-2": {
+          "file": "voice/en/giant/duel-win-2.mp3",
+          "text": "Bring me another challenger! Now!",
+          "duration_s": 4.73,
+          "size_kb": 55.7
+        },
+        "lost-1": {
+          "file": "voice/en/giant/lost-1.mp3",
+          "text": "Drop my relic or face oblivion!",
+          "duration_s": 5.38,
+          "size_kb": 63.7
+        },
+        "lost-2": {
+          "file": "voice/en/giant/lost-2.mp3",
+          "text": "My favorite war trophy! Give it back!",
+          "duration_s": 4.79,
+          "size_kb": 56.6
+        },
+        "danger-1": {
+          "file": "voice/en/giant/danger-1.mp3",
+          "text": "Crush that leader! Someone smaller do it!",
+          "duration_s": 7.08,
+          "size_kb": 83.6
+        },
+        "danger-2": {
+          "file": "voice/en/giant/danger-2.mp3",
+          "text": "Are you fools blind?! Stop them!",
+          "duration_s": 4.62,
+          "size_kb": 54.5
+        },
+        "think-1": {
+          "file": "voice/en/giant/think-1.mp3",
+          "text": "Hmmmm...",
+          "duration_s": 2.51,
+          "size_kb": 29.7
+        },
+        "think-2": {
+          "file": "voice/en/giant/think-2.mp3",
+          "text": "Let me choose who suffers first...",
+          "duration_s": 4.4,
+          "size_kb": 52.0
+        },
+        "ko-1": {
+          "file": "voice/en/giant/ko-1.mp3",
+          "text": "I am not defeated... just resting...",
+          "duration_s": 6.49,
+          "size_kb": 76.5
+        },
+        "win-1": {
+          "file": "voice/en/giant/win-1.mp3",
+          "text": "I WILL NOT BE DENIED! Victory is mine!",
+          "duration_s": 7.37,
+          "size_kb": 86.6
+        },
+        "win-2": {
+          "file": "voice/en/giant/win-2.mp3",
+          "text": "Bow before the mightiest of all!",
+          "duration_s": 4.34,
+          "size_kb": 51.4
+        }
+      },
+      "tr": {
+        "slow-1": {
+          "file": "voice/tr/giant/slow-1.mp3",
+          "text": "Kımılda ölümlü! Sabrım taşıyor!",
+          "duration_s": 6.06,
+          "size_kb": 71.3
+        },
+        "slow-2": {
+          "file": "voice/tr/giant/slow-2.mp3",
+          "text": "Dağlar senin turundan daha hızlı yıkılır!",
+          "duration_s": 5.4,
+          "size_kb": 63.7
+        },
+        "slow-3": {
+          "file": "voice/tr/giant/slow-3.mp3",
+          "text": "İstediğin kadar oyalan. Kıyamet bekler.",
+          "duration_s": 7.57,
+          "size_kb": 89.1
+        },
+        "low-1": {
+          "file": "voice/tr/giant/low-1.mp3",
+          "text": "Devler bile kanar... birazcık!",
+          "duration_s": 6.36,
+          "size_kb": 75.0
+        },
+        "low-2": {
+          "file": "voice/tr/giant/low-2.mp3",
+          "text": "Mağara neden sallanıyor?! Sabit dur!",
+          "duration_s": 5.06,
+          "size_kb": 59.7
+        },
+        "big-1": {
+          "file": "voice/tr/giant/big-1.mp3",
+          "text": "Zindan müdürünü getirin! Bana kimse engel olamaz!",
+          "duration_s": 7.4,
+          "size_kb": 87.2
+        },
+        "big-2": {
+          "file": "voice/tr/giant/big-2.mp3",
+          "text": "Bir deve vurmaya cüret mi ettin?! Kabul edilemez!",
+          "duration_s": 6.54,
+          "size_kb": 77.1
+        },
+        "hexed-1": {
+          "file": "voice/tr/giant/hexed-1.mp3",
+          "text": "Acınası büyü!",
+          "duration_s": 2.54,
+          "size_kb": 30.3
+        },
+        "hexed-2": {
+          "file": "voice/tr/giant/hexed-2.mp3",
+          "text": "Lanet mi?! Büyü kitabını ezerim!",
+          "duration_s": 4.77,
+          "size_kb": 56.3
+        },
+        "duel-win-1": {
+          "file": "voice/tr/giant/duel-win-1.mp3",
+          "text": "Diz çök! Harika hissettirdi.",
+          "duration_s": 6.3,
+          "size_kb": 74.4
+        },
+        "duel-win-2": {
+          "file": "voice/tr/giant/duel-win-2.mp3",
+          "text": "Bana başka rakip getirin! Hemen!",
+          "duration_s": 3.97,
+          "size_kb": 47.1
+        },
+        "lost-1": {
+          "file": "voice/tr/giant/lost-1.mp3",
+          "text": "Eşyamı bırak yoksa yok olursun!",
+          "duration_s": 5.33,
+          "size_kb": 63.1
+        },
+        "lost-2": {
+          "file": "voice/tr/giant/lost-2.mp3",
+          "text": "En sevdiğim ganimetim! Geri ver onu!",
+          "duration_s": 4.68,
+          "size_kb": 55.4
+        },
+        "danger-1": {
+          "file": "voice/tr/giant/danger-1.mp3",
+          "text": "Şu lideri ezin! Benden küçük biri yapsın!",
+          "duration_s": 6.08,
+          "size_kb": 71.6
+        },
+        "danger-2": {
+          "file": "voice/tr/giant/danger-2.mp3",
+          "text": "Kör müsünüz aptallar?! Durdurun şunu!",
+          "duration_s": 4.95,
+          "size_kb": 58.5
+        },
+        "think-1": {
+          "file": "voice/tr/giant/think-1.mp3",
+          "text": "Hmmmm...",
+          "duration_s": 3.68,
+          "size_kb": 43.5
+        },
+        "think-2": {
+          "file": "voice/tr/giant/think-2.mp3",
+          "text": "Önce kimi ezsem acaba...",
+          "duration_s": 4.08,
+          "size_kb": 48.4
+        },
+        "ko-1": {
+          "file": "voice/tr/giant/ko-1.mp3",
+          "text": "Yenilmedim... sadece dinleniyorum...",
+          "duration_s": 6.9,
+          "size_kb": 81.4
+        },
+        "win-1": {
+          "file": "voice/tr/giant/win-1.mp3",
+          "text": "BANA KİMSE ENGEL OLAMAZ! Zafer benim!",
+          "duration_s": 5.16,
+          "size_kb": 60.9
+        },
+        "win-2": {
+          "file": "voice/tr/giant/win-2.mp3",
+          "text": "En kudretlinin önünde eğilin!",
+          "duration_s": 4.7,
+          "size_kb": 55.7
+        }
+      }
+    },
+    "troll": {
+      "en": {
+        "slow-1": {
+          "file": "voice/en/troll/slow-1.mp3",
+          "text": "Heeeey... is it done yet?",
+          "duration_s": 3.5,
+          "size_kb": 41.6
+        },
+        "slow-2": {
+          "file": "voice/en/troll/slow-2.mp3",
+          "text": "Me forgot what game we playing...",
+          "duration_s": 4.71,
+          "size_kb": 55.7
+        },
+        "slow-3": {
+          "file": "voice/en/troll/slow-3.mp3",
+          "text": "No rush! Me like watching paint dry.",
+          "duration_s": 4.4,
+          "size_kb": 52.0
+        },
+        "low-1": {
+          "file": "voice/en/troll/low-1.mp3",
+          "text": "Ooooh... tummy feels funny...",
+          "duration_s": 4.92,
+          "size_kb": 58.2
+        },
+        "low-2": {
+          "file": "voice/en/troll/low-2.mp3",
+          "text": "Whoa... why there two ceilings?",
+          "duration_s": 4.5,
+          "size_kb": 53.3
+        },
+        "big-1": {
+          "file": "voice/en/troll/big-1.mp3",
+          "text": "Uhh... me wanna talk to the big dungeon boss.",
+          "duration_s": 7.21,
+          "size_kb": 84.8
+        },
+        "big-2": {
+          "file": "voice/en/troll/big-2.mp3",
+          "text": "Hey! Nobody told me monster hits BACK!",
+          "duration_s": 4.54,
+          "size_kb": 53.6
+        },
+        "hexed-1": {
+          "file": "voice/en/troll/hexed-1.mp3",
+          "text": "Hey! Mean!",
+          "duration_s": 2.18,
+          "size_kb": 26.0
+        },
+        "hexed-2": {
+          "file": "voice/en/troll/hexed-2.mp3",
+          "text": "Ow! My shiny coins felt that!",
+          "duration_s": 4.11,
+          "size_kb": 48.7
+        },
+        "duel-win-1": {
+          "file": "voice/en/troll/duel-win-1.mp3",
+          "text": "Hehe! Me won! Good smash!",
+          "duration_s": 6.58,
+          "size_kb": 77.4
+        },
+        "duel-win-2": {
+          "file": "voice/en/troll/duel-win-2.mp3",
+          "text": "Wanna smash again next round, buddy?",
+          "duration_s": 3.28,
+          "size_kb": 38.9
+        },
+        "lost-1": {
+          "file": "voice/en/troll/lost-1.mp3",
+          "text": "HEY! That was my favorite shiny!",
+          "duration_s": 4.24,
+          "size_kb": 50.2
+        },
+        "lost-2": {
+          "file": "voice/en/troll/lost-2.mp3",
+          "text": "Aww... goblin grandma gave me that...",
+          "duration_s": 4.94,
+          "size_kb": 58.5
+        },
+        "danger-1": {
+          "file": "voice/en/troll/danger-1.mp3",
+          "text": "Somebody bonk them! Me eating snack!",
+          "duration_s": 4.47,
+          "size_kb": 53.0
+        },
+        "danger-2": {
+          "file": "voice/en/troll/danger-2.mp3",
+          "text": "Uh... we gonna stop them or nah?",
+          "duration_s": 4.35,
+          "size_kb": 51.4
+        },
+        "think-1": {
+          "file": "voice/en/troll/think-1.mp3",
+          "text": "Uhhhh... hmmm...",
+          "duration_s": 2.73,
+          "size_kb": 32.4
+        },
+        "think-2": {
+          "file": "voice/en/troll/think-2.mp3",
+          "text": "Wait... which card has the big number?",
+          "duration_s": 4.63,
+          "size_kb": 54.8
+        },
+        "ko-1": {
+          "file": "voice/en/troll/ko-1.mp3",
+          "text": "Nap time... wake me for snacks...",
+          "duration_s": 5.69,
+          "size_kb": 67.0
+        },
+        "win-1": {
+          "file": "voice/en/troll/win-1.mp3",
+          "text": "WOOHOO! Me best smasher! Where is cake?",
+          "duration_s": 4.99,
+          "size_kb": 58.8
+        },
+        "win-2": {
+          "file": "voice/en/troll/win-2.mp3",
+          "text": "Hehe! Big muscle always wins!",
+          "duration_s": 4.33,
+          "size_kb": 51.1
+        }
+      },
+      "tr": {
+        "slow-1": {
+          "file": "voice/tr/troll/slow-1.mp3",
+          "text": "Heeeey... bitti mi artık?",
+          "duration_s": 5.87,
+          "size_kb": 69.2
+        },
+        "slow-2": {
+          "file": "voice/tr/troll/slow-2.mp3",
+          "text": "Hangi oyunu oynuyoduk unuttum ya...",
+          "duration_s": 5.58,
+          "size_kb": 65.8
+        },
+        "slow-3": {
+          "file": "voice/tr/troll/slow-3.mp3",
+          "text": "Acele etme! Ben zaten duvarı izliyom.",
+          "duration_s": 5.77,
+          "size_kb": 68.0
+        },
+        "low-1": {
+          "file": "voice/tr/troll/low-1.mp3",
+          "text": "Ooooh... karnım bi garip oldu...",
+          "duration_s": 5.02,
+          "size_kb": 59.4
+        },
+        "low-2": {
+          "file": "voice/tr/troll/low-2.mp3",
+          "text": "Vay be... niye iki tavan var?",
+          "duration_s": 6.17,
+          "size_kb": 72.9
+        },
+        "big-1": {
+          "file": "voice/tr/troll/big-1.mp3",
+          "text": "Eee... zindan başı ile görüşmek istiyom.",
+          "duration_s": 6.42,
+          "size_kb": 75.6
+        },
+        "big-2": {
+          "file": "voice/tr/troll/big-2.mp3",
+          "text": "Hey! Canavarın geri vuracağını söylemediler!",
+          "duration_s": 6.59,
+          "size_kb": 77.8
+        },
+        "hexed-1": {
+          "file": "voice/tr/troll/hexed-1.mp3",
+          "text": "Hey! Çok ayıp!",
+          "duration_s": 3.55,
+          "size_kb": 41.9
+        },
+        "hexed-2": {
+          "file": "voice/tr/troll/hexed-2.mp3",
+          "text": "Ayy! Parlak altınlarım bile acıdı!",
+          "duration_s": 6.29,
+          "size_kb": 74.1
+        },
+        "duel-win-1": {
+          "file": "voice/tr/troll/duel-win-1.mp3",
+          "text": "Hehe! Ben kazandım! Güzel vurdum!",
+          "duration_s": 7.97,
+          "size_kb": 94.0
+        },
+        "duel-win-2": {
+          "file": "voice/tr/troll/duel-win-2.mp3",
+          "text": "Gelecek tur yine kapışak mı dostum?",
+          "duration_s": 5.02,
+          "size_kb": 59.4
+        },
+        "lost-1": {
+          "file": "voice/tr/troll/lost-1.mp3",
+          "text": "HEY! O benim en sevdiğim parlak şeydi!",
+          "duration_s": 6.95,
+          "size_kb": 82.0
+        },
+        "lost-2": {
+          "file": "voice/tr/troll/lost-2.mp3",
+          "text": "Ayy... onu bana hediye etmişlerdi...",
+          "duration_s": 5.76,
+          "size_kb": 68.0
+        },
+        "danger-1": {
+          "file": "voice/tr/troll/danger-1.mp3",
+          "text": "Biri şuna vursun! Ben yemek yiyom!",
+          "duration_s": 6.04,
+          "size_kb": 71.3
+        },
+        "danger-2": {
+          "file": "voice/tr/troll/danger-2.mp3",
+          "text": "Eee... şunu durduracak mıyız yoksa?",
+          "duration_s": 6.2,
+          "size_kb": 73.2
+        },
+        "think-1": {
+          "file": "voice/tr/troll/think-1.mp3",
+          "text": "Eeeee... hmmm...",
+          "duration_s": 4.99,
+          "size_kb": 59.1
+        },
+        "think-2": {
+          "file": "voice/tr/troll/think-2.mp3",
+          "text": "Dur bakalım... büyük sayı hangisinde?",
+          "duration_s": 6.78,
+          "size_kb": 79.9
+        },
+        "ko-1": {
+          "file": "voice/tr/troll/ko-1.mp3",
+          "text": "Uyku vakti... yemek gelince uyandır...",
+          "duration_s": 7.89,
+          "size_kb": 92.8
+        },
+        "win-1": {
+          "file": "voice/tr/troll/win-1.mp3",
+          "text": "YAŞASIN! En iyi ben vurdum! Pasta nerde?",
+          "duration_s": 7.0,
+          "size_kb": 82.7
+        },
+        "win-2": {
+          "file": "voice/tr/troll/win-2.mp3",
+          "text": "Hehe! Büyük kas her zaman kazanır!",
+          "duration_s": 6.4,
+          "size_kb": 75.3
+        }
+      }
+    },
+    "goblin": {
+      "en": {
+        "slow-1": {
+          "file": "voice/en/goblin/slow-1.mp3",
+          "text": "Come on, time is gold, pal!",
+          "duration_s": 2.05,
+          "size_kb": 24.5
+        },
+        "slow-2": {
+          "file": "voice/en/goblin/slow-2.mp3",
+          "text": "I'm losing interest rates just sitting here!",
+          "duration_s": 2.07,
+          "size_kb": 24.8
+        },
+        "slow-3": {
+          "file": "voice/en/goblin/slow-3.mp3",
+          "text": "Take your time, I'll just charge you rent!",
+          "duration_s": 3.26,
+          "size_kb": 38.6
+        },
+        "low-1": {
+          "file": "voice/en/goblin/low-1.mp3",
+          "text": "Ugh, I need a cheap healer, fast!",
+          "duration_s": 2.84,
+          "size_kb": 33.7
+        },
+        "low-2": {
+          "file": "voice/en/goblin/low-2.mp3",
+          "text": "Whoa, I see double... double loot?!",
+          "duration_s": 3.33,
+          "size_kb": 39.5
+        },
+        "big-1": {
+          "file": "voice/en/goblin/big-1.mp3",
+          "text": "Who runs this dump? Toss me some gold and we'll call it even, eh?",
+          "duration_s": 4.54,
+          "size_kb": 53.6
+        },
+        "big-2": {
+          "file": "voice/en/goblin/big-2.mp3",
+          "text": "Whoa! That's NOT in our contract!",
+          "duration_s": 2.28,
+          "size_kb": 27.2
+        },
+        "hexed-1": {
+          "file": "voice/en/goblin/hexed-1.mp3",
+          "text": "Cheap shot!",
+          "duration_s": 1.17,
+          "size_kb": 14.1
+        },
+        "hexed-2": {
+          "file": "voice/en/goblin/hexed-2.mp3",
+          "text": "Ow! That's coming out of YOUR pocket!",
+          "duration_s": 2.96,
+          "size_kb": 35.2
+        },
+        "duel-win-1": {
+          "file": "voice/en/goblin/duel-win-1.mp3",
+          "text": "Easy money! Nothing personal, pal!",
+          "duration_s": 3.32,
+          "size_kb": 39.5
+        },
+        "duel-win-2": {
+          "file": "voice/en/goblin/duel-win-2.mp3",
+          "text": "Pleasure doing business! Same time next turn?",
+          "duration_s": 2.43,
+          "size_kb": 29.1
+        },
+        "lost-1": {
+          "file": "voice/en/goblin/lost-1.mp3",
+          "text": "HEY! I stole that fair and square!",
+          "duration_s": 2.39,
+          "size_kb": 28.5
+        },
+        "lost-2": {
+          "file": "voice/en/goblin/lost-2.mp3",
+          "text": "No! That had resale value!",
+          "duration_s": 2.8,
+          "size_kb": 33.4
+        },
+        "danger-1": {
+          "file": "voice/en/goblin/danger-1.mp3",
+          "text": "Stop them! Not me, I'm protecting my pockets!",
+          "duration_s": 3.3,
+          "size_kb": 39.2
+        },
+        "danger-2": {
+          "file": "voice/en/goblin/danger-2.mp3",
+          "text": "Hello?! Anyone gonna sabotage the leader?!",
+          "duration_s": 2.6,
+          "size_kb": 30.9
+        },
+        "think-1": {
+          "file": "voice/en/goblin/think-1.mp3",
+          "text": "Hmmm... let's see...",
+          "duration_s": 1.96,
+          "size_kb": 23.6
+        },
+        "think-2": {
+          "file": "voice/en/goblin/think-2.mp3",
+          "text": "Now how do I profit off this...",
+          "duration_s": 2.34,
+          "size_kb": 27.9
+        },
+        "ko-1": {
+          "file": "voice/en/goblin/ko-1.mp3",
+          "text": "Don't touch my pockets... I'm awake...",
+          "duration_s": 2.93,
+          "size_kb": 34.9
+        },
+        "win-1": {
+          "file": "voice/en/goblin/win-1.mp3",
+          "text": "Easy money, baby! Pay up, losers!",
+          "duration_s": 4.63,
+          "size_kb": 54.8
+        },
+        "win-2": {
+          "file": "voice/en/goblin/win-2.mp3",
+          "text": "Always read the fine print! Hehehe!",
+          "duration_s": 3.33,
+          "size_kb": 39.5
+        }
+      },
+      "tr": {
+        "slow-1": {
+          "file": "voice/tr/goblin/slow-1.mp3",
+          "text": "Hadi ama, vakit nakittir dostum!",
+          "duration_s": 2.06,
+          "size_kb": 24.5
+        },
+        "slow-2": {
+          "file": "voice/tr/goblin/slow-2.mp3",
+          "text": "Burada beklerken faiz kaybediyorum ya!",
+          "duration_s": 2.61,
+          "size_kb": 30.9
+        },
+        "slow-3": {
+          "file": "voice/tr/goblin/slow-3.mp3",
+          "text": "Oyalan oyalan, kira faturası keserim!",
+          "duration_s": 2.71,
+          "size_kb": 32.1
+        },
+        "low-1": {
+          "file": "voice/tr/goblin/low-1.mp3",
+          "text": "Of, bana ucuz bir şifacı lazım, çabuk!",
+          "duration_s": 3.01,
+          "size_kb": 35.8
+        },
+        "low-2": {
+          "file": "voice/tr/goblin/low-2.mp3",
+          "text": "Vay, çift görüyorum... çift ganimet mi?!",
+          "duration_s": 2.96,
+          "size_kb": 35.2
+        },
+        "big-1": {
+          "file": "voice/tr/goblin/big-1.mp3",
+          "text": "Buranın patronu kim ya? Ufak bi anlaşma yaparız, kolay para, he?",
+          "duration_s": 4.59,
+          "size_kb": 54.2
+        },
+        "big-2": {
+          "file": "voice/tr/goblin/big-2.mp3",
+          "text": "Hop! Bu bizim sözleşmede yoktu!",
+          "duration_s": 2.01,
+          "size_kb": 23.9
+        },
+        "hexed-1": {
+          "file": "voice/tr/goblin/hexed-1.mp3",
+          "text": "Ucuz numara!",
+          "duration_s": 1.33,
+          "size_kb": 15.9
+        },
+        "hexed-2": {
+          "file": "voice/tr/goblin/hexed-2.mp3",
+          "text": "Ah! Bunun parasını senden keserim!",
+          "duration_s": 1.97,
+          "size_kb": 23.6
+        },
+        "duel-win-1": {
+          "file": "voice/tr/goblin/duel-win-1.mp3",
+          "text": "Kolay para! Kişisel değil dostum!",
+          "duration_s": 3.4,
+          "size_kb": 40.4
+        },
+        "duel-win-2": {
+          "file": "voice/tr/goblin/duel-win-2.mp3",
+          "text": "Seninle iş yapmak harika! Gelecek tur yine?",
+          "duration_s": 3.06,
+          "size_kb": 36.4
+        },
+        "lost-1": {
+          "file": "voice/tr/goblin/lost-1.mp3",
+          "text": "HEY! Onu alın terimle çaldım ben!",
+          "duration_s": 2.18,
+          "size_kb": 26.0
+        },
+        "lost-2": {
+          "file": "voice/tr/goblin/lost-2.mp3",
+          "text": "Hayır! Onun ikinci el piyasası vardı!",
+          "duration_s": 3.22,
+          "size_kb": 38.3
+        },
+        "danger-1": {
+          "file": "voice/tr/goblin/danger-1.mp3",
+          "text": "Durdurun şunu! Ben değil, cebimi koruyorum!",
+          "duration_s": 2.39,
+          "size_kb": 28.5
+        },
+        "danger-2": {
+          "file": "voice/tr/goblin/danger-2.mp3",
+          "text": "Alo?! Lideri sabote edecek yok mu?!",
+          "duration_s": 2.26,
+          "size_kb": 26.9
+        },
+        "think-1": {
+          "file": "voice/tr/goblin/think-1.mp3",
+          "text": "Hmmm... bakalım...",
+          "duration_s": 2.06,
+          "size_kb": 24.5
+        },
+        "think-2": {
+          "file": "voice/tr/goblin/think-2.mp3",
+          "text": "Bundan nasıl kâr etsem acaba...",
+          "duration_s": 2.07,
+          "size_kb": 24.8
+        },
+        "ko-1": {
+          "file": "voice/tr/goblin/ko-1.mp3",
+          "text": "Cebime dokunmayın... uyanığım...",
+          "duration_s": 2.9,
+          "size_kb": 34.6
+        },
+        "win-1": {
+          "file": "voice/tr/goblin/win-1.mp3",
+          "text": "Kolay para be! Ödeyin bakalım!",
+          "duration_s": 3.56,
+          "size_kb": 42.2
+        },
+        "win-2": {
+          "file": "voice/tr/goblin/win-2.mp3",
+          "text": "Küçük yazıları hep okuyacaksın! Hehehe!",
+          "duration_s": 2.96,
+          "size_kb": 35.2
+        }
+      }
+    },
+    "gnome": {
+      "en": {
+        "slow-1": {
+          "file": "voice/en/gnome/slow-1.mp3",
+          "text": "Tick-tock! My pocketwatch is losing patience!",
+          "duration_s": 3.45,
+          "size_kb": 41.0
+        },
+        "slow-3": {
+          "file": "voice/en/gnome/slow-3.mp3",
+          "text": "Oh, do take all century! I'll file a complaint!",
+          "duration_s": 3.87,
+          "size_kb": 45.6
+        },
+        "big-1": {
+          "file": "voice/en/gnome/big-1.mp3",
+          "text": "Preposterous! That violates section four of the dungeon code!",
+          "duration_s": 5.22,
+          "size_kb": 61.5
+        }
+      },
+      "tr": {
+        "slow-1": {
+          "file": "voice/tr/gnome/slow-1.mp3",
+          "text": "Tik-tak! Cep saatimin sabrı taşıyor!",
+          "duration_s": 2.78,
+          "size_kb": 33.1
+        },
+        "slow-2": {
+          "file": "voice/tr/gnome/slow-2.mp3",
+          "text": "Sakalım adına, beklerken üç icat yaptım!",
+          "duration_s": 2.92,
+          "size_kb": 34.6
+        },
+        "low-1": {
+          "file": "voice/tr/gnome/low-1.mp3",
+          "text": "Eyvah, dişlilerim fazla ısındı...",
+          "duration_s": 2.5,
+          "size_kb": 29.7
+        },
+        "big-1": {
+          "file": "voice/tr/gnome/big-1.mp3",
+          "text": "Saçmalık! Bu zindan yönetmeliğinin dördüncü maddesine aykırı!",
+          "duration_s": 5.79,
+          "size_kb": 68.3
+        },
+        "lost-1": {
+          "file": "voice/tr/gnome/lost-1.mp3",
+          "text": "DURUN! O prototipin patenti bile çıkmamıştı!",
+          "duration_s": 2.9,
+          "size_kb": 34.3
+        },
+        "win-2": {
+          "file": "voice/tr/gnome/win-2.mp3",
+          "text": "Son ondalığına kadar hesaplandı! Elbette!",
+          "duration_s": 3.05,
+          "size_kb": 36.1
+        }
+      }
+    },
+    "molefolk": {
+      "en": {
+        "big-1": {
+          "file": "voice/en/molefolk/big-1.mp3",
+          "text": "Oh dear... excuse me, did the ceiling just move?",
+          "duration_s": 5.1,
+          "size_kb": 60.3
+        }
+      },
+      "tr": {
+        "big-1": {
+          "file": "voice/tr/molefolk/big-1.mp3",
+          "text": "Ay pardon... az önce tavan mı üzerime yürüdü?",
+          "duration_s": 5.7,
+          "size_kb": 67.3
+        }
+      }
+    },
+    "fairy": {
+      "en": {
+        "big-1": {
+          "file": "voice/en/fairy/big-1.mp3",
+          "text": "Excuse me! Who on earth approved this dreadful dungeon?",
+          "duration_s": 4.84,
+          "size_kb": 57.2
+        }
+      },
+      "tr": {
+        "big-1": {
+          "file": "voice/tr/fairy/big-1.mp3",
+          "text": "Pardon da! Bu berbat zindana kim izin verdi acaba?!",
+          "duration_s": 3.98,
+          "size_kb": 47.1
+        }
+      }
+    },
+    "skeleton": {
+      "en": {
+        "big-1": {
+          "file": "voice/en/skeleton/big-1.mp3",
+          "text": "Tell me... is Romulus the Third still the dungeon manager here?",
+          "duration_s": 7.75,
+          "size_kb": 91.2
+        }
+      },
+      "tr": {
+        "big-1": {
+          "file": "voice/tr/skeleton/big-1.mp3",
+          "text": "Söyle bakalım... Üçüncü Romulus hâlâ buranın zindan müdürü mü?",
+          "duration_s": 8.26,
+          "size_kb": 97.3
+        }
+      }
+    }
+  }
+}
