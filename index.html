@@ -113,6 +113,9 @@
   .seat .who2 { font-weight: 800; overflow-wrap: anywhere; }
   .seat small { color: var(--muted); font-weight: 700; }
   .seat button { min-width: 108px; }
+  .seat input { min-width: 0; flex: 1 1 90px; }
+  .seat button.lvl { min-width: 68px; border-color: var(--mustard); color: var(--mustard); }   /* the level of a computer seat: a tap moves it on */
+  @media (max-width: 420px) { .seat button { min-width: 0; padding-left: 10px; padding-right: 10px; } .seat button.lvl { min-width: 58px; } }
   #setup .panel h3 { margin: 8px 0 0; }
   .rules { display: flex; flex-direction: column; gap: 8px; max-width: 62ch; }
   /* the house rules fold away: closed until opened */
@@ -692,7 +695,8 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const CFG = { n: 3, ai: 1, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0 })) };
+  const VERSION = 47;   // goes into every saved game, so results can be told apart by rules version
+  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -1162,7 +1166,8 @@
     "{}'s hand ({} of {})": '{0:gen} eli ({1}/{2})', '<p class="empty">No cards. Go and find some.</p>': '<p class="empty">Kart yok. Git biraz bul.</p>',
     'Name of player {}': '{0}. oyuncunun adı', 'Who is playing?': 'Kim oynuyor?',
     'Two to six players. Humans share this screen and pass it around; computer players fill the other seats.': 'İki ile altı oyuncu. İnsanlar bu ekranı paylaşıp elden ele geçirir; diğer koltukları bilgisayar oyuncuları doldurur.',
-    '{} players': '{0} oyuncu', 'Pause after each computer turn: {}': 'Her bilgisayar turundan sonra dur: {0}', 'Animations: {}': 'Animasyonlar: {0}', 'House rules': 'Ev kuralları', '{} changed': '{0} değişti', 'starting settings': 'başlangıç ayarları', 'Options': 'Seçenekler',
+    '{} players': '{0} oyuncu', 'Pause after each computer turn: {}': 'Her bilgisayar turundan sonra dur: {0}', 'Save finished games: {}': 'Biten oyunları kaydet: {0}',
+    'A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.': 'İçinde insan olan biten oyunlar, sonradan incelemek için kaydedilir: buraya yazılan adlar, herkesin ne oynadığı, sonuç ve oyunun hikâyesi. Sen ya da cihazın hakkında başka hiçbir şey tutulmaz.', 'Animations: {}': 'Animasyonlar: {0}', 'House rules': 'Ev kuralları', '{} changed': '{0} değişti', 'starting settings': 'başlangıç ayarları', 'Options': 'Seçenekler',
     'Switch rules on or off for this table. The balance was tested with the starting settings only.': 'Bu masa için kuralları aç ya da kapat. Denge yalnızca başlangıç ayarlarıyla test edildi.',
     'Back to the starting settings': 'Başlangıç ayarlarına dön', 'Deal the cards': 'Kartları dağıt',
     '{} in the deck': 'Destede {0} adet', 'Door deck: monsters': 'Kapı destesi: canavarlar', 'Door deck: traps and rooms': 'Kapı destesi: tuzaklar ve odalar', 'Loot deck: gear': 'Ganimet destesi: eşyalar',
@@ -1191,7 +1196,7 @@
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
     'Deep dungeon': 'Derin zindan', 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük dört canavar ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
     'Monster matchups': 'Canavar eşleşmeleri', 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.': 'Her canavar, kartında yazdığı gibi bazı mesleklere, sınıflara, ırklara ya da eşyalara karşı daha güçlü ya da daha zayıftır. Kapalıyken her canavar herkes için aynıdır.',
-    'Computer players': 'Bilgisayar oyuncuları', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
+    'Computer players': 'Bilgisayar oyuncuları', "Tap a computer player's level to change it: Beginner, Medium or Hard.": 'Bilgisayar oyuncusunun seviyesine dokunarak değiştir: Acemi, Orta ya da Usta.', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
     'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.': 'Eşyalarını kuşanır, kartlarını oynar ama pek ileriyi düşünmez: dolap çevirmez, başkasının işine pek karışmaz ve isteyen herkese yardım eder.',
     'Plays a solid game: gears up, bargains, and goes after whoever is in front.': 'Sağlam oynar: kuşanır, pazarlık eder ve öndekinin peşine düşer.',
     'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.': 'Gizli hedeflerinin ve Tacın peşinden bilerek gider, kartlarını kazanmak üzere olana saklar ve yardımına fiyat biçer.',
@@ -1406,6 +1411,7 @@
   const after = i => { const o = []; for (let k = 1; k < S.players.length; k++) o.push((i + k) % S.players.length); return o; };
   function say(msg) {
     S.log.unshift(msg); S.said++; if (S.log.length > 60) S.log.pop();
+    if (S.story && S.story.length < 800) S.story.push(msg);   // the whole game, for the saved record
     if (ALT_ON) { (S.alt = S.alt || []).unshift(altOf(msg)); if (S.alt.length > 60) S.alt.pop(); }   // the same line in the other language, for guests who use it
     track();
   }
@@ -3243,7 +3249,7 @@
     let seats = '';
     for (let k = 0; k < CFG.n; k++) {
       const s = CFG.seats[k];
-      seats += `<div class="seat"><span class="no">${k + 1}</span><input type="text" maxlength="18" data-seat="${k}" value="${esc(s.name)}" aria-label="${tl`Name of player ${k + 1}`}">${btn('cfg:kind:' + k, s.human ? tx('Human') : tx('Computer'), 'ghost')}</div>`;
+      seats += `<div class="seat"><span class="no">${k + 1}</span><input type="text" maxlength="18" data-seat="${k}" value="${esc(s.name)}" aria-label="${tl`Name of player ${k + 1}`}">${btn('cfg:kind:' + k, s.human ? tx('Human') : tx('Computer'), 'ghost')}${s.human ? '' : btn('cfg:lvl:' + k, tx(AI[s.ai == null ? 1 : s.ai].name), 'ghost lvl')}</div>`;
     }
     const onOff = on => on ? tx('On') : tx('Off'), changed = RULE_DEFS.filter(r => RULES[r.k] !== r.on).length;
     const rules = RULE_DEFS.map(r => `<div class="rule"><button type="button" data-act="cfg:rule:${r.k}" aria-pressed="${RULES[r.k]}"${RULES[r.k] ? '' : ' class="ghost"'}>${onOff(RULES[r.k])}</button><div><strong>${tx(r.name)}</strong><span>${tx(r.text)}</span></div></div>`).join('');
@@ -3251,20 +3257,23 @@
     // Each heading says the current choice, so nothing has to be opened just to check it.
     const fold = (key, title, note, body) => `<details class="house" data-fold="${key}"${FOLD_OPEN[key] ? ' open' : ''}><summary><span>${title}</span><small>${note}</small></summary><div class="inner">${body}</div></details>`;
     const optsRow = `<div class="row">${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`;
+    const onOffRec = on => on ? tx('On') : tx('Off');
+    // told plainly on the start screen, with its own switch: finished games are saved where the relay lives
+    const recNote = () => ONLINE.supabaseUrl ? `<div class="row">${btn('cfg:rec:0', tl`Save finished games: ${onOffRec(CFG.rec)}`, 'ghost')}</div><p>${tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')}</p>` : '';
     const aiFold = fold('ai', tx('Computer players'), tx(AI[CFG.ai].name), `<div class="row">${AI.map((a, k) => btn('cfg:ai:' + k, tx(a.name), k === CFG.ai ? '' : 'ghost')).join('')}</div><p>${tx(AI[CFG.ai].text)}</p>`);
-    const dangerFold = aiFold + fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
+    const dangerFold = fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
-      $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` + fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, optsRow) +
-        (NET.role === 'host' ? dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
+      $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` + fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, optsRow + recNote()) +
+        (NET.role === 'host' ? aiFold + dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
       return;
     }
     if (FOLD_OPEN.online == null && netKind() && netRecall()) FOLD_OPEN.online = true;   // a room to come back to: show the way in at once
     $('#setup').innerHTML = `<div class="panel">` +
       (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
-      `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>${seats}` +
+      `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>${seats}` + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium or Hard.')}</p>` : '') +
       `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
-      fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${btn('cfg:recap:0', tl`Pause after each computer turn: ${onOff(CFG.recap)}`, 'ghost')}${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`) +
+      fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${btn('cfg:recap:0', tl`Pause after each computer turn: ${onOff(CFG.recap)}`, 'ghost')}${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>` + recNote()) +
       fold('lang', 'Dil · Language', LANG === 'tr' ? 'Türkçe' : 'English', `<div class="row">${btn('cfg:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost')}${btn('cfg:lang:en', 'English', LANG === 'en' ? '' : 'ghost')}</div>`) +
       dangerFold +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
@@ -3432,7 +3441,7 @@
   }
   function netSnap() {   // the game as text: the decks go as counts (nobody may read them), sets go as lists
     return JSON.stringify(S, function (k, v) {
-      if (this === S) { if (k === 'doors' || k === 'loot' || k === 'under' || k === 'origins') return v.length; if (k === 'goals' || k === 'stats' || k === 'track') return undefined; }
+      if (this === S) { if (k === 'doors' || k === 'loot' || k === 'under' || k === 'origins') return v.length; if (k === 'goals' || k === 'stats' || k === 'track' || k === 'story') return undefined; }
       return v instanceof Set ? { $set: [...v] } : v;
     });
   }
@@ -3524,13 +3533,36 @@
     `<div class="seat"><span class="no"></span><input type="text" maxlength="4" data-net="code" value="${esc(NET.codeIn)}" placeholder="${tx('Room code')}" aria-label="${tx('Room code')}" autocapitalize="characters" autocomplete="off">${btn('net:join', tx('Join'), 'ghost')}</div>` +
     (NET.busy ? `<p>${tx('Connecting…')}</p>` : '') + (NET.note ? `<p><b>${NET.note}</b></p>` : '');
 
+  // ----- saved games -----
+  // A finished game with at least one person in it is saved in the relay's project, so that real games can be studied later:
+  // who played what, who won and how, and the story of the game as the log told it. The public key in the page may only add
+  // rows; it cannot read them back. Nothing is saved from a computer-only game, from this computer's own test address, or
+  // when the "Save finished games" option is off. A failed save is ignored: it must never get in the way of playing.
+  function recordGame() {
+    try {
+      if (!CFG.rec || !ONLINE.supabaseUrl || (window.__fast && !window.__recLocal) || NET.role === 'guest' || !S || S.winner == null || S.saved || !S.players.some(p => p.human)) return;
+      if (/^(localhost|127\.|\[::1\])/.test(location.host) && !window.__recLocal) return;
+      S.saved = true;
+      const un = t => String(t).replace(/&(amp|lt|gt|quot|#39);/g, m => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[m]));
+      const en = c => c.en ? c.en[0] : c.name;
+      const data = {
+        lang: LANG, mode: NET.role ? 'online' : 'one screen', secs: Math.round((Date.now() - S.t0) / 1000), rounds: S.round, winner: S.winner, how: S.winHow,
+        ai: CFG.ai, danger: RULES.danger, rules: RULE_DEFS.filter(r => RULES[r.k] !== r.on).map(r => r.k),
+        players: S.players.map((p, i) => ({ name: un(p.name), human: !!p.human, online: !!p.guest, ai: p.human ? null : aiOf(p), prof: p.prof, cls: p.cls && p.cls.key, race: p.race && p.race.key, level: p.level, power: power(p), hearts: p.hearts, gold: p.gold, gear: p.gear.map(en), goals: p.done.map(en), crown: S.crown === i })),
+        stats: S.stats, story: S.story.map(un)
+      };
+      fetch(ONLINE.supabaseUrl + '/rest/v1/games', { method: 'POST', headers: { apikey: ONLINE.supabaseKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ v: VERSION, n: S.players.length, data }) })
+        .then(r => { window.__recLast = r.status; }).catch(() => { window.__recLast = 'failed'; });
+    } catch (e) { /* see above */ }
+  }
+
   // ---------- game ----------
   function start(seats) {
     GEN++; pending = null; VIEW = null; fxReset();
     const g = GEN;
     S = {
       players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownRounds: 0 })),
-      doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0
+      doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0, t0: Date.now(), story: []
     };
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
     refillDoors();   // so the door pile on the table shows its real size from the start
@@ -3565,7 +3597,7 @@
           if (S.turn === 0) S.round++;
         }
       } catch (e) {
-        if (e === OVER) { if (g === GEN) { render(); netPublish(); } return; }   // online, the guests get the winner's screen too
+        if (e === OVER) { if (g === GEN) { render(); netPublish(); recordGame(); } return; }   // online, the guests get the winner's screen too
         if (e !== CANCEL) throw e;
       }
     })();
@@ -3623,6 +3655,7 @@
     if (name === 'cfg') {
       if (x === 'n') CFG.n = Number(y);
       else if (x === 'recap') CFG.recap = !CFG.recap;
+      else if (x === 'rec') CFG.rec = !CFG.rec;
       else if (x === 'fx') CFG.fx = !CFG.fx;
       else if (x === 'pace') CFG.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[CFG.pace];
       else if (x === 'sound') { CFG.sound = !CFG.sound; hush(); }
@@ -3630,6 +3663,7 @@
       else if (x === 'talk') CFG.talk = !CFG.talk;
       else if (x === 'lang') setLang(y);
       else if (x === 'ai') CFG.ai = Number(y);
+      else if (x === 'lvl') { const s = CFG.seats[Number(y)]; s.ai = ((s.ai == null ? 1 : s.ai) + 1) % AI.length; }   // each computer seat has its own level; a tap moves it on
       else if (x === 'danger') { RULES.danger = Number(y); $('#cardlist').innerHTML = cardListHTML(); }   // the card list shows the monsters at this difficulty
       else if (x === 'rule') { const d = RULES.danger; if (y === 'reset') { resetRules(); RULES.danger = d; } else RULES[y] = !RULES[y]; $('#cardlist').innerHTML = cardListHTML(); }   // difficulty has its own section, so resetting the house rules leaves it alone
       else { const s = CFG.seats[Number(y)]; s.human = !s.human; s.name = seatName(Number(y), s.human); }
