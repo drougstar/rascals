@@ -692,7 +692,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const CFG = { n: 3, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0 })) };
+  const CFG = { n: 3, ai: 1, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -833,21 +833,21 @@
     { kind: 'smoke', name: 'Convenient Trapdoor', gold: 100, text: 'Escape a monster fight of yours. No roll needed.', cost: 0, n: 1 }
   ].map(c => Object.assign({ ud: true }, c));
   const GOALS = [
-    { name: 'No Hat, No Problem', text: 'Beat a monster of level 4 or more with nothing on your head.', on: 'winMonster', t: (p, d) => d.m.lvl >= 4 && !p.gear.some(c => c.slot === 'head') },
-    { name: 'Deep Pockets', text: 'End your turn with 700 gold or more.', on: 'endTurn', t: p => p.gold >= 700 },
+    { k: 'nohat', name: 'No Hat, No Problem', text: 'Beat a monster of level 4 or more with nothing on your head.', on: 'winMonster', t: (p, d) => d.m.lvl >= 4 && !p.gear.some(c => c.slot === 'head') },
+    { k: 'gold700', name: 'Deep Pockets', text: 'End your turn with 700 gold or more.', on: 'endTurn', t: p => p.gold >= 700 },
     { name: 'Good Neighbour', text: 'Help another player win a fight.', on: 'helped' },
     { name: 'Pick a Fight', text: 'Win a duel you started.', on: 'winDuel', t: (p, d) => d.started },
     { name: 'Stand Your Ground', text: 'Win a duel someone else started.', on: 'winDuel', t: (p, d) => !d.started },
     { name: 'Brave Sir Runaway', text: 'Escape from a monster of level 6 or more.', on: 'ranAway', t: (p, d) => d.m.lvl >= 6 },
     { name: 'Giant Slayer', text: 'Beat a monster of level 10 or more.', on: 'winMonster', t: (p, d) => d.m.lvl >= 10 },
-    { name: 'Dressed to Kill', text: 'End your turn with gear on your head, body, feet and in your hands.', on: 'endTurn', t: p => ['head', 'body', 'feet', 'hand'].every(s => p.gear.some(c => c.slot === s)) },
-    { name: 'Photo Finish', text: 'Beat a monster by exactly 1.', on: 'winMonster', t: (p, d) => d.margin === 1 },
+    { k: 'dressed', name: 'Dressed to Kill', text: 'End your turn with gear on your head, body, feet and in your hands.', on: 'endTurn', t: p => ['head', 'body', 'feet', 'hand'].every(s => p.gear.some(c => c.slot === s)) },
+    { k: 'photo', name: 'Photo Finish', text: 'Beat a monster by exactly 1.', on: 'winMonster', t: (p, d) => d.margin === 1 },
     { name: 'Spoilsport', text: 'Play a card into a rival\'s monster fight, and they fail it.', on: 'sabotage' },
     { name: 'Nap Time', text: 'Get knocked out.', on: 'ko' },
     { name: 'Clearance Sale', text: 'Sell 3 cards in one turn.', on: 'sold', t: p => p.sold >= 3 },
     { name: 'Both Hands Full', text: 'Beat a monster of level 4 or more while holding a two-handed item.', on: 'winMonster', t: (p, d) => d.m.lvl >= 4 && p.gear.some(c => c.hands === 2) },
     { name: 'Long Live Me', text: 'Start your turn wearing the Crown.', on: 'crownStart' },
-    { name: 'Travelling Light', text: 'End your turn with no cards in hand.', on: 'endTurn', t: p => !p.hand.length },
+    { k: 'nohand', name: 'Travelling Light', text: 'End your turn with no cards in hand.', on: 'endTurn', t: p => !p.hand.length },
     { name: 'Fair and Square', text: 'Beat a monster of level 6 or more with no help and no one-shots.', on: 'winMonster', t: (p, d) => d.m.lvl >= 6 && d.clean },
     { name: 'New Me', text: 'Swap your class or race for a different one at the market.', on: 'swapTrait' }
   ];
@@ -1191,6 +1191,10 @@
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
     'Deep dungeon': 'Derin zindan', 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük dört canavar ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
     'Monster matchups': 'Canavar eşleşmeleri', 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.': 'Her canavar, kartında yazdığı gibi bazı mesleklere, sınıflara, ırklara ya da eşyalara karşı daha güçlü ya da daha zayıftır. Kapalıyken her canavar herkes için aynıdır.',
+    'Computer players': 'Bilgisayar oyuncuları', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
+    'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.': 'Eşyalarını kuşanır, kartlarını oynar ama pek ileriyi düşünmez: dolap çevirmez, başkasının işine pek karışmaz ve isteyen herkese yardım eder.',
+    'Plays a solid game: gears up, bargains, and goes after whoever is in front.': 'Sağlam oynar: kuşanır, pazarlık eder ve öndekinin peşine düşer.',
+    'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.': 'Gizli hedeflerinin ve Tacın peşinden bilerek gider, kartlarını kazanmak üzere olana saklar ve yardımına fiyat biçer.',
     'Difficulty': 'Zorluk', 'Gentle': 'Yumuşak', 'Dangerous': 'Tehlikeli', 'Deadly': 'Ölümcül', 'Difficulty: {}.': 'Zorluk: {0}.', 'against you {}': 'sana karşı {0}',
     'Monsters as printed, and you have 6 hearts. Fights are rarely lost and hardly anyone falls.': 'Canavarlar kartta yazdığı gibi, 6 kalbin var. Dövüşler nadiren kaybedilir, neredeyse kimse yere serilmez.',
     'Monsters are half as strong again and hit 1 heart harder, and you have 5 hearts. Expect to run now and then, and sometimes to fall.': 'Canavarlar bir buçuk kat güçlü ve 1 kalp daha sert vurur; 5 kalbin var. Ara sıra kaçmayı, bazen de yere serilmeyi bekle.',
@@ -2168,14 +2172,93 @@
     if (!best) return null;
     return best.gain >= 2 || (best.gain >= 0 && p.goals.some(g => g.on === 'swapTrait')) ? best.a : null;
   }
+  // ----- three levels of computer player -----
+  // Medium (1) is the player written below. Beginner (0) does the obvious things (gear on, level cards, healing) and little
+  // else. Hard (2) is Medium plus: it works toward its secret goals on purpose, keeps its cards for whoever is closest to
+  // winning, goes for the Crown when the sums say so, sells its way to a level, and puts a price on its help.
+  const AI = [
+    { name: 'Beginner', text: 'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.' },
+    { name: 'Medium', text: 'Plays a solid game: gears up, bargains, and goes after whoever is in front.' },
+    { name: 'Hard', text: 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.' }
+  ];
+  const aiOf = p => p.ai == null ? 1 : p.ai, AI_TUNE = { nerve: 0 };   // AI_TUNE: numbers the balance simulation may try
+  const wants = (p, on) => p.goals.some(g => g.on === on), wantsK = (p, k) => p.goals.some(g => g.k === k);   // one of its open goals
+  // how close a rival is to winning, from what everyone at the table can see: 0 not yet, 3 at the very next chance
+  function threat(k) {
+    const q = P(k); let t = q.level >= 9 ? 3 : q.level >= 8 ? 2 : q.level >= 7 ? 1 : 0;
+    if (q.done.length >= 2) t = Math.max(t, 2);
+    if (S.crown === k) t = Math.max(t, q.crownRounds >= crownNeed() - 1 ? 3 : q.crownRounds >= crownNeed() - 2 ? 2 : 1);
+    return t;
+  }
+  const PROF_PICK = { 2: ['pick', 'cook', 'smith'], 3: ['pick', 'smith', 'bard'], 4: ['pick', 'smith', 'bard'], 5: ['smith', 'pick', 'cook'], 6: ['smith', 'pick', 'cook'] };   // what won most in the simulations, per table size
+  const TRAIT_PICK = { giant: 0.5, berserker: 0.5, mole: 0.3, trickster: 0.3, duelist: 0.3, fairy: 0.2, wizard: 0.2, goblin: -0.2, merchant: -0.3, skeleton: -0.3 };
+  function hardStart(p, kind, opts, ctx) {   // profession: one of the three strongest for this table size; class and race: what suits the opening hand
+    if (kind === 'prof') { const top = (PROF_PICK[S.players.length] || PROF_PICK[4]).filter(k => opts.some(o => o.a === 'prof:' + k)), k = top[[0, 0, 0, 1, 1, 2][rnd(6)] % Math.max(1, top.length)]; return k ? 'prof:' + k : opts[rnd(opts.length)].a; }
+    const best = ctx.cards.slice().sort((a, b) => (originFit(p, b.key) + (TRAIT_PICK[b.key] || 0)) - (originFit(p, a.key) + (TRAIT_PICK[a.key] || 0)))[0];
+    return 'origin:' + best.id;
+  }
+  // what a duel would open at for the challenger, with the one-shots it could still pay for
+  function duelOdds(p, k) {
+    const q = P(k), open = power(p, 'duel') - power(q, 'duel') + (S.crown === k ? CROWN_EDGE : 0) + (trait(p, 'knight') && !trait(q, 'knight') ? 1 : 0);
+    const left = p.energy - (S.crown === k ? CROWN_DUEL_COST : 2);
+    return open + p.hand.filter(c => c.kind === 'boost').map(c => boostValue(p, c)).sort((a, b) => b - a).slice(0, Math.max(0, left)).reduce((s, v) => s + v, 0);
+  }
+  function hardTurn(i, kind, opts) {   // the Hard player's own ideas for its turn; null means "play it as Medium would"
+    const p = P(i), has = a => opts.some(o => o.a === a), rivals = after(i);
+    const hexes = p.hand.filter(c => c.kind === 'hex'), canHex = (c, k) => has(`hex:${c.id}:${k}`) && (c.hex === 'lv' ? P(k).level > 1 : P(k).gear.length > 0);
+    // 1. the Crown. A holder one round from winning has to be challenged now; any holder is worth a duel that opens two ahead.
+    const ck = S.crown;
+    if (ck != null && ck !== i && has('duel:' + ck)) {
+      const q = P(ck), odds = duelOdds(p, ck), urgent = q.crownRounds >= crownNeed() - 1, gh = hexes.find(c => c.hex === 'gear' && canHex(c, ck));
+      // knock their best item off first when that is what turns the duel
+      if (gh && odds < 2 && p.energy - costOf(p, gh) >= CROWN_DUEL_COST && odds + Math.max(0, ...q.gear.map(g => gb(q, g))) >= (urgent ? 1 : 2)) return `hex:${gh.id}:${ck}`;
+      if (odds >= (urgent ? 1 : 2)) return 'duel:' + ck;
+    }
+    // 2. hexes are kept for whoever is closest to winning; with nobody close they wait, unless the hand is full
+    if (hexes.length) {
+      const tk = rivals.slice().sort((a, b) => threat(b) - threat(a) || P(b).level - P(a).level || power(P(b)) - power(P(a)))[0], t = threat(tk);
+      const lv = hexes.find(c => c.hex === 'lv' && canHex(c, tk)), gr = hexes.find(c => c.hex === 'gear' && canHex(c, tk));
+      const late = Math.max(...S.players.map(q => q.level)) >= 5, full = p.hand.length >= handLimit(p);
+      if (lv && (t >= 1 || late || full)) return `hex:${lv.id}:${tk}`;
+      if (gr && (t >= 1 || late || full)) return `hex:${gr.id}:${tk}`;
+    }
+    // 3. a missing slot for "Dressed to Kill" is worth buying at the gear market
+    if (wantsK(p, 'dressed') && S.stall) {
+      const need = ['head', 'body', 'feet', 'hand'].filter(sl => !p.gear.some(c => c.slot === sl) && !p.hand.concat(p.pack).some(c => c.kind === 'gear' && c.slot === sl && canWear(p, c)));
+      const buy = S.stall.filter(c => need.includes(c.slot) && canWear(p, c) && has('buygear:' + c.id)).sort((a, b) => a.gold - b.gold)[0];
+      if (buy) return 'buygear:' + buy.id;
+    }
+    if (kind !== 'end') return null;
+    // 4. secret goals that can simply be done at the end of a turn
+    const sellable = p.hand.concat(p.pack).filter(c => has('sell:' + c.id)), bonus = p.prof === 'tax' ? 100 : 0;
+    const spare = sellable.filter(c => c.kind === 'gear' ? equipGain(p, c) <= 0 : keepValue(p, c) <= 5).sort((a, b) => keepValue(p, a) - keepValue(p, b) || b.gold - a.gold);
+    if (wants(p, 'sold') && spare.length && p.sold + spare.length >= 3) return 'sell:' + spare[0].id;   // Clearance Sale: three sales in one turn
+    if (wantsK(p, 'nohand') && p.hand.length && p.hand.length <= 3 && p.hand.every(c => keepValue(p, c) < 9)) {   // Travelling Light: an empty hand
+      const st = p.hand.find(c => c.kind === 'gear' && has('stash:' + c.id) && (equipGain(p, c) > 0 || c.bonus >= 2));
+      if (st) return 'stash:' + st.id;
+      const c = p.hand.slice().sort((a, b) => keepValue(p, a) - keepValue(p, b))[0];
+      if (has('sell:' + c.id)) return 'sell:' + c.id;
+    }
+    if (wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold < 700) {   // Deep Pockets: 700 gold in hand, without tipping over into a level
+      let sum = p.gold; const plan = [];
+      for (const c of spare.slice().sort((a, b) => b.gold - a.gold)) { if (sum >= 700) break; if (sum + c.gold + bonus < 1000) { sum += c.gold + bonus; plan.push(c); } }
+      if (sum >= 700 && plan.length) return 'sell:' + plan[0].id;
+    }
+    // 5. a level bought with everything it can spare, however many sales that takes
+    if (p.level < 9 && !(wantsK(p, 'gold700') && p.gold >= 700)) {
+      const short = (trait(p, 'merchant') ? MERCHANT_GOLD : 1000) - p.gold;
+      if (spare.length && spare.reduce((n, c) => n + c.gold + bonus, 0) >= short) return 'sell:' + spare.slice().sort((a, b) => b.gold - a.gold)[0].id;
+    }
+    return null;
+  }
   // the gear market, as the computer sees it: buy the item that adds most power, if the price is fair for what it adds
   // (STALL.fair: the gold a computer player will pay per point of power gained)
-  function botStall(p, opts, purse) {
+  function botStall(p, opts, purse, fair) {
     let best = null;
     for (const o of opts) {
       if (!o.a.startsWith('buygear:')) continue;
       const c = S.stall.find(m => m.id === o.card), gain = equipGain(p, c), cost = stallPrice(c);
-      if (cost > purse || gain < 1 || gain * STALL.fair < cost) continue;
+      if (cost > purse || gain < 1 || gain * (fair || STALL.fair) < cost) continue;
       if (!best || gain > best.gain || (gain === best.gain && cost < best.cost)) best = { a: o.a, gain, cost };
     }
     return best ? best.a : null;
@@ -2216,15 +2299,26 @@
     return force || reach >= need ? src[src.length - 1].a : null;
   }
   function botPick(i, kind, opts, ctx) {
-    const p = P(i), F = S.fight;
+    const p = P(i), F = S.fight, easy = aiOf(p) === 0, hard = aiOf(p) === 2;
     const has = a => opts.some(o => o.a === a), find = pre => opts.find(o => o.a.startsWith(pre));
     let o;
-    if (kind === 'prof' || kind === 'origin') return opts[rnd(opts.length)].a;
+    if (kind === 'prof' || kind === 'origin') return hard ? hardStart(p, kind, opts, ctx) : opts[rnd(opts.length)].a;
     if (kind === 'tradeWant') { const t = botTrade(i); return t ? `want:${t.k}:${t.id}` : 'cancel'; }
     if (kind === 'tradeGive') { const t = botTrade(i); return t && t.k === ctx.k && t.id === ctx.card.id ? t.give : 'cancel'; }
+    if (kind === 'tradeAnswer' && easy) return (ctx.item ? ctx.item.gold : ctx.gold) >= ctx.card.gold ? 'accept' : 'refuse';   // counts the coins, not what the item does for the buyer
+    if (kind === 'tradeAnswer' && hard && threat(ctx.from) >= 1) return 'refuse';
     if (kind === 'tradeAnswer') return P(ctx.from).level < 8 && (ctx.item ? worth(p, ctx.item) : ctx.gold) >= worth(p, ctx.card) ? 'accept' : 'refuse';
+    if (kind === 'peek' && easy) return 'keep';
+    if (kind === 'peek' && hard) {   // bury what it cannot beat even with the one-shots in its hand, and traps it has no ladder for
+      const c = ctx.card;
+      if (c.kind === 'trap') return p.gear.some(g => g.notrap) ? 'keep' : 'bury';
+      if (c.kind !== 'monster') return 'keep';
+      const armed = p.hand.filter(h => h.kind === 'boost').map(h => boostValue(p, h)).sort((a, b) => b - a).slice(0, Math.max(0, p.energy - PROFS.lock.cost)).reduce((n, v) => n + v, 0);
+      return c.lvl + matchMod(c, p) + (c.hoa ? p.gear.length : 0) > power(p, 'monster') + armed ? 'bury' : 'keep';
+    }
     if (kind === 'peek') { const c = ctx.card; return c.kind === 'trap' || (c.kind === 'monster' && c.lvl > power(p, 'monster') + 2) ? 'bury' : 'keep'; }
     if (kind === 'takeGear') return opts.slice().sort((a, b) => parseInt(b.label.split('+').pop(), 10) - parseInt(a.label.split('+').pop(), 10))[0].a;
+    if ((kind === 'discard' || kind === 'lose') && easy) return (kind === 'lose' ? 'discard:' : 'sell:') + p.hand[rnd(p.hand.length)].id;
     if (kind === 'discard' || kind === 'lose') return (kind === 'lose' ? 'discard:' : 'sell:') + p.hand.slice().sort((a, b) => keepValue(p, a) - keepValue(p, b))[0].id;
     if (kind === 'helpAccept') return 'accept';
     if (kind === 'shop') return p.gold >= 2 * SHOP_GOLD ? 'buy' : 'no';
@@ -2232,6 +2326,11 @@
       const A = P(F.who), mod = runMod(A) + F.trip;   // the roll needs 5 or more after this
       if (i === F.who) return mod < 4 && (o = find('die:')) ? o.a : 'pass';
       if (mod <= -2) return 'pass';   // already impossible
+      if (easy && Math.random() < 0.85) return 'pass';
+      if (hard) {   // a card against the runner only when the runner is worth stopping
+        if (!(threat(F.who) >= 1 || leader() === F.who || wants(p, 'sabotage'))) return 'pass';
+        return (o = find('trip:') || opts.find(q => q.a.startsWith('die:') && q.a.endsWith(':m'))) ? o.a : 'pass';
+      }
       const hot = A.level >= 6 || leader() === F.who || S.crown === F.who;
       if (F.mood[i] == null) F.mood[i] = Math.random() < (hot ? 0.8 : 0.3);   // decide once per fight whether to meddle
       if (!F.mood[i]) return 'pass';
@@ -2239,6 +2338,13 @@
     }
     if (kind === 'helpOffer') {
       const A = P(F.who);
+      if (easy) return has('price:loot1') && Math.random() < 0.5 ? 'price:loot1' : 'price:free';   // helps whoever asks, even the player about to win
+      if (hard) {   // no help for anyone near a win or about to pick up the Crown; otherwise the best price going
+        const claim = S.crownAwake && S.crown == null, safe = A.level + F.m.up < 10 && threat(F.who) < 2 && !claim;
+        if (safe && wants(p, 'helped')) return has('price:loot1') ? 'price:loot1' : 'price:lootAll';
+        if (!safe || threat(F.who) >= 1 || leader() === F.who) return 'refuse';
+        return has('price:loot2') ? 'price:loot2' : has('price:gold300') ? 'price:gold300' : has('price:loot1') ? 'price:loot1' : 'price:lootAll';
+      }
       if (A.level + F.m.up >= 10 || A.level >= 7 || S.crown === F.who || Math.random() < 0.15) return 'refuse';
       if (has('price:gold300') && Math.random() < 0.4) return 'price:gold300';
       if (F.m.tr >= 3 && Math.random() < 0.4) return 'price:loot2';
@@ -2253,17 +2359,21 @@
       if (p.hearts <= 2 && (o = find('eat:'))) return o.a;
       if (p.hearts <= maxHearts(p) - 2 && (o = find('heal:'))) return o.a;
       if ((o = find('level:'))) return o.a;
-      const g = p.hand.concat(p.pack).filter(c => c.kind === 'gear' && has('equip:' + c.id)).map(c => ({ c, gain: equipGain(p, c) })).sort((a, b) => b.gain - a.gain)[0];
+      const bare = hard && wantsK(p, 'nohat') && p.level <= 6 && !p.gear.some(c => c.slot === 'head');   // "No Hat, No Problem": the hat can wait a few turns
+      const g = p.hand.concat(p.pack).filter(c => c.kind === 'gear' && has('equip:' + c.id) && !(bare && c.slot === 'head')).map(c => ({ c, gain: equipGain(p, c) })).sort((a, b) => b.gain - a.gain)[0];
       if (g && g.gain > 0) return 'equip:' + g.c.id;
+      if (easy && Math.random() < 0.6) return kind === 'end' ? 'end' : has('door') ? 'door' : 'rest';   // most turns a beginner stops at the obvious
+      if (hard && (o = hardTurn(i, kind, opts))) return o;
       const rivals = after(i), top = rivals.slice().sort((a, b) => power(P(b)) - power(P(a)))[0];   // the strongest rival, the one worth hexing
       // other people's backpacks first, then the market and the bank
       const cv = coveted(i);
       if (cv && cv.gain >= 1 && (o = opts.find(q => q.a.startsWith('snatch:') && q.a.endsWith(`:${cv.k}:${cv.c.id}`)))) return o.a;
       if (cv && (cv.gain >= 2 || (cv.gain >= 1 && cv.c.gold <= 300)) && has(`skill2:${cv.k}:${cv.c.id}`)) return `skill2:${cv.k}:${cv.c.id}`;
       if (has('trade') && botTrade(i)) return 'trade';
-      const purse = p.gold - (p.hand.some(c => c.kind === 'bribe') ? BRIBE_GOLD : 0);   // gold not set aside for a bribe
+      const saving = hard && wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold >= 400;   // gold being gathered for "Deep Pockets" is not for spending
+      const purse = saving ? 0 : p.gold - (p.hand.some(c => c.kind === 'bribe') ? BRIBE_GOLD : 0);   // gold not set aside for a bribe
       if (purse >= SWAP_GOLD && (o = botMarket(p, opts))) return o;
-      if ((o = botStall(p, opts, purse))) return o;
+      if ((o = botStall(p, opts, purse, hard && p.level >= 9 ? 9999 : 0))) return o;   // at level 9 gold buys no more levels, so it may as well buy gear
       if ((o = botShake(p, opts, purse))) return o;
       if (purse >= TAX_BUY && has('buyloot') && p.hand.length < handLimit(p)) return 'buyloot';
       // one good spare stays in the backpack as a reserve against duels, theft and hexes; it is not for sale
@@ -2282,7 +2392,7 @@
         const dead = idle.find(c => c !== reserve && c.shelf !== p.turns);
         if (dead) return 'sell:' + dead.id;
       }
-      for (const c of p.hand) if (c.kind === 'hex' && has(`hex:${c.id}:${top}`) && (c.hex === 'lv' ? P(top).level > 1 : P(top).gear.length)) return `hex:${c.id}:${top}`;   // only ever the top rival, and only if the rules allow hexing them
+      if (!hard) for (const c of p.hand) if (c.kind === 'hex' && has(`hex:${c.id}:${top}`) && (c.hex === 'lv' ? P(top).level > 1 : P(top).gear.length)) return `hex:${c.id}:${top}`;   // only ever the top rival, and only if the rules allow hexing them
       // one skill per turn: pick the one that suits the moment
       if (p.prof === 'cook') {
         if (p.hearts <= maxHearts(p) - 2 && has('skill:' + i)) return 'skill:' + i;
@@ -2307,7 +2417,7 @@
         // one-shots it could still pay for after the challenge: challengers start level or behind, so they come armed
         const left = p.energy - (S.crown === k ? CROWN_DUEL_COST : 2);
         const armed = p.hand.filter(c => c.kind === 'boost').map(c => boostValue(p, c)).sort((a, b) => b - a).slice(0, Math.max(0, left)).reduce((s, v) => s + v, 0);
-        if (has('duel:' + k) && open + armed >= DUEL_NERVE) return 'duel:' + k;
+        if (has('duel:' + k) && open + armed >= (easy ? DUEL_NERVE + 3 : hard ? DUEL_NERVE - AI_TUNE.nerve - (wants(p, 'winDuel') ? 1 : 0) : DUEL_NERVE)) return 'duel:' + k;
       }
       if (kind === 'end' && p.level < 9) {   // sell what it can spare when one or two sales buy a level
         const lot = p.hand.filter(c => keepValue(p, c) <= 4 && has('sell:' + c.id)).sort((a, b) => b.gold - a.gold), bonus = p.prof === 'tax' ? 100 : 0;
@@ -2324,11 +2434,13 @@
     if (kind === 'fight') {
       if (p.prof === 'bard' && has('skill2')) return 'skill2';
       if (has('fight')) {
+        if (hard && wantsK(p, 'photo') && sideA(F) - sideB(F) === 6 && (o = find('double:'))) return o.a;   // "Photo Finish": five more for the monster makes it a win by exactly 1, with double loot
         if (sideA(F) - sideB(F) >= 7 && (o = find('double:'))) return o.a;   // far enough ahead to gamble for double loot
         if (p.energy >= 2 && (o = find('group:'))) return o.a;
         return 'fight';
       }
       const need = sideB(F) - sideA(F) + (tieA(F) ? 0 : 1);
+      if (easy && Math.random() < 0.35) return 'run';   // panics
       if ((o = find('spark:')) && p.hand.some(c => c.kind === 'boost')) return o.a;
       if ((o = pickBoost(i, opts, 'a', need, false))) return o;
       const helpers = opts.filter(q => q.a.startsWith('askhelp:')).map(q => Number(q.a.split(':')[1])).filter(k => power(P(k), 'monster') >= need).sort((a, b) => P(a).level - P(b).level);
@@ -2336,6 +2448,7 @@
       // no way to win: hand the monster to the strongest rival it would also beat, lure it away, pay it off, or run
       const dump = opts.filter(q => q.a.startsWith('swap:')).filter(q => power(P(Number(q.a.split(':')[2])), 'monster') < sideB(F)).sort((a, b) => P(Number(b.a.split(':')[2])).level - P(Number(a.a.split(':')[2])).level)[0];
       if (dump) return dump.a;
+      if (hard && wants(p, 'ranAway') && F.m.lvl >= 6 && runMod(p) + F.trip >= 1) return 'run';   // "Brave Sir Runaway": a fair chance to escape something big
       if ((o = find('bribe:')) && F.m.lvl >= 3) return o.a;
       if ((o = find('decoy:'))) return o.a;
       return (o = find('smoke:')) ? o.a : 'run';
@@ -2348,6 +2461,13 @@
         const need = sideA(F) - sideB(F) + (tieA(F) ? 1 : 0), final = A.level + F.m.up >= 10 || (S.crown === F.who && A.crownRounds >= crownNeed() - 1);
         const hot = A.level >= 7 || S.crown === F.who || (leader() === F.who && A.level - p.level >= 2);
         if (need <= 0) return F.played.has(i) && (o = find('group:')) ? o.a : 'pass';   // the monster is ahead already: stop spending
+        if (easy && Math.random() < 0.85) return 'pass';
+        if (hard) {   // everything it has against a fight that would win the game; a measured push against anyone close; nothing otherwise
+          const must = final || threat(F.who) >= 2, care = must || threat(F.who) >= 1 || (S.crownAwake && S.crown == null) || leader() === F.who || wants(p, 'sabotage');
+          if (!care) return F.played.has(i) && (o = find('group:')) ? o.a : 'pass';
+          if ((o = find('stage:'))) return o.a;
+          return pickBoost(i, opts, 'b', need, must) || (must && (o = find('decoy:')) ? o.a : 'pass');
+        }
         if ((o = find('stage:')) && (final || Math.random() < 0.7)) return o.a;   // cheap, and a helped fight is usually one the fighter could not win alone
         if (F.mood[i] == null) F.mood[i] = Math.random() <= (hot ? 0.7 : 0.15);   // decide once per fight whether to meddle
         if (!final && !F.mood[i]) return F.played.has(i) && (o = find('group:')) ? o.a : 'pass';
@@ -3131,7 +3251,8 @@
     // Each heading says the current choice, so nothing has to be opened just to check it.
     const fold = (key, title, note, body) => `<details class="house" data-fold="${key}"${FOLD_OPEN[key] ? ' open' : ''}><summary><span>${title}</span><small>${note}</small></summary><div class="inner">${body}</div></details>`;
     const optsRow = `<div class="row">${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>`;
-    const dangerFold = fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
+    const aiFold = fold('ai', tx('Computer players'), tx(AI[CFG.ai].name), `<div class="row">${AI.map((a, k) => btn('cfg:ai:' + k, tx(a.name), k === CFG.ai ? '' : 'ghost')).join('')}</div><p>${tx(AI[CFG.ai].text)}</p>`);
+    const dangerFold = aiFold + fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
       $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` + fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, optsRow) +
         (NET.role === 'host' ? dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
@@ -3305,7 +3426,7 @@
   }
   function netDrop(id) {   // a guest left: the computer plays on in their seat, so the game does not stop
     const i = S.players.findIndex(p => p.net === id); if (i < 0) return;
-    const p = P(i); p.net = null; p.human = false; S.humans = S.players.filter(q => q.human).length;
+    const p = P(i); p.net = null; p.human = false; p.ai = CFG.ai; S.humans = S.players.filter(q => q.human).length;
     say(tl`${p.name} left; the computer plays on for them.`);
     if (S.prompt && S.prompt.i === i) netAuto(); else draw();
   }
@@ -3408,7 +3529,7 @@
     GEN++; pending = null; VIEW = null; fxReset();
     const g = GEN;
     S = {
-      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownRounds: 0 })),
+      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownRounds: 0 })),
       doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0
     };
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
@@ -3420,6 +3541,7 @@
     say(tl`${plural(S.players.length, 'rascal')} enter the dungeon.` + (RULES.seatGold ? tx(' Later seats start with a little gold for going later.') : ''));
     if (RULES.prep) say(tx('The first round is for getting ready: gear goes on for free and nobody opens a door.'));
     if (RULES.danger !== DANGER_START) say(tl`Difficulty: ${tx(danger().name)}.`);
+    if (CFG.ai !== 1 && seats.some(s => !s.human && s.ai == null)) say(tl`Computer players: ${tx(AI[CFG.ai].name)}.`);
     const changed = RULE_DEFS.filter(r => RULES[r.k] !== r.on);
     if (changed.length) say(tl`House rules: ${changed.map(r => tl`${tx(r.name)} ${RULES[r.k] ? tx('on') : tx('off')}`).join(', ')}.`);
     return (async () => {
@@ -3507,6 +3629,7 @@
       else if (x === 'voice') { CFG.voice = !CFG.voice; hush(); }
       else if (x === 'talk') CFG.talk = !CFG.talk;
       else if (x === 'lang') setLang(y);
+      else if (x === 'ai') CFG.ai = Number(y);
       else if (x === 'danger') { RULES.danger = Number(y); $('#cardlist').innerHTML = cardListHTML(); }   // the card list shows the monsters at this difficulty
       else if (x === 'rule') { const d = RULES.danger; if (y === 'reset') { resetRules(); RULES.danger = d; } else RULES[y] = !RULES[y]; $('#cardlist').innerHTML = cardListHTML(); }   // difficulty has its own section, so resetting the house rules leaves it alone
       else { const s = CFG.seats[Number(y)]; s.human = !s.human; s.name = seatName(Number(y), s.human); }
@@ -3515,7 +3638,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
   render();
 })();
