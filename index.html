@@ -705,7 +705,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 49;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 50;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -728,9 +728,9 @@
     T('cls', 'knight', 'Knight', 'Class. You win ties.'),
     T('cls', 'wizard', 'Wizard', 'Class. You get 1 extra energy every turn after your first.'),
     T('cls', 'duelist', 'Duelist', 'Class. +1 power in duels.'),
-    T('cls', 'medic', 'Medic', 'Class. Heal 1 heart at the start of your turn.'),
+    T('cls', 'medic', 'Hypochondriac', 'Class. Heal 1 heart at the start of your turn.'),   // was Medic, which read as a second job; the key stays
     T('cls', 'berserker', 'Berserker', 'Class. +3 power while you have 3 hearts or fewer.'),
-    T('cls', 'merchant', 'Merchant', 'Class. You buy a level for every 500 gold, not 1,000.'),
+    T('cls', 'merchant', 'Haggler', 'Class. You buy a level for every 500 gold, not 1,000.'),   // was Merchant; the key stays
     T('cls', 'trickster', 'Trickster', 'Class. Not So Fast, Banana Peel and every trick card cost you 1 energy less.'),
     T('race', 'giant', 'Giant', 'Race. Two-handed items take only one of your hands.'),
     T('race', 'fairy', 'Fairy', 'Race. +2 when you roll to run, but you have one heart fewer.'),
@@ -973,9 +973,9 @@
     'Knight': ['Şövalye', 'Sınıf. Beraberlikleri sen kazanırsın.'],
     'Wizard': ['Büyücü', 'Sınıf. İlk turundan sonraki her tur 1 fazla enerji alırsın.'],
     'Duelist': ['Düellocu', 'Sınıf. Düellolarda +1 güç.'],
-    'Medic': ['Hekim', 'Sınıf. Turunun başında 1 kalp iyileş.'],
+    'Hypochondriac': ['Hastalık Hastası', 'Sınıf. Turunun başında 1 kalp iyileş.'],
     'Berserker': ['Gözü Dönmüş', 'Sınıf. 3 ya da daha az kalbin varken +3 güç.'],
-    'Merchant': ['Tüccar', 'Sınıf. Seviyeyi 1.000 değil, her 500 altına alırsın.'],
+    'Haggler': ['Pazarlıkçı', 'Sınıf. Seviyeyi 1.000 değil, her 500 altına alırsın.'],
     'Trickster': ['Düzenbaz', 'Sınıf. Ağır Ol Bakalım, Muz Kabuğu ve bütün hile kartları sana 1 enerji ucuza gelir.'],
     'Giant': ['Dev', 'Irk. İki elle tutulan eşyalar yalnızca tek elini kaplar.'],
     'Fairy': ['Peri', 'Irk. Kaçmak için attığın zara +2, ama bir kalbin eksik.'],
@@ -1319,23 +1319,23 @@
   const MATCH = {
     'Damp Sock Golem': { f: p => p.gear.some(c => c.slot === 'feet') ? -1 : 1, en: '-1 if you wear something on your feet, +1 if you do not.', tr: 'Ayağında bir şey varsa -1, yoksa +1.' },
     'Apprentice Mimic': { f: p => p.prof === 'lock' ? -2 : 0, en: '-2 against a Locksmith.', tr: 'Çilingire karşı -2.' },
-    'Passive-Aggressive Ghost': { f: p => trait(p, 'skeleton') ? -2 : trait(p, 'medic') ? 2 : 0, en: '-2 against a Skeleton, +2 against a Medic.', tr: 'İskelete karşı -2, Hekime karşı +2.' },
+    'Passive-Aggressive Ghost': { f: p => trait(p, 'skeleton') ? -2 : trait(p, 'medic') ? 2 : 0, en: '-2 against a Skeleton, +2 against a Hypochondriac.', tr: 'İskelete karşı -2, Hastalık Hastasına karşı +2.' },
     'Tax Imp': { f: p => p.prof === 'tax' ? -9 : Math.floor(p.gold / 300), en: '+1 for every 300 gold you hold. -9 against a Tax Collector.', tr: 'Elindeki her 300 altın için +1. Vergi Tahsildarına karşı -9.' },
     'Goose of Unusual Malice': { f: p => trait(p, 'knight') ? 3 : trait(p, 'trickster') ? -2 : 0, en: '+3 against a Knight, -2 against a Trickster.', tr: 'Şövalyeye karşı +3, Düzenbaza karşı -2.' },
     'Sentient Soup': { f: p => p.prof === 'cook' ? -4 : 0, en: '-4 against a Cook. It is only soup.', tr: 'Aşçıya karşı -4. Alt tarafı çorba.' },
-    'Bureaucrat Lich': { f: p => trait(p, 'merchant') ? -3 : trait(p, 'berserker') ? 2 : 0, en: '-3 against a Merchant, +2 against a Berserker.', tr: 'Tüccara karşı -3, Gözü Dönmüşe karşı +2.' },
+    'Bureaucrat Lich': { f: p => trait(p, 'merchant') ? -3 : trait(p, 'berserker') ? 2 : 0, en: '-3 against a Haggler, +2 against a Berserker.', tr: 'Pazarlıkçıya karşı -3, Gözü Dönmüşe karşı +2.' },
     'Karaoke Banshee': { f: p => p.prof === 'bard' ? -4 : 0, en: '-4 against a Bard, who knows the song.', tr: 'Ozana karşı -4; şarkıyı bilir.' },
     'Mimic with Imposter Syndrome': { f: p => p.prof === 'pick' ? -3 : 0, en: '-3 against a Pickpocket.', tr: 'Yankesiciye karşı -3.' },
     'Gelatinous Accountant': { f: p => p.prof === 'tax' ? -3 : Math.floor(p.gold / 400), en: '+1 for every 400 gold you hold. -3 against a Tax Collector.', tr: 'Elindeki her 400 altın için +1. Vergi Tahsildarına karşı -3.' },
-    'Horde of Unpaid Interns': { f: p => trait(p, 'merchant') ? 3 : p.prof === 'smith' ? -3 : 0, en: '+3 against a Merchant, -3 against a Blacksmith.', tr: 'Tüccara karşı +3, Demirciye karşı -3.' },
+    'Horde of Unpaid Interns': { f: p => trait(p, 'merchant') ? 3 : p.prof === 'smith' ? -3 : 0, en: '+3 against a Haggler, -3 against a Blacksmith.', tr: 'Pazarlıkçıya karşı +3, Demirciye karşı -3.' },
     'Ogre with Opinions': { f: p => trait(p, 'gnome') || trait(p, 'fairy') ? 3 : trait(p, 'giant') ? -3 : 0, en: '+3 against a Gnome or a Fairy, -3 against a Giant.', tr: 'Cüceye ya da Periye karşı +3, Deve karşı -3.' },
     'Chandelier Kraken': { f: p => p.gear.filter(c => c.slot === 'feet').reduce((s, c) => s + gb(p, c), 0) + (trait(p, 'giant') ? 2 : 0) - (trait(p, 'mole') ? 3 : 0), en: 'What you wear on your feet does not count. +2 against a Giant, -3 against Molefolk.', tr: 'Ayağına giydiklerin sayılmaz. Deve karşı +2, Köstebekgile karşı -3.' },
-    'Moth-Eaten Vampire': { f: p => trait(p, 'skeleton') ? -4 : trait(p, 'medic') ? -2 : trait(p, 'fairy') ? 2 : 0, en: '-4 against a Skeleton, -2 against a Medic, +2 against a Fairy.', tr: 'İskelete karşı -4, Hekime karşı -2, Periye karşı +2.' },
+    'Moth-Eaten Vampire': { f: p => trait(p, 'skeleton') ? -4 : trait(p, 'medic') ? -2 : trait(p, 'fairy') ? 2 : 0, en: '-4 against a Skeleton, -2 against a Hypochondriac, +2 against a Fairy.', tr: 'İskelete karşı -4, Hastalık Hastasına karşı -2, Periye karşı +2.' },
     'Homeowners Hydra': { f: p => trait(p, 'goblin') ? 2 : 0, en: '+2 against a Goblin.', tr: 'Gobline karşı +2.' },
     'Dragon on a Diet': { f: p => trait(p, 'troll') || trait(p, 'giant') ? 4 : trait(p, 'skeleton') ? -3 : trait(p, 'fairy') ? -2 : 0, en: '+4 against a Troll or a Giant, -3 against a Skeleton, -2 against a Fairy.', tr: 'Trole ya da Deve karşı +4, İskelete karşı -3, Periye karşı -2.' },
     'The Landlord': { f: p => p.pack.length * 2 - (trait(p, 'mole') ? 3 : 0), en: '+2 for every item in your backpack. -3 against Molefolk.', tr: 'Çantandaki her eşya için +2. Köstebekgile karşı -3.' },
     'Elder Thing from Accounts': { f: p => trait(p, 'trickster') ? -3 : trait(p, 'wizard') ? 3 : 0, en: '-3 against a Trickster, +3 against a Wizard.', tr: 'Düzenbaza karşı -3, Büyücüye karşı +3.' },
-    'Grandmother, Final Form': { f: p => trait(p, 'berserker') ? 3 : trait(p, 'medic') ? -3 : 0, en: '+3 against a Berserker, -3 against a Medic.', tr: 'Gözü Dönmüşe karşı +3, Hekime karşı -3.' }
+    'Grandmother, Final Form': { f: p => trait(p, 'berserker') ? 3 : trait(p, 'medic') ? -3 : 0, en: '+3 against a Berserker, -3 against a Hypochondriac.', tr: 'Gözü Dönmüşe karşı +3, Hastalık Hastasına karşı -3.' }
   };
   const matchOf = m => RULES.match ? MATCH[m.en ? m.en[0] : m.name] : null;
   const matchMod = (m, p) => { const x = matchOf(m); return x ? x.f(p) : 0; };
