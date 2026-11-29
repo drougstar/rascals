@@ -79,6 +79,7 @@
   .ticker { display: block; width: 100%; text-align: left; background: var(--felt-deep); color: var(--paper); border: 2px solid var(--felt-line); border-radius: 10px; padding: 8px 12px; font-weight: 700; font-size: 0.86rem; line-height: 1.3; }
   .ticker:hover { background: var(--felt-deep); border-color: var(--paper); }
   .ticker:empty { display: none; }
+  .ticker .warn { display: block; color: var(--mustard); margin-bottom: 5px; }
   .ticker span { display: block; font-size: 0.66rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
   .ticker.fresh { animation: slide 0.35s ease-out; }
   /* the origins market, folded into one strip: small pictures and names; tap to open the cards */
@@ -592,11 +593,31 @@
   // In a Turkish text {0}, {1} are the values in order, and {0:gen} adds a case ending to a player's name.
   let LANG = 'en';
   const MISS = new Set();   // English texts that have no Turkish yet; read by the tests
-  const tx = s => { if (LANG === 'en' || s === '') return s; const t = TR[s]; if (t == null) { MISS.add(s); return s; } return t; };
+  // Online, players may use different languages. While this device hosts a room (ALT_ON), every text it makes is also noted in the
+  // other language: ALTMAP maps a text to its twin, and NAMEALT does the same for the names of cards, professions and skills.
+  // A text built from parts looks its parts up, so "Ayşe beats the Tax Imp" finds the Turkish for "Tax Imp". The log is then sent in
+  // both languages and each device shows its own. A line that cannot be matched is simply shown in the host's language.
+  let ALT_ON = false;
+  const ALTMAP = new Map(), NAMEALT = new Map(), NAMEREV = new Map();
+  const altOf = x => typeof x !== 'string' ? x : ALTMAP.has(x) ? ALTMAP.get(x) : NAMEALT.has(x) ? NAMEALT.get(x) : x;
+  const altNote = (s, a) => { if (s !== a) { if (ALTMAP.size > 6000) ALTMAP.clear(); ALTMAP.set(s, a); } };
+  const tx = s => {
+    if (s === '' || (LANG === 'en' && !ALT_ON)) return s;
+    const t = TR[s];
+    if (LANG === 'en') { if (t != null) altNote(s, t); return s; }
+    if (t == null) { MISS.add(s); return s; }
+    if (ALT_ON) altNote(t, s);
+    return t;
+  };
   function tl(strs, ...v) {
-    const key = LANG === 'en' ? null : strs.join('{}'), t = key == null ? null : TR[key];
-    if (t == null) { if (key != null) MISS.add(key); let s = strs[0]; v.forEach((x, k) => { s += x + strs[k + 1]; }); return s; }
-    return t.replace(/\{(\d+)(?::([a-z]+))?\}/g, (m, k, f) => f ? sfx(v[k], f) : v[k]);
+    const join = w => { let s = strs[0]; w.forEach((x, k) => { s += x + strs[k + 1]; }); return s; };
+    if (LANG === 'en' && !ALT_ON) return join(v);
+    const key = strs.join('{}'), t = TR[key], fill = w => t.replace(/\{(\d+)(?::([a-z]+))?\}/g, (m, k, f) => f ? sfx(w[k], f) : w[k]);
+    if (LANG === 'en') { const s = join(v); if (t != null) altNote(s, fill(v.map(altOf))); return s; }
+    if (t == null) { MISS.add(key); return join(v); }
+    const s = fill(v);
+    if (ALT_ON) altNote(s, join(v.map(altOf)));
+    return s;
   }
   // Turkish case endings follow the last vowel of the name: Ayşe'nin, Murat'ın, Oyuncu 1'in
   function sfx(w, f) {
@@ -610,7 +631,13 @@
     const I = back ? (round ? 'u' : 'ı') : (round ? 'ü' : 'i'), A = back ? 'a' : 'e', D = hard ? 't' : 'd';
     return w + '\'' + { gen: (endV ? 'n' : '') + I + 'n', acc: (endV ? 'y' : '') + I, dat: (endV ? 'y' : '') + A, loc: D + A, abl: D + A + 'n' }[f];
   }
-  const plural = (n, w) => LANG === 'en' ? n + ' ' + w + (n === 1 ? '' : 's') : n + ' ' + tx(w);
+  const plural = (n, w) => {
+    const en = n + ' ' + w + (n === 1 ? '' : 's');
+    if (LANG === 'en') { if (ALT_ON && TR[w] != null) altNote(en, n + ' ' + TR[w]); return en; }
+    const s = n + ' ' + tx(w);
+    if (ALT_ON) altNote(s, en);
+    return s;
+  };
   const EN = n => n ? ` <i class="e">${n}</i>` : '';
   const EC = n => n ? tl` [${n} energy]` : tx(' [free]');   // cost note for the log
   async function pause(ms, g) {
@@ -1151,7 +1178,10 @@
     'The host closed the room.': 'Oda sahibi odayı kapattı.', 'No room with that code answered.': 'Bu kodla bir oda bulunamadı.', 'That game has already begun.': 'O oyun çoktan başlamış.',
     'Could not connect. Check the internet connection and try again.': 'Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden dene.',
     '<h2>{} is deciding</h2>': '<h2>{0} karar veriyor</h2>', 'Let the computer decide for them': 'Onun yerine bilgisayar karar versin', 'The host can start the next game.': 'Sıradaki oyunu oda sahibi başlatabilir.',
-    '{} left; the computer plays on for them.': '{0} ayrıldı; yerine bilgisayar oynuyor.',
+    '{} left; the computer plays on for them.': '{0} ayrıldı; yerine bilgisayar oynuyor.', '{} is back.': '{0} geri döndü.',
+    'Back to room {} as {}': '{0} odasına {1} olarak dön',
+    'The game runs on this device: keep this page open until the game is over. The screen stays awake while the room is open.': 'Oyun bu cihazda çalışıyor: oyun bitene kadar bu sayfayı açık tut. Oda açıkken ekran uyanık kalır.',
+    'No word from the host for a while. If their phone is asleep, wake it: the game goes on from where it stopped.': 'Oda sahibinden bir süredir ses yok. Telefonu uykudaysa uyandırın: oyun kaldığı yerden devam eder.',
     'Nameless': 'İsimsiz', '{} enter the dungeon.': '{0} zindana girdi.', ' Later seats start with a little gold for going later.': ' Sırası sonra gelenler, geç başladıkları için biraz altınla başlıyor.',
     'House rules: {}.': 'Ev kuralları: {0}.', '{} {}': '{0} {1}', 'Professions chosen: {}.': 'Meslekler seçildi: {0}.', '{} the {}': '{0} ({1})',
     'Origins chosen: {}.': 'Kökenler seçildi: {0}.', '{} is a {} {}': '{0}: {1} {2}', 'The origins market opens with {}.': 'Köken pazarı şu kartlarla açıldı: {0}.'
@@ -1207,16 +1237,23 @@
   const PROFS_EN = {}, EN_HTML = new Map();
   for (const k in PROFS) PROFS_EN[k] = Object.assign({}, PROFS[k]);
   // the language is chosen on the setup screen, between games: cards already dealt keep the text they were dealt with
+  // one card's name and text in the language of this device; also used on cards that arrive from the host of an online game
+  function locCard(c) {
+    const t = LANG === 'tr' ? CARDS_TR[c.en[0]] : c.en;
+    if (!t) MISS.add('card: ' + c.en[0]);
+    c.name = (t || c.en)[0]; c.text = (t || c.en)[1] + (LANG === 'tr' && t && EXTRA[c.en[0]] ? ' ' + EXTRA[c.en[0]][1] : '');
+  }
   function setLang(l) {
     const untouched = CFG.seats.map((s, k) => s.name === seatName(k, true) || s.name === seatName(k, false));   // names nobody has typed over
     LANG = l === 'tr' ? 'tr' : 'en';
     CFG.seats.forEach((s, k) => { if (untouched[k]) s.name = seatName(k, s.human); });
-    for (const c of DEFS) {
-      const t = LANG === 'tr' ? CARDS_TR[c.en[0]] : c.en;
-      if (!t) MISS.add('card: ' + c.en[0]);
-      c.name = (t || c.en)[0]; c.text = (t || c.en)[1] + (LANG === 'tr' && t && EXTRA[c.en[0]] ? ' ' + EXTRA[c.en[0]][1] : '');
-    }
+    for (const c of DEFS) locCard(c);
     for (const k in PROFS) Object.assign(PROFS[k], LANG === 'tr' ? PROFS_TR[k] : PROFS_EN[k]);
+    // the names in this language beside their twins in the other one (NAMEALT), and the other way round (NAMEREV)
+    ALTMAP.clear(); NAMEALT.clear(); NAMEREV.clear();
+    const twin = (mine, other) => { if (mine && other && mine !== other) { NAMEALT.set(mine, other); NAMEREV.set(other, mine); } };
+    for (const c of DEFS) { const t = CARDS_TR[c.en[0]]; if (t) twin(c.name, LANG === 'tr' ? c.en[0] : t[0]); }
+    for (const k in PROFS) for (const f of ['name', 'skill', 'skill2']) { const a = PROFS_EN[k][f], b = (PROFS_TR[k] || {})[f]; twin(LANG === 'tr' ? b : a, LANG === 'tr' ? a : b); }
     document.documentElement.lang = LANG; $('.wrap').lang = LANG;   // Turkish capitals (i to İ) need the page language set
     document.querySelectorAll('[data-t]').forEach(el => {
       if (!EN_HTML.has(el)) EN_HTML.set(el, el.innerHTML);
@@ -1309,7 +1346,11 @@
   };
   const boostValue = (p, c) => c.bonus + (p.prof === 'bard' ? 1 : 0);
   const after = i => { const o = []; for (let k = 1; k < S.players.length; k++) o.push((i + k) % S.players.length); return o; };
-  function say(msg) { S.log.unshift(msg); S.said++; if (S.log.length > 60) S.log.pop(); track(); }
+  function say(msg) {
+    S.log.unshift(msg); S.said++; if (S.log.length > 60) S.log.pop();
+    if (ALT_ON) { (S.alt = S.alt || []).unshift(altOf(msg)); if (S.alt.length > 60) S.alt.pop(); }   // the same line in the other language, for guests who use it
+    track();
+  }
   // jokes that belong to one item: a line in the log, never a rule. Items are found by their English name.
   const wears = (p, en) => p.gear.find(c => c.en && c.en[0] === en);
   function squeak(p) { const c = wears(p, 'Rubber Chicken of Smiting'); if (c) { say(tl`${c.name}: SQUEAK!`); fx('skill', { by: S.players.indexOf(p), text: tx('SQUEAK!'), snd: 'squeak' }); } }
@@ -2518,7 +2559,11 @@
   let fxBusy = false, SNAP = null, SEEN = new Set(), lastSaid = 0, lastTurn = -1, lastSides = [], fateShown = '';
   const calm = () => (!!window.__fast && !window.__fx) || !CFG.fx || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fx = (type, d) => {
-    if (NET.role === 'host') { NET.fxOut.push(Object.assign({ type }, d)); if (NET.fxOut.length > 12) NET.fxOut.shift(); }   // guests play the same effects on their own screens
+    if (NET.role === 'host') {   // guests play the same effects on their own screens; a text goes with its twin in the other language
+      const o = Object.assign({ type }, d);
+      if (o.alt == null && typeof o.text === 'string') o.alt = altOf(o.text);
+      NET.fxOut.push(o); if (NET.fxOut.length > 12) NET.fxOut.shift();
+    }
     if (!calm()) { FXQ.push(Object.assign({ type }, d)); if (FXQ.length > 8) FXQ.shift(); }
   };
   function fxReset() { FXQ.length = 0; SNAP = null; SEEN = new Set(); lastSaid = 0; lastTurn = -1; lastSides = []; fateShown = ''; $('#fx').innerHTML = ''; }
@@ -2554,7 +2599,8 @@
     const now = Date.now();
     if (!sure && (now - barkLast < 1500 || now - (barkAt[i] || 0) < 7000 || (chance && Math.random() > chance))) return;
     barkLast = now; barkAt[i] = now;
-    fx('bark', { by: i, text: BARKS[key][rnd(BARKS[key].length)][LANG === 'tr' ? 1 : 0] });
+    const line = BARKS[key][rnd(BARKS[key].length)];
+    fx('bark', { by: i, text: line[LANG === 'tr' ? 1 : 0], alt: line[LANG === 'tr' ? 0 : 1] });
   }
   function showBark(d) {
     const r = rectOf(d.by); if (!r) return;
@@ -2937,6 +2983,7 @@
         (NET.role === 'host' ? dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
       return;
     }
+    if (FOLD_OPEN.online == null && netKind() && netRecall()) FOLD_OPEN.online = true;   // a room to come back to: show the way in at once
     $('#setup').innerHTML = `<div class="panel">` +
       (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
@@ -2974,7 +3021,7 @@
     const pr = S.prompt;
     $('#players').innerHTML = S.players.map(playerHTML).join(''); $('#players').classList.toggle('many', S.players.length > 4);
     $('#view').innerHTML = viewHTML(); $('#marketbox').innerHTML = marketHTML();
-    $('#ticker').innerHTML = S.log.length ? `<span>${tx('What just happened')}</span>${S.log[0]}` : '';
+    $('#ticker').innerHTML = (NET.role === 'guest' && NET.stale ? `<b class="warn">${tx(STALE)}</b>` : '') + (S.log.length ? `<span>${tx('What just happened')}</span>${S.log[0]}` : '');
     const shown = pr && pr.kind === 'peek' && (!NET.role || pr.i === S.viewer) ? pr.ctx.card : S.card;   // online, only the player who is peeking sees the next door
     const piles = [['door', 'Doors', S.doors.length], ['loot', 'Loot', S.loot.length]].concat(RULES.underdog ? [['under', 'Underdog', S.under.length]] : []);
     const decks = `<div class="decks">${piles.map(([k, name, n]) => `<div class="deck" data-deck="${k}"><span class="pile${n && n <= 12 ? ' few' : ''}${!n && ui('deck-slot') ? ' none' : ''}">${(!n && ui('deck-slot')) || backArt(k)}</span><span class="dl">${tx(name)}</span>${n ? `<b>${n}</b>` : ''}</div>`).join('')}</div>`;
@@ -3018,11 +3065,25 @@
     return { send: m => ch.send({ type: 'broadcast', event: 'm', payload: m }), onmsg: fn => { handler = fn; }, close: () => SUPA.removeChannel(ch) };
   }
   const netName = () => (NET.name || '').trim().slice(0, 18) || CFG.seats[0].name;
-  const netSeats = () => [{ name: netName(), human: true, net: NET.id }].concat(NET.guests.map(g => ({ name: g.name, human: true, net: g.id })), (LANG === 'tr' ? BOTS_TR : BOTS).slice(1, 1 + NET.bots).map(n => ({ name: n, human: false })));
+  const netSeats = () => [{ name: netName(), human: true, net: NET.id }].concat(NET.guests.map(g => ({ name: g.name, human: true, net: g.id, guest: true })), (LANG === 'tr' ? BOTS_TR : BOTS).slice(1, 1 + NET.bots).map(n => ({ name: n, human: false })));
   const netLobby = () => ({ t: 'lobby', code: NET.code, lang: LANG, seats: netSeats().map(s => ({ name: s.name, kind: s.net === NET.id ? 'host' : s.human ? 'guest' : 'bot', id: s.net || null })) });
+  // The last room this device joined as a guest is remembered for a few hours, so a player whose phone restarted, or who moves to
+  // another browser, gets one button to come back. The host gives a returning player their seat back by name.
+  const netRemember = v => { try { if (v) localStorage.rrRoom = JSON.stringify(v); else localStorage.removeItem('rrRoom'); } catch (e) { /* no storage here: nothing is remembered */ } };
+  const netRecall = () => { try { const v = JSON.parse(localStorage.rrRoom || 'null'); return v && Date.now() - v.t < 6 * 3600 * 1000 ? v : null; } catch (e) { return null; } };
+  // While a room is open the screen is kept awake, because a sleeping phone drops out of the game.
+  let WAKE = null;
+  async function stayAwake(on) {
+    try {
+      if (on && !WAKE && navigator.wakeLock && document.visibilityState === 'visible') { WAKE = await navigator.wakeLock.request('screen'); WAKE.addEventListener('release', () => { WAKE = null; }); }
+      else if (!on && WAKE) { const w = WAKE; WAKE = null; await w.release(); }
+    } catch (e) { WAKE = null; }   // not offered by this browser, or refused: the game still works, the phone may just dim
+  }
   function netLeave(silent) {
     if (NET.link) { try { if (!silent) NET.link.send(NET.role === 'host' ? { t: 'end' } : { t: 'bye', id: NET.id }); NET.link.close(); } catch (e) { /* the link is already gone */ } }
-    Object.assign(NET, { role: null, code: '', link: null, guests: [], lobby: null, seq: 0, fxOut: [], busy: false });
+    if (NET.role === 'guest' && !silent) netRemember(null);
+    Object.assign(NET, { role: null, code: '', link: null, guests: [], lobby: null, seq: 0, fxOut: [], busy: false, stale: false });
+    ALT_ON = false; stayAwake(false);
   }
   async function netCreate() {
     if (NET.busy) return;
@@ -3030,6 +3091,7 @@
     const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPRSTUVWXYZ'[rnd(23)]).join('');
     try { NET.link = await openLink(code.toLowerCase()); } catch (e) { NET.busy = false; NET.note = tx('Could not connect. Check the internet connection and try again.'); render(); return; }
     Object.assign(NET, { role: 'host', code, seat: 0, guests: [], busy: false });
+    ALT_ON = true; stayAwake(true);
     NET.link.onmsg(hostMsg);
     render();
   }
@@ -3038,7 +3100,8 @@
     if (NET.busy || code.length < 4) return;
     NET.busy = true; NET.note = ''; render();
     try { NET.link = await openLink(code.toLowerCase()); } catch (e) { NET.busy = false; NET.note = tx('Could not connect. Check the internet connection and try again.'); render(); return; }
-    Object.assign(NET, { role: 'guest', code, lobby: null, seq: 0, game: 0 });
+    Object.assign(NET, { role: 'guest', code, lobby: null, seq: 0, game: 0, heard: Date.now(), stale: false, busy: false, saved: false });
+    stayAwake(true);
     NET.link.onmsg(guestMsg);
     NET.link.send({ t: 'hello', id: NET.id, name: netName() });
     setTimeout(() => { if (NET.role === 'guest' && NET.code === code && !NET.lobby && !S) { netLeave(true); NET.note = tx('No room with that code answered.'); render(); } }, 5000);
@@ -3048,8 +3111,28 @@
     if (!m || NET.role !== 'host') return;
     const g = NET.guests.find(x => x.id === m.id);
     if (m.t === 'hello') {
-      if (S) { if (S.players.some(p => p.net === m.id)) netSend(m.id); else NET.link.send({ t: 'full', to: m.id }); return; }   // a guest who reloaded gets the game again; a stranger is told the game has begun
-      if (!g && NET.guests.length < 5) { NET.guests.push({ id: String(m.id), name: String(m.name || '').trim().slice(0, 18) || tx('Nameless') }); /* a name is escaped where it is shown and when the game starts */ NET.bots = Math.min(NET.bots, 5 - NET.guests.length); }
+      const asked = String(m.name || '').trim().slice(0, 18) || tx('Nameless');
+      if (S) {
+        // A game is on. The same device (it reloaded) gets the game again. A device we do not know is a returning player if its name
+        // matches a seat that a guest started in: their phone restarted, or they moved to another one. Anyone else is told the game has begun.
+        let p = S.players.find(q => q.net === m.id);
+        if (!p) {
+          p = S.players.find(q => q.guest && q.name.toLowerCase() === esc(asked).toLowerCase());
+          if (!p) { NET.link.send({ t: 'full', to: m.id }); return; }
+          const old = NET.guests.find(x => x.id === p.net);
+          if (old) old.id = String(m.id); else NET.guests.push({ id: String(m.id), name: asked });
+          p.net = String(m.id);
+          if (!p.human) { p.human = true; S.humans = S.players.filter(q => q.human).length; say(tl`${p.name} is back.`); draw(); }
+        }
+        netSend(m.id); return;
+      }
+      if (g) g.name = g.name || asked;
+      else if (NET.guests.length < 5) {
+        let name = asked, n = 1;   // two players with one name could not be told apart, and a seat is given back by name
+        while ([netName()].concat(NET.guests.map(x => x.name)).some(x => x.toLowerCase() === name.toLowerCase())) name = asked.slice(0, 16) + ' ' + (++n);
+        NET.guests.push({ id: String(m.id), name });   // a name is escaped where it is shown and when the game starts
+        NET.bots = Math.min(NET.bots, 5 - NET.guests.length);
+      }
       NET.link.send(netLobby()); render();
     } else if (m.t === 'bye' && g) {
       NET.guests = NET.guests.filter(x => x !== g);
@@ -3090,23 +3173,60 @@
   // ----- a guest's side -----
   function guestMsg(m) {
     if (!m || NET.role !== 'guest' || (m.to && m.to !== NET.id)) return;
-    if (m.t === 'lobby') { NET.lobby = m; if (m.lang !== LANG) setLang(m.lang); if (S) { S = null; GEN++; } render(); }
-    else if (m.t === 'full') { netLeave(true); NET.note = tx('That game has already begun.'); render(); }
-    else if (m.t === 'end') { netLeave(true); S = null; GEN++; NET.note = tx('The host closed the room.'); render(); }
+    NET.heard = Date.now(); NET.stale = false;
+    if ((m.t === 'lobby' || m.t === 'state') && !NET.saved) { NET.saved = true; netRemember({ code: NET.code, name: netName(), t: Date.now() }); }
+    if (m.t === 'lobby') { NET.lobby = m; if (S) { S = null; GEN++; } render(); }
+    else if (m.t === 'full') { netLeave(true); netRemember(null); NET.note = tx('That game has already begun.'); render(); }
+    else if (m.t === 'end') { netLeave(true); netRemember(null); S = null; GEN++; NET.note = tx('The host closed the room.'); render(); }
     else if (m.t === 'state') {
       if (m.game === NET.game && m.seq <= NET.seq) return;   // an older picture that arrived late
-      if (m.lang !== LANG) setLang(m.lang);
       Object.assign(RULES, m.rules);
-      const s = JSON.parse(m.snap, (k, v) => v && typeof v === 'object' && Array.isArray(v.$set) ? new Set(v.$set) : v);
+      // This device keeps its own language. Cards are re-read from this device's own card texts (every card carries its English
+      // name), the log comes in both languages, and the wording of this player's choices is made here from the same rules.
+      const other = m.lang !== LANG;
+      const s = JSON.parse(m.snap, (k, v) => {
+        if (!v || typeof v !== 'object') return v;
+        if (Array.isArray(v.$set)) return new Set(v.$set);
+        if (Array.isArray(v.en) && typeof v.name === 'string') locCard(v);
+        return v;
+      });
       for (const k of ['doors', 'loot', 'under', 'origins']) s[k] = new Array(s[k] || 0);
       s.viewer = Math.max(0, s.players.findIndex(p => p.net === NET.id));
+      const mine = x => typeof x === 'string' && NAMEREV.has(x) ? NAMEREV.get(x) : x;
+      if (other) {
+        if (Array.isArray(s.alt) && s.alt.length === s.log.length) s.log = s.alt;
+        for (const p of s.players) if (p.armor) p.armor = mine(p.armor);
+      }
+      if (s.fight) for (const x of s.fight.stack || []) x.name = x.card && x.card.name ? x.card.name : other ? mine(x.name) : x.name;
       if (m.game !== NET.game) { GEN++; fxReset(); if (SHEET) sheet(''); }   // a new game on the same room
       NET.game = m.game; NET.seq = m.seq; NET.lobby = NET.lobby || { seats: [] };
       S = s;
-      if (!calm()) for (const f of m.fx || []) { FXQ.push(f); if (FXQ.length > 8) FXQ.shift(); }
+      const pr = s.prompt;
+      if (other && pr && pr.i === s.viewer) {
+        try { const by = {}; for (const o of legal(pr.i, pr.kind, pr.ctx)) by[o.a] = o.label; for (const o of pr.opts) if (by[o.a] != null) o.label = by[o.a]; } catch (e) { /* keep the host's wording */ }
+      }
+      if (!calm()) for (const f of m.fx || []) {
+        if (other && f.alt != null) f.text = f.alt;
+        if (f.card && Array.isArray(f.card.en)) locCard(f.card);
+        FXQ.push(f); if (FXQ.length > 8) FXQ.shift();
+      }
       render();
     }
   }
+  // A guest who hears nothing for a while says so on screen and keeps knocking; the host answers with the whole game as soon as it can.
+  setInterval(() => {
+    if (NET.role !== 'guest' || !NET.link || Date.now() - (NET.heard || 0) < 15000) return;
+    if (!NET.stale) { NET.stale = true; render(); }
+    try { NET.link.send({ t: 'hello', id: NET.id, name: netName() }); } catch (e) { /* still offline */ }
+  }, 6000);
+  // Coming back to the page (the phone was locked, another app was open): keep the screen awake again and catch up at once.
+  document.addEventListener('visibilitychange', () => {
+    if (!NET.role || !NET.link || document.visibilityState !== 'visible') return;
+    stayAwake(true);
+    try { if (NET.role === 'guest') NET.link.send({ t: 'hello', id: NET.id, name: netName() }); else if (S) netSend(); } catch (e) { /* the link is reconnecting */ }
+  });
+  // The game runs on the host's device, so closing that page ends it for everyone: the browser asks first.
+  window.addEventListener('beforeunload', e => { if (NET.role === 'host' && S && S.winner == null) { e.preventDefault(); e.returnValue = ''; } });
   function netPick(a) {   // a guest's choice goes to the host; the buttons go away at once so it cannot be sent twice
     NET.link.send({ t: 'pick', id: NET.id, ask: S.prompt.n, a });
     S.prompt = null; render();
@@ -3116,12 +3236,14 @@
     const seats = NET.role === 'host' ? netLobby().seats : (NET.lobby && NET.lobby.seats) || [];
     const list = seats.map((s, k) => `<div class="seat"><span class="no">${k + 1}</span><span class="who2">${esc(String(s.name))}</span><small>${s.id === NET.id ? tx('you') : s.kind === 'host' ? tx('host') : s.kind === 'bot' ? tx('computer') : ''}</small></div>`).join('');
     const head = tl`<h2>Room ${NET.code}</h2>`;
-    if (NET.role === 'host') return head + `<p>${tx('Share this code with your friends. They open this page, type the code and join.')}</p>${list}` +
+    if (NET.role === 'host') return head + `<p>${tx('Share this code with your friends. They open this page, type the code and join.')}</p><p>${tx('The game runs on this device: keep this page open until the game is over. The screen stays awake while the room is open.')}</p>${list}` +
       `<div class="row">${seats.length < 6 ? btn('net:bot:1', tx('Add a computer player'), 'ghost') : ''}${NET.bots > 0 ? btn('net:bot:-1', tx('Remove a computer player'), 'ghost') : ''}</div>` +
       `<div class="row">${seats.length >= 2 ? btn('net:start', tx('Start the game')) : ''}${btn('net:leave', tx('Close the room'), 'ghost')}</div>`;
-    return head + `<p>${NET.lobby ? tx('Waiting for the host to start the game.') : tx('Connecting…')}</p>${list}<div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
+    return head + `<p>${NET.lobby ? tx('Waiting for the host to start the game.') : tx('Connecting…')}</p>${NET.stale ? `<p><b>${tx(STALE)}</b></p>` : ''}${list}<div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
   }
-  const onlineHTML = () => `<p>${tx('Each player on their own device. One of you creates a room; the others join with its code.')}</p>` +
+  const STALE = 'No word from the host for a while. If their phone is asleep, wake it: the game goes on from where it stopped.';
+  const onlineHTML = () => { const back = netRecall(); return (back ? `<div class="row">${btn('net:rejoin', tl`Back to room ${esc(String(back.code))} as ${esc(String(back.name))}`)}</div>` : '') + onlineForm(); };
+  const onlineForm = () => `<p>${tx('Each player on their own device. One of you creates a room; the others join with its code.')}</p>` +
     `<div class="seat"><span class="no"></span><input type="text" maxlength="18" data-net="name" value="${esc(NET.name)}" placeholder="${tx('Your name')}" aria-label="${tx('Your name')}"></div>` +
     `<div class="row">${btn('net:create', tx('Create a room'))}</div>` +
     `<div class="seat"><span class="no"></span><input type="text" maxlength="4" data-net="code" value="${esc(NET.codeIn)}" placeholder="${tx('Room code')}" aria-label="${tx('Room code')}" autocapitalize="characters" autocomplete="off">${btn('net:join', tx('Join'), 'ghost')}</div>` +
@@ -3132,7 +3254,7 @@
     GEN++; pending = null; VIEW = null; fxReset();
     const g = GEN;
     S = {
-      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, net: s.net || null, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, sold: 0, crownRounds: 0 })),
+      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, sold: 0, crownRounds: 0 })),
       doors: [], loot: [], under: [], origins: [], market: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0
     };
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
@@ -3209,6 +3331,7 @@
     if (name === 'net') {
       if (x === 'create') netCreate();
       else if (x === 'join') netJoin();
+      else if (x === 'rejoin') { const back = netRecall(); if (back) { NET.name = back.name; NET.codeIn = back.code; netJoin(); } }
       else if (x === 'leave') { netLeave(); GEN++; pending = null; S = null; render(); }
       else if (x === 'bot' && NET.role === 'host') { NET.bots = Math.max(0, Math.min(NET.bots + Number(y), 5 - NET.guests.length)); NET.link.send(netLobby()); render(); }
       else if (x === 'start' && NET.role === 'host') { NET.seq = 0; start(netSeats()); }
