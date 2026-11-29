@@ -112,6 +112,9 @@
   .seat .no:empty { display: none; }
   .seat .who2 { font-weight: 800; overflow-wrap: anywhere; }
   .seat small { color: var(--muted); font-weight: 700; }
+  .resume { border: 2px solid var(--mustard); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; background: var(--felt-deep); }
+  .resume h2 { margin: 0 0 4px; }
+  .resume p { margin: 0 0 10px; color: var(--muted); }
   .seat button { min-width: 108px; }
   .seat input { min-width: 0; flex: 1 1 90px; }
   .seat button.lvl { min-width: 68px; border-color: var(--mustard); color: var(--mustard); }   /* the level of a computer seat: a tap moves it on */
@@ -695,7 +698,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 47;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 48;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1196,6 +1199,9 @@
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
     'Deep dungeon': 'Derin zindan', 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük dört canavar ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
     'Monster matchups': 'Canavar eşleşmeleri', 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.': 'Her canavar, kartında yazdığı gibi bazı mesleklere, sınıflara, ırklara ya da eşyalara karşı daha güçlü ya da daha zayıftır. Kapalıyken her canavar herkes için aynıdır.',
+    'A game is waiting': 'Yarım kalan bir oyun var', "{} players, round {}. It was {}'s turn.": '{0} oyuncu, {1}. tur. Sıra şundaydı: {2}.', 'Continue the game': 'Oyuna devam et', 'Start a new game': 'Yeni oyun başlat',
+    'It was an online game: going on reopens room {}. The others still have the game on their screens, and anyone who left can come back with the room code.': 'Çevrim içi bir oyundu: devam edersen {0} odası yeniden açılır. Diğerlerinin ekranında oyun duruyor; ayrılan da oda koduyla geri gelebilir.',
+    "The game goes on from the start of {}'s turn.": 'Oyun, {0:gen} turunun başından devam ediyor.',
     'Computer players': 'Bilgisayar oyuncuları', "Tap a computer player's level to change it: Beginner, Medium or Hard.": 'Bilgisayar oyuncusunun seviyesine dokunarak değiştir: Acemi, Orta ya da Usta.', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
     'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.': 'Eşyalarını kuşanır, kartlarını oynar ama pek ileriyi düşünmez: dolap çevirmez, başkasının işine pek karışmaz ve isteyen herkese yardım eder.',
     'Plays a solid game: gears up, bargains, and goes after whoever is in front.': 'Sağlam oynar: kuşanır, pazarlık eder ve öndekinin peşine düşer.',
@@ -3268,7 +3274,7 @@
       return;
     }
     if (FOLD_OPEN.online == null && netKind() && netRecall()) FOLD_OPEN.online = true;   // a room to come back to: show the way in at once
-    $('#setup').innerHTML = `<div class="panel">` +
+    $('#setup').innerHTML = `<div class="panel">` + resumeHTML() +
       (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
       `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>${seats}` + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium or Hard.')}</p>` : '') +
@@ -3558,7 +3564,7 @@
 
   // ---------- game ----------
   function start(seats) {
-    GEN++; pending = null; VIEW = null; fxReset();
+    GEN++; pending = null; VIEW = null; fxReset(); dropSave();
     const g = GEN;
     S = {
       players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownRounds: 0 })),
@@ -3591,17 +3597,68 @@
         say(tl`Origins chosen: ${S.players.map(p => tl`${p.name} is a ${p.race.name} ${p.cls.name}`).join(', ')}.`);
         say(tl`The origins market opens with ${S.market.map(c => c.name).join(', ')}.`);
         if (RULES.stall) { dealStall(); say(tl`The gear market opens with ${S.stall.map(c => c.name).join(', ')}.`); }
-        for (;;) {
-          await turn(S.turn);
-          S.turn = (S.turn + 1) % S.players.length;
-          if (S.turn === 0) S.round++;
-        }
-      } catch (e) {
-        if (e === OVER) { if (g === GEN) { render(); netPublish(); recordGame(); } return; }   // online, the guests get the winner's screen too
-        if (e !== CANCEL) throw e;
-      }
+        await rounds();
+      } catch (e) { gameOver(e, g); }
     })();
   }
+  async function rounds() { for (;;) { saveGame(); await turn(S.turn); S.turn = (S.turn + 1) % S.players.length; if (S.turn === 0) S.round++; } }
+  function gameOver(e, g) {
+    if (e === OVER) { if (g === GEN) { render(); netPublish(); recordGame(); dropSave(); } return; }   // online, the guests get the winner's screen too
+    if (e !== CANCEL) throw e;
+  }
+
+  // ----- the game in progress, kept on this device -----
+  // At the start of every turn the whole game is written to this device's storage. If the page closes, the start screen
+  // offers to go on from the start of that turn. For the host of an online room the room comes back too, under its old
+  // code: the others still have the game on their screens and get the next picture, or use their "back to room" button.
+  const SAVE_KEY = 'rrSave', SAVE_DAYS = 3;
+  function saveGame() {
+    if (NET.role === 'guest' || (window.__fast && !window.__saveTest) || !S || S.winner != null) return;
+    try {
+      const snap = JSON.stringify(S, (k, v) => v instanceof Set ? { $set: [...v] } : v);
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ v: VERSION, t: Date.now(), lang: LANG, rules: Object.assign({}, RULES), nextId, n: S.players.length, round: S.round, who: P(S.turn).name,
+        net: NET.role === 'host' ? { code: NET.code, seat: NET.seat, guests: NET.guests, seq: NET.seq, name: netName() } : null, snap }));
+    } catch (e) { /* no room or no storage: the game goes on without a safety copy */ }
+  }
+  function dropSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* nothing to remove */ } }
+  function savedGame() {   // the copy on this device, if it is recent, from this version of the rules, and playable here
+    try {
+      const v = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      return v && v.v === VERSION && Date.now() - v.t < SAVE_DAYS * 864e5 && typeof v.snap === 'string' && (!v.net || netKind()) ? v : null;
+    } catch (e) { return null; }
+  }
+  async function resumeGame() {
+    const sv = savedGame();
+    if (!sv || S || NET.role || NET.busy) return;
+    if (sv.net) {   // reopen the room under its old code before the game starts moving again
+      NET.busy = true; NET.note = ''; render();
+      try { NET.link = await openLink(String(sv.net.code).toLowerCase()); } catch (e) { NET.busy = false; NET.note = tx('Could not connect. Check the internet connection and try again.'); render(); return; }
+      Object.assign(NET, { role: 'host', code: sv.net.code, seat: sv.net.seat, guests: sv.net.guests || [], seq: (sv.net.seq || 0) + 100000, busy: false, name: sv.net.name || NET.name });
+      ALT_ON = true; stayAwake(true); NET.link.onmsg(hostMsg);
+    }
+    GEN += 1 + (sv.net ? 1000 + rnd(9000) : 0); pending = null; VIEW = null; fxReset();   // a new number, so the others take the next picture as a fresh game
+    const g = GEN, goalOf = new Map(GOALS.map(x => [x.en[0], x]));
+    for (const k in sv.rules) if (k in RULES) RULES[k] = sv.rules[k];
+    nextId = Math.max(nextId, sv.nextId || 1);
+    const st = JSON.parse(sv.snap, (k, v) => {
+      if (!v || typeof v !== 'object') return v;
+      if (Array.isArray(v.$set)) return new Set(v.$set);
+      if (Array.isArray(v.en) && typeof v.name === 'string') { if (v.on && goalOf.has(v.en[0])) return goalOf.get(v.en[0]); locCard(v); }   // a goal gets its test back; a card is re-read in this device's language
+      return v;
+    });
+    st.fight = null; st.card = null; st.prompt = null; st.fate = null;
+    if (sv.net) { st.players[sv.net.seat].net = NET.id; st.viewer = sv.net.seat; }
+    S = st; S.humans = S.players.filter(q => q.human).length;
+    say(tl`The game goes on from the start of ${P(S.turn).name}'s turn.`);
+    render();
+    try { await rounds(); } catch (e) { gameOver(e, g); }
+  }
+  const resumeHTML = () => {   // on the start screen: go on with the game that was left, or put it away
+    const sv = savedGame();
+    return !sv ? '' : `<div class="resume"><h2>${tx('A game is waiting')}</h2><p>${tl`${sv.n} players, round ${sv.round}. It was ${sv.who}'s turn.`}` +
+      (sv.net ? ' ' + tl`It was an online game: going on reopens room ${esc(String(sv.net.code))}. The others still have the game on their screens, and anyone who left can come back with the room code.` : '') +
+      `</p><div class="row">${btn('save:go', tx('Continue the game'))}${btn('save:drop', tx('Start a new game'), 'ghost')}</div></div>`;
+  };
 
   document.addEventListener('input', e => {
     const k = e.target.dataset && e.target.dataset.seat;
@@ -3648,6 +3705,7 @@
       return;
     }
     // "New game" during an online game: the host takes everyone back to the room; a guest leaves it
+    if (name === 'save') { if (x === 'go') resumeGame(); else { dropSave(); render(); } return; }
     if (a === 'setup') { GEN++; pending = null; S = null; if (NET.role === 'host') NET.link.send(netLobby()); else if (NET.role === 'guest') netLeave(); render(); return; }
     if (a === 'again') { if (NET.role === 'guest') return; if (NET.role === 'host') { NET.seq = 0; start(netSeats()); } else start(CFG.seats.slice(0, CFG.n)); return; }
     if (NET.role === 'guest') { if (S && S.prompt && S.prompt.i === S.viewer && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); netPick(a); } return; }
@@ -3672,7 +3730,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
   render();
 })();
