@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
+<script>if (location.protocol === 'http:' && !/^(localhost|127\.|\[::1\])/.test(location.host)) location.replace('https://' + location.host + location.pathname + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f3a34">
 <meta name="description" content="Rascals &amp; Relics: Table Brawl. A comic dungeon card game for two to six friends, on one screen or each on your own phone.">
@@ -91,6 +92,14 @@
   .mkt .minis i.dk { box-sizing: border-box; width: 26px; height: 36px; margin-right: 6px; border: 2px solid var(--paper); border-radius: 5px; overflow: hidden; box-shadow: 0 2px 0 #9d9889; }
   .mkt .minis i.dk > * { display: block; width: 100%; height: 100%; object-fit: cover; }
   .mkt .names { font-weight: 700; }
+  .mkt + .mkt { margin-top: 8px; }
+  .mkt .names small { color: var(--mustard); font-weight: 800; font-size: 0.78rem; }
+  /* in the market pop-ups: the two die faces that send a card away, the price, and the roll button with its explanation */
+  .card .acts .faces { display: flex; align-items: center; gap: 3px; }
+  .card .acts .faces > img, .card .acts .faces > svg { width: 20px; height: 20px; }
+  .card .acts .price { font-size: 0.82rem; font-weight: 800; color: var(--ink); }
+  .shake { margin-top: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: 0.84rem; }
+  .shake p { margin: 0; flex: 1 1 220px; }
   .mkt b { margin-left: auto; background: var(--mustard); color: var(--ink); border-radius: 999px; padding: 2px 10px; font-size: 0.76rem; }
   #cardlist h3 { margin: 18px 0 8px; }
   #cardlist { padding-bottom: 8px; }
@@ -553,6 +562,8 @@
       <li><b>Backpack</b>: on your turn you may lay up to 3 gear cards face up in your backpack for free. They do not count toward your hand limit and you can put them on or sell them later, but everyone sees them, and they can be taken by a duel winner, a trade, a snatch or a Tax Collector.</li>
       <li><b>Trading</b>: once per turn you may make one offer to one rival for one item in their backpack. Offer a sum of gold or one piece of your own gear; they accept or refuse.</li>
       <li><b>Origins market</b>: classes and races are never in the loot deck and never sold. Three of them lie face up beside the door deck. Once on your turn, 300 gold swaps your class or race for a market card of the same type, and your old one takes its place.</li>
+      <li><b>Gear market</b> (a house rule): three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold. It goes to your hand and a new card takes its place. The two grandest items would cost 1,000 gold or more, so they never come to market.</li>
+      <li><b>Market dice</b> (a house rule): once on your turn, pay 100 gold and roll the die to replace one card in the origins market or the gear market. A 1 or 2 sends the first card away, a 3 or 4 the second, a 5 or 6 the third.</li>
       <li><b>Tables</b>: select any player on the scoreboard to see their worn gear, backpack, profession, class, race, gold and hearts. Hands stay secret. Their table opens in a pop-up.</li>
       <li>Sell cards for gold; every 1,000 gold is a level. Hand limit is 5 at the end of your turn: if you are over, you choose which cards to sell or pack away. When a monster or trap makes you discard, you choose the cards too.</li>
       <li><b>Preparation round</b>: in the first round nobody kicks a door. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Doors start in round two.</li>
@@ -564,6 +575,7 @@
     <div class="pane" id="pane-log" hidden><ul class="log" id="log"></ul></div>
     <div class="pane" id="pane-view" hidden><div id="view"></div></div>
     <div class="pane" id="pane-market" hidden><div id="marketbox"></div></div>
+    <div class="pane" id="pane-stall" hidden><div id="stallbox"></div></div>
   </dialog>
 
   <section id="setup"></section>
@@ -662,6 +674,8 @@
     { k: 'match', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
     { k: 'bounty', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
     { k: 'trade', on: true, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
+    { k: 'stall', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
+    { k: 'shake', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold and a roll of the die replaces one card in a market with a new one. The die decides which card leaves.' },
     { k: 'seatGold', on: true, name: 'Head start for later seats', text: 'Players who go later start with a little gold.' }
   ];
   const RULES = {};
@@ -690,6 +704,9 @@
     smith: { name: 'Blacksmith', passive: 'The first gear you put on each turn costs no energy.', skill: 'Sharpen', cost: 1, stext: 'In a fight of yours: +3 to your side.', skill2: 'Reforge', cost2: 2, stext2: 'One item you are wearing gets +1 for good. Once per item.' },
     pick: { name: 'Pickpocket', passive: '+1 whenever you roll to run away.', skill: 'Light Fingers', cost: 1, stext: 'Steal a random card from a rival\'s hand.', skill2: 'Fence', cost2: 1, stext2: 'Sell one card for double gold.' }
   };
+  // the gear market sells an item for its sale price plus a markup; the market dice cost a little gold a roll
+  // (STALL is an object so the balance simulation can try other numbers; the rule texts say 200)
+  const STALL = { markup: 200, fair: 350 }, SHAKE_GOLD = 100, stallPrice = c => c.gold + STALL.markup;
   const SHOP_GOLD = 200, SWAP_GOLD = 300, BRIBE_GOLD = 200, TAX_BUY = 400, MERCHANT_GOLD = 500, START_HAND = 3, DUELIST = 1, OFFERS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // every 100 gold, so any item's sale price can be matched
   // classes and races live in their own origins deck (2 of each); they are never in the loot deck and never sold
   const T = (slot, key, name, text) => ({ kind: 'trait', slot, key, name, text, n: 2 });
@@ -975,6 +992,15 @@
     'Disarming hexes': 'Eşya düşüren lanetler', "Hexes that knock a rival's best item back into their hand are in the decks. Off: they are taken out.": 'Rakibin en iyi eşyasını eline geri düşüren lanetler destelerde bulunur. Kapalıyken çıkarılır.',
     'Bounty on the leader': 'Lidere ödül', "Gold for spoiling the leader's fight or for beating them in a duel.": 'Liderin dövüşünü bozana ya da onu düelloda yenene altın verilir.',
     'Trading': 'Takas', "Once per turn you may offer gold or gear for an item in a rival's backpack.": 'Her tur bir kez, bir rakibin çantasındaki eşya için altın ya da eşya teklif edebilirsin.',
+    'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
+    'Market dice': 'Pazar zarı', 'Once on your turn, 100 gold and a roll of the die replaces one card in a market with a new one. The die decides which card leaves.': 'Kendi turunda bir kez, 100 altın ödeyip zar atarak bir pazardaki kartlardan birini yenisiyle değiştirirsin. Hangi kartın gideceğine zar karar verir.',
+    '{} cannot wear this': '{0} bunu kuşanamaz', 'Buy for {} gold': '{0} altına satın al', 'Roll the die, {} gold': 'Zar at, {0} altın', 'You can buy now': 'Şimdi satın alabilirsin', 'The gear market opens with {}.': 'Eşya pazarı şu kartlarla açıldı: {0}.',
+    '{} buys the {} at the gear market for {} gold. The {} takes its place.': '{0} eşya pazarından {2} altına şunu aldı: {1}. Yerine gelen: {3}.',
+    '{} pays {} gold and rolls a {}, but the deck has nothing new: the {} stays.': '{0} {1} altın ödeyip {2} attı ama destede yeni bir şey yok: {3} yerinde kaldı.',
+    '{} pays {} gold and rolls a {} at the gear market: the {} goes, the {} arrives.': '{0} {1} altın ödeyip eşya pazarında {2} attı. Giden: {3}. Gelen: {4}.',
+    '{} pays {} gold and rolls a {} at the origins market: {} goes, {} arrives.': '{0} {1} altın ödeyip köken pazarında {2} attı. Giden: {3}. Gelen: {4}.',
+    'Market dice, once on your turn: pay {} gold and roll. The card that shows the face you roll leaves, and a new one takes its place.': 'Pazar zarı, kendi turunda bir kez: {0} altın öde ve zar at. Attığın yüzü gösteren kart gider, yerine yenisi gelir.',
+    'Gear market: once on your turn you may buy one of these. It goes to your hand.': 'Eşya pazarı: kendi turunda bir kez bunlardan birini satın alabilirsin. Kart eline gelir.',
     'Head start for later seats': 'Sonra oynayana avans', 'Players who go later start with a little gold.': 'Sırası sonra gelen oyuncular biraz altınla başlar.',
     '{} wins: level 10 reached.': '{0} kazandı: 10. seviyeye ulaştı.',
     '{} wins: the Crown held to the end.': '{0} kazandı: Taç sonuna kadar başında kaldı.',
@@ -1207,6 +1233,8 @@
       '<b>Çanta</b>: kendi turunda en çok 3 eşya kartını bedavaya, açık olarak çantana koyabilirsin. El sınırına sayılmazlar; sonra kuşanabilir ya da satabilirsin. Ama herkes onları görür ve düello kazananı, takas, Kap Kaç ya da Vergi Tahsildarı onları alabilir.',
       '<b>Takas</b>: her tur bir kez, bir rakibe çantasındaki bir eşya için tek bir teklif yapabilirsin. Bir miktar altın ya da kendi eşyalarından birini teklif et; rakip kabul eder ya da reddeder.',
       '<b>Köken pazarı</b>: sınıflar ve ırklar ganimet destesinde asla bulunmaz ve asla satılmaz. Üç tanesi kapı destesinin yanında açık durur. Kendi turunda bir kez, 300 altına sınıfını ya da ırkını aynı türden bir pazar kartıyla değiştirirsin; eskisi onun yerine geçer.',
+      '<b>Eşya pazarı</b> (ev kuralı): üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin. Kart eline gelir, yerine yenisi açılır. En gösterişli iki eşya 1.000 altın ya da daha fazla tutacağı için pazara hiç çıkmaz.',
+      '<b>Pazar zarı</b> (ev kuralı): kendi turunda bir kez, 100 altın ödeyip zar atarak köken pazarındaki ya da eşya pazarındaki kartlardan birini değiştirirsin. 1 ya da 2 gelirse ilk kart, 3 ya da 4 gelirse ikinci, 5 ya da 6 gelirse üçüncü kart gider.',
       '<b>Masalar</b>: skor tablosunda herhangi bir oyuncuyu seçerek kuşandığı eşyaları, çantasını, mesleğini, sınıfını, ırkını, altınını ve kalplerini gör. Eller gizli kalır. Masası bir pencerede açılır.',
       'Kartları altına sat; her 1.000 altın bir seviyedir. Turunun sonunda el sınırı 5 karttır: fazlan varsa hangi kartları satacağını ya da çantaya koyacağını sen seçersin. Bir canavar ya da tuzak kart attırdığında da kartları sen seçersin.',
       '<b>Hazırlık turu</b>: ilk turda kimse kapı tekmelemez. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. Kapılar ikinci turda başlar.',
@@ -1314,6 +1342,32 @@
     const pull = f => S.origins.splice(S.origins.findIndex(f), 1)[0];
     S.market = [pull(c => c.slot === 'cls'), pull(c => c.slot === 'race')];
     S.market.push(pull(c => !S.market.some(m => m.key === c.key)));
+  }
+  // The gear market: three gear cards from the loot deck, face up. Whatever else turns up while looking for gear goes under the deck.
+  function drawGear() {
+    const skipped = []; let c = null;
+    for (let n = 0; n < 300 && !c; n++) { const d = drawLoot(); if (d.kind === 'gear') c = d; else skipped.push(d); }
+    S.loot.unshift(...skipped);
+    return c;
+  }
+  function stallCard() {   // a gear card that is not already on offer, and that somebody could pay for: 1,000 gold always turns into a level first
+    const ok = c => stallPrice(c) < 1000 && !S.stall.some(m => m && m.name === c.name);
+    for (let n = S.loot.filter(c => c.kind === 'gear').length; n > 0; n--) { const c = drawGear(); if (ok(c)) return c; S.loot.unshift(c); }
+    // nothing suitable left in what remains of the deck: take one from a freshly shuffled set of loot cards, as a reshuffle would
+    return Object.assign({}, build(deckOf(LOOT)).find(c => c.kind === 'gear' && ok(c)), { id: nextId++ });
+  }
+  function dealStall() { S.stall = []; for (let n = 0; n < 3; n++) S.stall.push(stallCard()); }
+  // Market dice: 1-2 the first card, 3-4 the second, 5-6 the third leaves and a new one takes its place.
+  function shakeMarket(side, roll) {
+    const k = Math.ceil(roll / 2) - 1;
+    if (side === 'g') { const old = S.stall[k]; S.stall[k] = null; S.stall[k] = stallCard(); S.loot.unshift(old); return [old, S.stall[k]]; }
+    const old = S.market[k], rest = S.market.filter((c, n) => n !== k);
+    const need = rest[0].slot === rest[1].slot ? (rest[0].slot === 'cls' ? 'race' : 'cls') : null;   // a class and a race always stay on offer
+    const ok = c => c.key !== old.key && !rest.some(m => m.key === c.key) && (!need || c.slot === need);
+    const n = S.origins.findIndex(ok);
+    if (n < 0) return [old, old];   // the deck has nothing different to offer
+    S.market[k] = S.origins.splice(n, 1)[0]; S.origins.push(old); shuffle(S.origins);
+    return [old, S.market[k]];
   }
   const stat = k => { S.stats[k] = (S.stats[k] || 0) + 1; };   // usage counters for balance checks
 
@@ -1804,6 +1858,11 @@
     if (free) {
       if (p.prof === 'tax' && !p.bought && p.gold >= TAX_BUY) add('buyloot', tl`Buy a loot card, ${TAX_BUY} gold`, null, 'ghost');
       if (!p.marketUsed && p.gold >= SWAP_GOLD) for (const c of S.market) if (p[c.slot].key !== c.key) add('market:' + c.id, tl`Swap your ${p[c.slot].name} for this, ${SWAP_GOLD} gold`, c.id);
+      if (RULES.stall && S.stall && !p.stallUsed) for (const c of S.stall) if (p.gold >= stallPrice(c)) add('buygear:' + c.id, tl`Buy for ${stallPrice(c)} gold`, c.id);
+      if (RULES.shake && !p.shook && p.gold >= SHAKE_GOLD) {   // these two buttons live inside the market pop-ups, not in the main row
+        if (S.market.length) add('shake:o', tl`Roll the die, ${SHAKE_GOLD} gold`, 'market');
+        if (RULES.stall && S.stall && S.stall.length) add('shake:g', tl`Roll the die, ${SHAKE_GOLD} gold`, 'stall');
+      }
       if (RULES.trade && !p.tradeUsed && rivals.some(k => P(k).pack.length)) add('trade', tx('Offer a trade'), null, 'ghost');
     }
     if (RULES.duels && free && !p.duelUsed && !p.resting && !p.prep && p.state === 'ok') {
@@ -1842,6 +1901,21 @@
       say(tl`${p.name} pays ${SWAP_GOLD} gold at the market: now a ${c.name}, no longer a ${old.name}.`);
       refit(p);
       goal(p, 'swapTrait');
+    }
+    else if (name === 'buygear') {   // one item per turn from the gear market; it goes to the hand and a new card takes its place
+      const k = S.stall.findIndex(c => c.id === id), c = S.stall[k], cost = stallPrice(c);
+      p.gold -= cost; p.stallUsed = true; p.hand.push(c); S.stall[k] = null; S.stall[k] = stallCard(); stat('stall:buy');
+      fx('deal', { deck: 'loot', to: i, n: 1 });
+      say(tl`${p.name} buys the ${c.name} at the gear market for ${cost} gold. The ${S.stall[k].name} takes its place.`);
+    }
+    else if (name === 'shake') {   // market dice: pay, roll, and the die says which card on offer is replaced
+      const roll = 1 + rnd(6);
+      p.gold -= SHAKE_GOLD; p.shook = true; stat('shake:' + x);
+      fx('dice', { roll, shown: String(roll), ok: true, plain: true, by: i });
+      const [old, now] = shakeMarket(x, roll);
+      say(old === now ? tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll}, but the deck has nothing new: the ${old.name} stays.`
+        : x === 'g' ? tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll} at the gear market: the ${old.name} goes, the ${now.name} arrives.`
+        : tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll} at the origins market: ${old.name} goes, ${now.name} arrives.`);
     }
     else if (name === 'buyloot') { p.gold -= TAX_BUY; p.bought = true; give(p, 1); stat('buyloot'); say(tl`${p.name} pays the bank ${TAX_BUY} gold and draws a loot card.`); }
     else if (name === 'trade') {   // one offer per turn: ask for a backpack item, offer gold or gear, the rival decides
@@ -2001,7 +2075,7 @@
     S.card = null; S.fight = null; S.fate = null;
     p.turns++; p.resting = p.skip; p.skip = false;
     p.energy = turnEnergy(p); p.shaken = false; p.skillUsed = false; p.smithUsed = false; p.duelUsed = false; p.sold = 0;
-    p.opened = false; p.tradeUsed = false; p.marketUsed = false; p.bought = false;
+    p.opened = false; p.tradeUsed = false; p.marketUsed = false; p.bought = false; p.stallUsed = false; p.shook = false;
     const mark = S.said;
     say(tl`${p.name}'s turn ${p.turns}, with ${p.energy} energy.`);
     if (p.hearts <= 2) bark(i, 'low'); else bark(i, 'think', false, 0.2);
@@ -2093,6 +2167,25 @@
     if (!best) return null;
     return best.gain >= 2 || (best.gain >= 0 && p.goals.some(g => g.on === 'swapTrait')) ? best.a : null;
   }
+  // the gear market, as the computer sees it: buy the item that adds most power, if the price is fair for what it adds
+  // (STALL.fair: the gold a computer player will pay per point of power gained)
+  function botStall(p, opts, purse) {
+    let best = null;
+    for (const o of opts) {
+      if (!o.a.startsWith('buygear:')) continue;
+      const c = S.stall.find(m => m.id === o.card), gain = equipGain(p, c), cost = stallPrice(c);
+      if (cost > purse || gain < 1 || gain * STALL.fair < cost) continue;
+      if (!best || gain > best.gain || (gain === best.gain && cost < best.cost)) best = { a: o.a, gain, cost };
+    }
+    return best ? best.a : null;
+  }
+  // market dice: roll when nothing on offer is of any use and there is gold to act on what turns up
+  function botShake(p, opts, purse) {
+    const has = a => opts.some(o => o.a === a);
+    if (has('shake:g') && purse >= 600 && !S.stall.some(c => equipGain(p, c) >= 1)) return 'shake:g';
+    if (has('shake:o') && purse >= SWAP_GOLD + SHAKE_GOLD && p.goals.some(g => g.on === 'swapTrait') && !opts.some(o => o.a.startsWith('market:'))) return 'shake:o';
+    return null;
+  }
   // one source that adds `need` or more to `side`; with force, the biggest one even if it falls short
   function pickBoost(i, opts, side, need, force) {
     const p = P(i), F = S.fight, src = [], top = F.stack[F.stack.length - 1];
@@ -2169,6 +2262,8 @@
       if (has('trade') && botTrade(i)) return 'trade';
       const purse = p.gold - (p.hand.some(c => c.kind === 'bribe') ? BRIBE_GOLD : 0);   // gold not set aside for a bribe
       if (purse >= SWAP_GOLD && (o = botMarket(p, opts))) return o;
+      if ((o = botStall(p, opts, purse))) return o;
+      if ((o = botShake(p, opts, purse))) return o;
       if (purse >= TAX_BUY && has('buyloot') && p.hand.length < handLimit(p)) return 'buyloot';
       // one good spare stays in the backpack as a reserve against duels, theft and hexes; it is not for sale
       const idle = p.pack.filter(c => equipGain(p, c) <= 0).sort((a, b) => b.bonus - a.bonus);
@@ -2701,6 +2796,7 @@
     let n = 0; const spin = setInterval(() => { e.innerHTML = dieFace(1 + (n++ % 6)); }, 70);
     setTimeout(() => {
       clearInterval(spin); e.innerHTML = dieFace(d.roll) + `<b>${d.shown}</b>`; e.classList.add('done');
+      if (d.plain) return;   // a market roll: just the die
       if (d.ok) stamp('dust-puff', 'card', { move: 'drift', size: 130, wait: 250 });   // got away: dust and one lost boot where the fight was
       else if (d.by != null) stamp('sweat-drops', d.by, { move: 'drop', size: innerWidth <= 640 ? 76 : 96, wait: 250 });   // caught: the runner sweats
     }, 640 * pace());
@@ -2945,7 +3041,17 @@
     if (!S.market.length) return '';
     const pr = S.prompt, opts = pr && (pr.kind === 'main' || pr.kind === 'end') && (!NET.role || pr.i === S.viewer) ? pr.opts : [];
     return `<h3>${tl`Origins market: on your turn, ${SWAP_GOLD} gold swaps your class or race for one of these`}</h3><div class="hand">` +
-      S.market.map(c => cardHTML(c, opts.filter(o => o.card === c.id).map(o => btn(o.a, o.label, o.cls)).join(''))).join('') + '</div>';
+      S.market.map((c, k) => cardHTML(c, facesHTML(k) + opts.filter(o => o.card === c.id).map(o => btn(o.a, o.label, o.cls)).join(''))).join('') + '</div>' + shakeHTML(opts, 'market');
+  }
+  // market dice: each card on offer shows the two die faces that would send it away
+  const facesHTML = k => RULES.shake ? `<span class="faces">${dieFace(2 * k + 1)}${dieFace(2 * k + 2)}</span>` : '';
+  const shakeHTML = (opts, key) => RULES.shake ? `<div class="shake">${opts.filter(o => o.card === key).map(o => btn(o.a, o.label, 'ghost')).join('')}<p>${tl`Market dice, once on your turn: pay ${SHAKE_GOLD} gold and roll. The card that shows the face you roll leaves, and a new one takes its place.`}</p></div>` : '';
+  function stallHTML() {
+    if (!RULES.stall || !S.stall || !S.stall.length) return '';
+    const pr = S.prompt, opts = pr && (pr.kind === 'main' || pr.kind === 'end') && (!NET.role || pr.i === S.viewer) ? pr.opts : [], v = P(S.viewer);
+    return `<h3>${tx('Gear market: once on your turn you may buy one of these. It goes to your hand.')}</h3><div class="hand">` +
+      S.stall.map((c, k) => cardHTML(c, facesHTML(k) + `<span class="price">${tl`${stallPrice(c)} gold`}</span>` + (!canWear(v, c) ? `<span class="note">${tl`${v.name} cannot wear this`}</span>` : gb(v, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(v, c)} on ${v.name}`}</span>` : '') +
+        opts.filter(o => o.card === c.id).map(o => btn(o.a, o.label, o.cls)).join(''))).join('') + '</div>' + shakeHTML(opts, 'stall');
   }
   function mineHTML() {
     const pr = S.prompt, v = P(S.viewer);
@@ -2962,7 +3068,9 @@
     // the origins market is one small strip here; tapping it opens the three cards, with their swap buttons, in the pop-up
     const swap = opts.some(o => o.a.startsWith('market:'));
     const market = S.market.length ? `<button type="button" class="mkt" data-sheet="market"><span>${tx('Origins market')}</span><span class="minis"><i class="dk">${backArt('origins')}</i>${S.market.map(c => `<i>${artFor(c)}</i>`).join('')}</span><span class="names">${S.market.map(c => c.name).join(' · ')}</span>${swap ? `<b>${tx('You can swap now')}</b>` : ''}</button>` : '';
-    return hand + pack + market + wearing + goalBox + who;   // the hand first: it is what the player needs next to the decision
+    const buy = opts.some(o => o.a.startsWith('buygear:'));
+    const stall = RULES.stall && S.stall && S.stall.length ? `<button type="button" class="mkt" data-sheet="stall"><span>${tx('Gear market')}</span><span class="minis"><i class="dk">${backArt('loot')}</i>${S.stall.map(c => `<i>${artFor(c)}</i>`).join('')}</span><span class="names">${S.stall.map(c => `${c.name} <small>${stallPrice(c)}</small>`).join(' · ')}</span>${buy ? `<b>${tx('You can buy now')}</b>` : ''}</button>` : '';
+    return hand + pack + market + stall + wearing + goalBox + who;   // the hand first: it is what the player needs next to the decision
   }
   function renderSetup() {
     $('#game').hidden = true; $('#setup').hidden = false;
@@ -3016,11 +3124,11 @@
   }
   function render() {
     $('.wrap').classList.toggle('playing', !!S);   // on a phone the big title makes way for the game
-    if (!S) { if (SHEET === 'view' || SHEET === 'log' || SHEET === 'market') sheet(''); renderSetup(); return; }
+    if (!S) { if (SHEET === 'view' || SHEET === 'log' || SHEET === 'market' || SHEET === 'stall') sheet(''); renderSetup(); return; }
     $('#setup').hidden = true; $('#game').hidden = false;
     const pr = S.prompt;
     $('#players').innerHTML = S.players.map(playerHTML).join(''); $('#players').classList.toggle('many', S.players.length > 4);
-    $('#view').innerHTML = viewHTML(); $('#marketbox').innerHTML = marketHTML();
+    $('#view').innerHTML = viewHTML(); $('#marketbox').innerHTML = marketHTML(); $('#stallbox').innerHTML = stallHTML();
     $('#ticker').innerHTML = (NET.role === 'guest' && NET.stale ? `<b class="warn">${tx(STALE)}</b>` : '') + (S.log.length ? `<span>${tx('What just happened')}</span>${S.log[0]}` : '');
     const shown = pr && pr.kind === 'peek' && (!NET.role || pr.i === S.viewer) ? pr.ctx.card : S.card;   // online, only the player who is peeking sees the next door
     const piles = [['door', 'Doors', S.doors.length], ['loot', 'Loot', S.loot.length]].concat(RULES.underdog ? [['under', 'Underdog', S.under.length]] : []);
@@ -3254,8 +3362,8 @@
     GEN++; pending = null; VIEW = null; fxReset();
     const g = GEN;
     S = {
-      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, sold: 0, crownRounds: 0 })),
-      doors: [], loot: [], under: [], origins: [], market: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0
+      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownRounds: 0 })),
+      doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0
     };
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
     refillDoors();   // so the door pile on the table shows its real size from the start
@@ -3282,6 +3390,7 @@
         dealMarket();
         say(tl`Origins chosen: ${S.players.map(p => tl`${p.name} is a ${p.race.name} ${p.cls.name}`).join(', ')}.`);
         say(tl`The origins market opens with ${S.market.map(c => c.name).join(', ')}.`);
+        if (RULES.stall) { dealStall(); say(tl`The gear market opens with ${S.stall.map(c => c.name).join(', ')}.`); }
         for (;;) {
           await turn(S.turn);
           S.turn = (S.turn + 1) % S.players.length;
@@ -3309,7 +3418,7 @@
     SHEET = name || null;
     if (!SHEET) { VIEW = null; if (d.open) d.close(); if (S) render(); return; }
     document.querySelectorAll('#sheet .pane').forEach(p => { p.hidden = p.id !== 'pane-' + SHEET; });
-    $('#sheettitle').innerHTML = SHEET === 'view' ? tl`${P(VIEW).name}'s table` : SHEET === 'log' ? tx('What just happened') : SHEET === 'market' ? tx('Origins market') : $(`.menu [data-sheet="${SHEET}"]`).innerHTML;
+    $('#sheettitle').innerHTML = SHEET === 'view' ? tl`${P(VIEW).name}'s table` : SHEET === 'log' ? tx('What just happened') : SHEET === 'market' ? tx('Origins market') : SHEET === 'stall' ? tx('Gear market') : $(`.menu [data-sheet="${SHEET}"]`).innerHTML;
     if (!d.open) d.showModal();
     d.scrollTop = 0;
   }
@@ -3359,7 +3468,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
   render();
 })();
