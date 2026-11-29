@@ -551,7 +551,7 @@
     <div class="sheethead"><h2 id="sheettitle"></h2><button class="ghost" type="button" data-sheet="" data-t="close">Close</button></div>
     <div class="pane" id="pane-how">
     <ul data-t="how">
-      <li><b>Win</b> in one of three ways: reach level 10, start three of your turns in a row wearing the Crown (four with two or three players, two with five or six), or complete three secret goals. The tenth level only comes from winning a fight.</li>
+      <li><b>Win</b> in one of three ways: reach level 10, keep the Crown on your head while 10 turns are played at the table, or complete three secret goals. The tenth level only comes from winning a fight.</li>
       <li><b>Before the first turn</b> everyone picks a profession, then is shown two classes and keeps one, then two races and keeps one. A profession has a standing bonus and two skills; you may use only one skill per turn.</li>
       <li><b>Energy</b>: you get 1 on your first turn, 2 on your second, up to 5. It refills at the start of your turn. Cards and skills show their cost in a yellow circle. Energy you do not spend stays with you for other players' turns. With 0 energy you cannot pay to react or to defend yourself in a duel until your next turn.</li>
       <li><b>Your turn</b>: play cards, then kick open a door. A monster is beaten when your power (level plus gear plus one-shots) is higher than its strength. A tie is a loss.</li>
@@ -562,7 +562,7 @@
       <li><b>Free things</b>: selling cards, Second Breakfast and underdog cards cost no energy. A Blacksmith puts on the first gear of each turn for free. The log shows what every play cost in square brackets.</li>
       <li><b>Duels</b>: once per turn, for 2 energy, you may challenge a rival whose duel power (level, gear and standing bonuses, before one-shots) is equal to or higher than your own; anyone may always challenge the Crown holder. Power against power. Ties go to the defender unless the challenger is a Knight, and the log says which. The winner takes one piece of gear, the loser loses a heart. You gain a level only for beating someone at your level or higher.</li>
       <li><b>Hearts</b>: at zero you are knocked out. You drop a card, miss your next door and come back on half hearts. A monster marked Deadly kills instead: lose a level and your hand, haunt fights as a ghost, then return next turn.</li>
-      <li><b>The Crown</b> appears when someone first reaches level 4. Beat a monster while it is unclaimed and it is yours. It gives you nothing but a way to win, and it makes you a target: every challenger gets +2 in a duel against the Crown holder and pays 1 energy for it, not 2. Lose a duel and the winner takes it. Run from a monster, get caught or get knocked out and it rolls back to the middle. With two or three players you must hold it for four rounds; with four players, for three; with five or six, for two.</li>
+      <li><b>The Crown</b> appears when someone first reaches level 4. Beat a monster while it is unclaimed and it is yours. It gives you nothing but a way to win, and it makes you a target: every challenger gets +2 in a duel against the Crown holder and pays 1 energy for it, not 2. Lose a duel and the winner takes it. Run from a monster, get caught or get knocked out and it rolls back to the middle. While it stays on your head it counts every turn played at the table, yours included. If it has counted 10 when your turn starts, you win. The count starts again whenever the Crown changes heads.</li>
       <li><b>Bounty</b>: the single highest-level player carries a bounty. Spoil their fight and you earn 200 gold; beat them in a duel for 300.</li>
       <li><b>Underdog</b>: at the start of your turn you draw one free underdog card if you are in last place and two or more levels behind the leader, or if you are three or more levels behind the leader wherever you stand. Never more than one card per turn.</li>
       <li><b>Backpack</b>: on your turn you may lay up to 3 gear cards face up in your backpack for free. They do not count toward your hand limit and you can put them on or sell them later, but everyone sees them, and they can be taken by a duel winner, a trade, a snatch or a Tax Collector.</li>
@@ -599,7 +599,14 @@
 <script>
 (() => {
   const CANCEL = {}, OVER = {}, CROWN_LEVEL = 4, CROWN_EDGE = 2, CROWN_DUEL_COST = 1, PACK = 3, DUEL_REACH = 0, DUEL_NERVE = 3;   // DUEL_NERVE: how far ahead a computer player wants to be before it starts a duel
-  const crownNeed = () => (S.players.length <= 3 ? 4 : S.players.length >= 5 ? 2 : 3) + (RULES.duels ? 0 : 2);   // with duels switched off nobody can take the Crown by force, so it must be held two rounds longer   // one rival to knock it off with two players, four or five challengers a round at a full table
+  // Numbers the balance simulation may try. What stands here is the rule.
+  const lightOk = p => TUNE.light === 'hand' || (TUNE.light === 'pack' ? !p.pack.length : TUNE.light === 'sold0' ? !p.sold : p.level >= Number(TUNE.light));   // the extra condition on "Travelling Light"
+  const canSteal = (p, q) => q.hand.length > 0 && (TUNE.steal === 'more' ? q.hand.length > p.hand.length : TUNE.steal === 'atleast' ? q.hand.length >= p.hand.length : TUNE.steal === 'floor3' ? q.hand.length >= 3 : true);
+  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, sale: 4, pockets: 900, light: 'sold0' };
+  // The Crown is the same at every table size: it counts every turn played at the table (the wearer's own included) that it
+  // stays on one head, and with 10 of them it wins at the start of its wearer's turn. (It used to be a number of rounds that
+  // changed with the number of players.) Simulated 2 to 6 players, 29 Nov 2026: the Crown decides 23 to 40% of games at every size.
+  const crownNeed = () => TUNE.crownTurns + (RULES.duels ? 0 : Math.ceil(TUNE.crownTurns / 2));   // with duels switched off nobody can take the Crown by force, so it must be held two rounds longer   // one rival to knock it off with two players, four or five challengers a round at a full table
   let GEN = 0, S = null, pending = null, nextId = 1;
   let VIEW = null;   // whose table is open below the scoreboard; display only, never part of the game state
   const $ = s => document.querySelector(s);
@@ -670,7 +677,7 @@
   const RULE_DEFS = [
     { k: 'freeDef', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
     { k: 'prep', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
-    { k: 'duels', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must be held two rounds longer.' },
+    { k: 'duels', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must count 15 turns, not 10.' },
     { k: 'duelPower', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
     { k: 'crown', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
     { k: 'goals', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
@@ -698,7 +705,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 48;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 49;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -709,7 +716,7 @@
     bard: { name: 'Bard', passive: 'Your one-shot cards are worth 1 more.', skill: 'Heckle', cost: 1, stext: 'In any fight, at any time: +2 to either side.', skill2: 'Encore', cost2: 1, stext2: 'Take back into your hand a one-shot you just played in this fight. Its effect stays.' },
     tax: { name: 'Tax Collector', passive: 'You sell every card for 100 gold more. Once per turn you may pay 400 gold to draw a loot card.', skill: 'Audit', cost: 2, stext: 'Collect 100 gold from the bank, and up to 200 more from the richest rival.', skill2: 'Repossess', cost2: 1, stext2: 'Pay a rival the sale price of an item in their backpack and take it. They cannot refuse.' },
     smith: { name: 'Blacksmith', passive: 'The first gear you put on each turn costs no energy.', skill: 'Sharpen', cost: 1, stext: 'In a fight of yours: +3 to your side.', skill2: 'Reforge', cost2: 2, stext2: 'One item you are wearing gets +1 for good. Once per item.' },
-    pick: { name: 'Pickpocket', passive: '+1 whenever you roll to run away.', skill: 'Light Fingers', cost: 1, stext: 'Steal a random card from a rival\'s hand.', skill2: 'Fence', cost2: 1, stext2: 'Sell one card for double gold.' }
+    pick: { name: 'Pickpocket', passive: '+1 whenever you roll to run away.', skill: 'Light Fingers', cost: 1, stext: 'Steal a random card from the hand of a rival who holds more cards than you.', skill2: 'Fence', cost2: 1, stext2: 'Sell one card for double gold.' }
   };
   // the gear market sells an item for its sale price plus a markup; the market dice cost a little gold a roll
   // (STALL is an object so the balance simulation can try other numbers; the rule texts say 200)
@@ -841,7 +848,7 @@
   ].map(c => Object.assign({ ud: true }, c));
   const GOALS = [
     { k: 'nohat', name: 'No Hat, No Problem', text: 'Beat a monster of level 4 or more with nothing on your head.', on: 'winMonster', t: (p, d) => d.m.lvl >= 4 && !p.gear.some(c => c.slot === 'head') },
-    { k: 'gold700', name: 'Deep Pockets', text: 'End your turn with 700 gold or more.', on: 'endTurn', t: p => p.gold >= 700 },
+    { k: 'gold700', name: 'Deep Pockets', text: 'End your turn with 900 gold or more.', on: 'endTurn', t: p => p.gold >= TUNE.pockets },
     { name: 'Good Neighbour', text: 'Help another player win a fight.', on: 'helped' },
     { name: 'Pick a Fight', text: 'Win a duel you started.', on: 'winDuel', t: (p, d) => d.started },
     { name: 'Stand Your Ground', text: 'Win a duel someone else started.', on: 'winDuel', t: (p, d) => !d.started },
@@ -851,10 +858,10 @@
     { k: 'photo', name: 'Photo Finish', text: 'Beat a monster by exactly 1.', on: 'winMonster', t: (p, d) => d.margin === 1 },
     { name: 'Spoilsport', text: 'Play a card into a rival\'s monster fight, and they fail it.', on: 'sabotage' },
     { name: 'Nap Time', text: 'Get knocked out.', on: 'ko' },
-    { name: 'Clearance Sale', text: 'Sell 3 cards in one turn.', on: 'sold', t: p => p.sold >= 3 },
+    { name: 'Clearance Sale', text: 'Sell 4 cards in one turn.', on: 'sold', t: p => p.sold >= TUNE.sale },
     { name: 'Both Hands Full', text: 'Beat a monster of level 4 or more while holding a two-handed item.', on: 'winMonster', t: (p, d) => d.m.lvl >= 4 && p.gear.some(c => c.hands === 2) },
     { name: 'Long Live Me', text: 'Start your turn wearing the Crown.', on: 'crownStart' },
-    { k: 'nohand', name: 'Travelling Light', text: 'End your turn with no cards in hand.', on: 'endTurn', t: p => !p.hand.length },
+    { k: 'nohand', name: 'Travelling Light', text: 'End your turn with no cards in hand, in a turn in which you sold nothing.', on: 'endTurn', t: p => !p.hand.length && lightOk(p) },
     { name: 'Fair and Square', text: 'Beat a monster of level 6 or more with no help and no one-shots.', on: 'winMonster', t: (p, d) => d.m.lvl >= 6 && d.clean },
     { name: 'New Me', text: 'Swap your class or race for a different one at the market.', on: 'swapTrait' }
   ];
@@ -943,7 +950,7 @@
     'Evil Eye, Borrowed': ['Ödünç Nazar', 'Bir rakibin kuşandığı en iyi eşya eline geri düşer.'],
     'Convenient Trapdoor': ['Tam Yerinde Tuzak Kapağı', 'Kendi canavar dövüşünden kaç. Zar atmak gerekmez.'],
     'No Hat, No Problem': ['Şapka Yok, Dert Yok', 'Başında hiçbir şey yokken 4. seviye ya da üstü bir canavarı yen.'],
-    'Deep Pockets': ['Derin Cepler', 'Turunu 700 ya da daha fazla altınla bitir.'],
+    'Deep Pockets': ['Derin Cepler', 'Turunu 900 ya da daha fazla altınla bitir.'],
     'Good Neighbour': ['İyi Komşu', 'Başka bir oyuncunun dövüşü kazanmasına yardım et.'],
     'Pick a Fight': ['Kavga Çıkar', 'Kendi başlattığın bir düelloyu kazan.'],
     'Stand Your Ground': ['Yerinden Kıpırdama', 'Başkasının başlattığı bir düelloyu kazan.'],
@@ -953,10 +960,10 @@
     'Photo Finish': ['Burun Farkı', 'Bir canavarı tam 1 farkla yen.'],
     'Spoilsport': ['Oyunbozan', 'Bir rakibin canavar dövüşüne kart oyna ve rakip o dövüşü kaybetsin.'],
     'Nap Time': ['Şekerleme Vakti', 'Bayıl.'],
-    'Clearance Sale': ['Sezon Sonu İndirimi', 'Tek turda 3 kart sat.'],
+    'Clearance Sale': ['Sezon Sonu İndirimi', 'Tek turda 4 kart sat.'],
     'Both Hands Full': ['İki El Dolu', 'İki elle tutulan bir eşya taşırken 4. seviye ya da üstü bir canavarı yen.'],
     'Long Live Me': ['Çok Yaşa Ben', 'Turuna Taç başındayken başla.'],
-    'Travelling Light': ['Hafif Yolcu', 'Turunu elinde hiç kart olmadan bitir.'],
+    'Travelling Light': ['Hafif Yolcu', 'Hiçbir şey satmadığın bir turu, elinde hiç kart olmadan bitir.'],
     'Fair and Square': ['Dürüstçe', 'Yardımsız ve tek kullanımlıksız, 6. seviye ya da üstü bir canavarı yen.'],
     'New Me': ['Yeni Ben', 'Pazarda sınıfını ya da ırkını başka biriyle değiştir.'],
     'Half a Tin of Paint': ['Yarım Kutu Boya', 'Biri merdivenin üstünde unutmuş.'],
@@ -984,7 +991,7 @@
     bard: { name: 'Ozan', passive: 'Tek kullanımlık kartların 1 fazla eder.', skill: 'Laf Atma', stext: 'Herhangi bir dövüşte, istediğin an: istediğin tarafa +2.', skill2: 'Bis', stext2: 'Bu dövüşte az önce oynadığın tek kullanımlığı eline geri al. Etkisi kalır.' },
     tax: { name: 'Vergi Tahsildarı', passive: 'Her kartı 100 altın fazlasına satarsın. Her tur bir kez 400 altın ödeyip bir ganimet kartı çekebilirsin.', skill: 'Denetim', stext: 'Bankadan 100 altın, en zengin rakipten de en çok 200 altın tahsil et.', skill2: 'Haciz', stext2: 'Bir rakibe çantasındaki bir eşyanın satış fiyatını öde ve eşyayı al. Reddedemez.' },
     smith: { name: 'Demirci', passive: 'Her tur kuşandığın ilk eşya enerji harcamaz.', skill: 'Bileme', stext: 'Kendi dövüşünde: senin tarafına +3.', skill2: 'Yeniden Dövme', stext2: 'Üstündeki bir eşya kalıcı olarak +1 kazanır. Her eşyaya bir kez.' },
-    pick: { name: 'Yankesici', passive: 'Kaçmak için attığın her zara +1.', skill: 'Eli Çabuk', stext: 'Bir rakibin elinden rastgele bir kart çal.', skill2: 'Karaborsa', stext2: 'Bir kartı iki katı altına sat.' }
+    pick: { name: 'Yankesici', passive: 'Kaçmak için attığın her zara +1.', skill: 'Eli Çabuk', stext: 'Elinde senden çok kart olan bir rakibin elinden rastgele bir kart çal.', skill2: 'Karaborsa', stext2: 'Bir kartı iki katı altına sat.' }
   };
   // every other text, by its English: {} in a key stands for a value, in the order it appears
   const TR = {
@@ -1107,7 +1114,7 @@
 '{} finds the {}: up 1 level and fully healed.': '{0} şurayı buldu: {1}. 1 seviye atladı ve tamamen iyileşti.',
     '{} finds the {}: fully healed, and a loot card in place of the last level.': '{0} şurayı buldu: {1}. Tamamen iyileşti; son seviye yerine bir ganimet kartı aldı.',
     "{}'s turn {}, with {} energy.": '{0:gen} {1}. turu, {2} enerjiyle.', '{} is back from the dead with full hearts and 2 fresh cards.': '{0} ölümden döndü: kalpleri dolu, elinde 2 yeni kart var.',
-    '{} wears the Crown: round {} of {}. Every rival may challenge for it at +{}.': '{0} Tacı takıyor: {2} turdan {1}. tur. Her rakip Taç için +{3} ile meydan okuyabilir.',
+    '{} wears the Crown: it has counted {} of {} turns. Every rival may challenge for it at +{}.': '{0} Tacı takıyor: Taç {2} turdan {1} tanesini saydı. Her rakip Taç için +{3} ile meydan okuyabilir.',
     '{} is the underdog and draws {}.': '{0} geride kaldığı için bir mazlum kartı çekti: {1}.',
     '<b>{}</b>{} {} <b>{}</b>{} {} One skill per turn.': '<b>{0}</b>{1} {2} <b>{3}</b>{4} {5} Her tur tek yetenek.',
     'Monster · Deadly': 'Canavar · Ölümcül', 'Deadly': 'Ölümcül', 'Turn done this round': 'Bu tur sırasını oynadı', 'Monster': 'Canavar', 'Lv {}': 'Sv {0}',
@@ -1194,7 +1201,7 @@
     'The first round is for getting ready: gear goes on for free and nobody opens a door.': 'İlk tur hazırlık içindir: eşyalar bedavaya kuşanılır ve kimse kapı açmaz.',
     '<h2>{}, get ready</h2><p>This is the preparation round: nobody opens a door yet. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Hand limit is {}.</p>{}': '<h2>{0}, hazırlan</h2><p>Bu hazırlık turu: henüz kimse kapı açmıyor. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. El sınırı {1}.</p>{2}',
     'Speed: {}': 'Hız: {0}', 'Relaxed': 'Sakin', 'Normal': 'Normal', 'Quick': 'Hızlı', 'Sound: {}': 'Ses: {0}', 'Voices: {}': 'Seslendirme: {0}', 'Computer players talk: {}': 'Bilgisayar oyuncuları konuşsun: {0}',
-    'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must be held two rounds longer.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da iki tur daha uzun taşınmalıdır.',
+    'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must count 15 turns, not 10.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da 10 değil 15 tur saymalıdır.',
     'No more cards': 'Başka kart yok', '<h2>{}, play a card in your duel?</h2>{}<p>{} Play cards from your hand one after another, then say you are done. {}{}</p>{}': '<h2>{0}, düellonda kart oynayacak mısın?</h2>{1}<p>{2} Elinden kartları art arda oyna, sonra bitirdiğini söyle. {3}{4}</p>{5}',
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
     'Deep dungeon': 'Derin zindan', 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük dört canavar ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
@@ -1231,7 +1238,7 @@
     tagline: 'İki ile altı haylaz, tek zindan. Canavarlarla dövüşün, birbirinizle düello edin, planları bozun.',
     newgame: 'Yeni oyun', howsum: 'Nasıl oynanır', cardsum: 'Bütün kartlar', close: 'Kapat',
     how: [
-      '<b>Kazanmak</b> için üç yol var: 10. seviyeye ulaş, üst üste üç turuna Taç başındayken başla (iki ya da üç oyuncuyla dört, beş ya da altı oyuncuyla iki tur) ya da üç gizli hedefi tamamla. Onuncu seviye yalnızca bir dövüşü kazanarak alınır.',
+      '<b>Kazanmak</b> için üç yol var: 10. seviyeye ulaş, masada 10 tur oynanırken Tacı başında tut ya da üç gizli hedefi tamamla. Onuncu seviye yalnızca bir dövüşü kazanarak alınır.',
       '<b>İlk turdan önce</b> herkes bir meslek seçer; sonra iki sınıf görür ve birini tutar, ardından iki ırk görür ve birini tutar. Her mesleğin kalıcı bir avantajı ve iki yeteneği vardır; her tur yalnızca bir yetenek kullanabilirsin.',
       '<b>Enerji</b>: ilk turunda 1, ikincisinde 2 alırsın; en çok 5 olur. Turunun başında yenilenir. Kartların ve yeteneklerin bedeli sarı dairede yazar. Harcamadığın enerji diğer oyuncuların turlarında sende kalır. Enerjin 0 ise sıradaki turuna kadar tepki vermek ya da düelloda kendini savunmak için ödeme yapamazsın.',
       '<b>Senin turun</b>: kart oyna, sonra bir kapıyı tekmele. Gücün (seviye, eşyalar ve tek kullanımlıklar) canavarın gücünden yüksekse canavarı yenersin. Beraberlik yenilgidir.',
@@ -1242,7 +1249,7 @@
       '<b>Bedava olanlar</b>: kart satmak, İkinci Kahvaltı ve mazlum kartları enerji harcamaz. Demirci her tur ilk eşyasını bedavaya kuşanır. Kayıt, her hamlenin bedelini köşeli parantez içinde gösterir.',
       '<b>Düellolar</b>: her tur bir kez, 2 enerjiye, düello gücü (seviye, eşyalar ve kalıcı bonuslar; tek kullanımlıklar hariç) seninkine eşit ya da daha yüksek olan bir rakibi düelloya davet edebilirsin; Taç sahibine ise herkes her zaman meydan okuyabilir. Güce karşı güç. Davet eden Şövalye değilse beraberlikte savunan kazanır; kayıt hangisi olduğunu söyler. Kazanan bir eşya alır, kaybeden bir kalp kaybeder. Yalnızca kendi seviyendeki ya da daha yüksek seviyedeki birini yenersen seviye atlarsın.',
       '<b>Kalpler</b>: sıfırlanınca bayılırsın. Bir kart düşürür, sıradaki kapını kaçırır ve yarım kalple geri dönersin. Ölümcül işaretli bir canavar ise öldürür: bir seviye ve elindeki kartları kaybeder, hayalet olarak dövüşlere musallat olur, sıradaki turunda geri dönersin.',
-      '<b>Taç</b>, biri ilk kez 4. seviyeye ulaştığında ortaya çıkar. Sahipsizken bir canavarı yenersen senin olur. Sana kazanma yolundan başka bir şey vermez ve seni hedef yapar: Taç sahibine meydan okuyan herkes düelloda +2 alır ve bunun için 2 değil 1 enerji öder. Düelloyu kaybedersen Tacı kazanan alır. Bir canavardan kaçarsan, yakalanırsan ya da bayılırsan Taç masanın ortasına geri yuvarlanır. İki ya da üç oyuncuyla dört tur, dört oyuncuyla üç tur, beş ya da altı oyuncuyla iki tur taşıman gerekir.',
+      '<b>Taç</b>, biri ilk kez 4. seviyeye ulaştığında ortaya çıkar. Sahipsizken bir canavarı yenersen senin olur. Sana kazanma yolundan başka bir şey vermez ve seni hedef yapar: Taç sahibine meydan okuyan herkes düelloda +2 alır ve bunun için 2 değil 1 enerji öder. Düelloyu kaybedersen Tacı kazanan alır. Bir canavardan kaçarsan, yakalanırsan ya da bayılırsan Taç masanın ortasına geri yuvarlanır. Taç başında kaldıkça masada oynanan her turu sayar, seninkiler dahil. Turun başladığında 10 tur saymışsa kazanırsın. Taç el değiştirince sayım baştan başlar.',
       '<b>Ödül</b>: tek başına en yüksek seviyedeki oyuncunun başına ödül konur. Dövüşünü bozarsan 200 altın, onu düelloda yenersen 300 altın kazanırsın.',
       '<b>Mazlum</b>: turunun başında, son sıradaysan ve liderin iki ya da daha fazla seviye gerisindeysen ya da kaçıncı olursan ol liderin üç ya da daha fazla seviye gerisindeysen bedava bir mazlum kartı çekersin. Her tur en çok bir kart.',
       '<b>Çanta</b>: kendi turunda en çok 3 eşya kartını bedavaya, açık olarak çantana koyabilirsin. El sınırına sayılmazlar; sonra kuşanabilir ya da satabilirsin. Ama herkes onları görür ve düello kazananı, takas, Kap Kaç ya da Vergi Tahsildarı onları alabilir.',
@@ -1399,7 +1406,7 @@
   const handLimit = p => trait(p, 'gnome') ? 7 : 5;
   const gearBonus = p => p.gear.reduce((s, c) => s + gb(p, c), 0);
   const power = (p, ctx) => p.level + gearBonus(p) + (ctx === 'monster' && trait(p, 'troll') ? 1 : 0) + (ctx === 'duel' && trait(p, 'duelist') ? DUELIST : 0) + (trait(p, 'berserker') && p.hearts <= 3 ? 3 : 0) + (p.prof === 'cook' && p.hearts >= maxHearts(p) ? 1 : 0);   // +1, not +2: once hearts matter the Cook won too often (simulation, 29 Nov 2026)
-  const runMod = p => (p.prof === 'pick' ? 1 : 0) + (trait(p, 'goblin') ? 1 : 0) + (trait(p, 'fairy') ? 2 : 0) - (trait(p, 'troll') ? 1 : 0) +
+  const runMod = p => (p.prof === 'pick' ? TUNE.pickRun : 0) + (trait(p, 'goblin') ? 1 : 0) + (trait(p, 'fairy') ? 2 : 0) - (trait(p, 'troll') ? 1 : 0) +
     p.gear.reduce((s, c) => s + (c.run || 0), 0) - (S.fight && S.fight.type === 'monster' && P(S.fight.who) === p ? S.fight.m.chase || 0 : 0);   // boots that help you run, a goose that chases
   // no punching down in duels: you may only challenge duel power equal to or above your own (DUEL_REACH lets it be a little below)
   const fair = (p, q) => !RULES.duelPower || power(q, 'duel') >= power(p, 'duel') - DUEL_REACH;
@@ -1432,7 +1439,7 @@
     const low = Math.min(...S.players.map(p => p.level));
     T.first5 = k; T.last5 = S.players.map((p, i) => i).filter(i => P(i).level === low);
   }
-  function crownTo(i) { S.crown = i; P(i).crownRounds = 0; if (!S.track.crowned.includes(i)) S.track.crowned.push(i); }
+  function crownTo(i) { S.crown = i; P(i).crownTurns = 0; if (!S.track.crowned.includes(i)) S.track.crowned.push(i); }
   function give(p, n) { const got = []; for (let i = 0; i < n; i++) { const c = drawLoot(); p.hand.push(c); got.push(c); } if (n > 0) fx('deal', { deck: 'loot', to: S.players.indexOf(p), n }); return got; }
   function take(p, id) {   // from the hand, or failing that from the backpack
     const i = p.hand.findIndex(c => c.id === id);
@@ -1846,7 +1853,7 @@
       if (p.prof === 'lock' && kind === 'end' && p.opened && !p.resting && p.state === 'ok') add('skill2', L + tx('open a second door') + e);
       if (p.prof === 'bard' && inFight && top && top.by === i && top.card) add('skill2', L + tl`take back ${top.card.name}` + e);
       if (p.prof === 'smith' && free) p.gear.forEach(c => { if (!c.forged) add('skill2:' + c.id, L + tl`${c.name} +1 for good` + e); });
-      if (p.prof === 'pick' && free) p.hand.concat(p.pack).forEach(c => add('skill2:' + c.id, L + tl`sell for ${c.gold * 2} gold` + e, c.id));
+      if (p.prof === 'pick' && free) p.hand.concat(p.pack).forEach(c => add('skill2:' + c.id, L + tl`sell for ${c.gold * TUNE.fence} gold` + e, c.id));
       if (p.prof === 'tax' && free) for (const k of rivals) for (const c of P(k).pack) if (p.gold >= c.gold) add(`skill2:${k}:${c.id}`, L + tl`${P(k).name}'s ${c.name} for ${c.gold} gold` + e);
     }
     // first skill
@@ -1859,7 +1866,7 @@
       if (p.prof === 'bard' && F && kind === 'react') for (const s of ['a', 'b']) add('skill:' + s, L + tl`+${2} to ${sideName(F, s)}` + e);
       if (p.prof === 'tax' && free) add('skill', L + tx('100 gold from the bank, up to 200 from the richest rival') + e);
       if (p.prof === 'smith' && (kind === 'fight' || (kind === 'react' && duelist))) add('skill', L + tx('+3 to your side') + e);
-      if (p.prof === 'pick' && free) for (const k of rivals) if (P(k).hand.length) add('skill:' + k, L + tl`steal from ${P(k).name}` + e);
+      if (p.prof === 'pick' && free && TUNE.steal !== 'off') for (const k of rivals) if (canSteal(p, P(k))) add('skill:' + k, L + tl`steal from ${P(k).name}` + e);
     }
     if (kind === 'react') {
       if (p.state === 'ghost' && !p.hauntUsed) for (const s of ['a', 'b']) add('haunt:' + s, tl`Haunt: -2 to ${sideName(F, s)}`);
@@ -2036,7 +2043,7 @@
       else if (p.prof === 'lock') { say(tl`${p.name} uses ${pf.skill2} on a second door${e}.`); await door(i); }
       else if (p.prof === 'bard') { const s = F.stack[F.stack.length - 1]; p.hand.push(s.card); say(tl`${p.name} calls for an ${pf.skill2}: ${s.card.name} is back in their hand, and its effect stays${e}.`); s.card = null; }
       else if (p.prof === 'smith') { const c = p.gear.find(g => g.id === id); c.bonus++; c.forged = true; say(tl`${p.name} uses ${pf.skill2} on the ${c.name}: now +${gb(p, c)} for good${e}.`); }
-      else if (p.prof === 'pick') { const c = take(p, id), g = c.gold * 2; p.sold++; if (c.kind === 'gear') stat('gear:sold'); say(tl`${p.name} takes ${c.name} to a ${pf.skill2}: ${g} gold, double the going rate${e}.`); gainGold(p, g); goal(p, 'sold'); }
+      else if (p.prof === 'pick') { const c = take(p, id), g = c.gold * TUNE.fence; p.sold++; if (c.kind === 'gear') stat('gear:sold'); say(tl`${p.name} takes ${c.name} to a ${pf.skill2}: ${g} gold, double the going rate${e}.`); gainGold(p, g); goal(p, 'sold'); }
       else if (p.prof === 'tax') {
         const q = P(id), c = q.pack.splice(q.pack.findIndex(g => g.id === Number(y)), 1)[0];
         p.gold -= c.gold; p.hand.push(c);
@@ -2088,7 +2095,7 @@
     }
   }
   async function turn(i) {
-    const p = P(i);
+    const p = P(i), held = S.crown;
     S.card = null; S.fight = null; S.fate = null;
     p.turns++; p.resting = p.skip; p.skip = false;
     p.energy = turnEnergy(p); p.shaken = false; p.skillUsed = false; p.smithUsed = false; p.duelUsed = false; p.sold = 0;
@@ -2096,14 +2103,14 @@
     const mark = S.said;
     say(tl`${p.name}'s turn ${p.turns}, with ${p.energy} energy.`);
     if (p.hearts <= 2) bark(i, 'low'); else bark(i, 'think', false, 0.2);
-    if (p.level >= 9 || (S.crown === i && p.crownRounds >= crownNeed() - 2)) bark(otherBot(i), 'danger');
+    if (p.level >= 9 || (S.crown === i && crownSoon(i))) bark(otherBot(i), 'danger');
     if (p.state === 'ghost') { p.state = 'ok'; p.hearts = maxHearts(p); give(p, 2); say(tl`${p.name} is back from the dead with full hearts and 2 fresh cards.`); }
     if (trait(p, 'medic')) heal(p, 1);
     wakeCrown();
     if (S.crown === i) {
-      p.crownRounds++; goal(p, 'crownStart');
-      if (p.crownRounds >= crownNeed()) win(i, 'crown');
-      say(tl`${p.name} wears the Crown: round ${p.crownRounds} of ${crownNeed()}. Every rival may challenge for it at +${CROWN_EDGE}.`);
+      goal(p, 'crownStart');
+      if (p.crownTurns >= crownNeed()) win(i, 'crown');
+      say(tl`${p.name} wears the Crown: it has counted ${p.crownTurns} of ${crownNeed()} turns. Every rival may challenge for it at +${CROWN_EDGE}.`);
     }
     const lv = S.players.map(q => q.level);
     const gap = Math.max(...lv) - p.level;   // last place and 2 behind the leader, or anyone 3 behind
@@ -2125,6 +2132,7 @@
     while (p.hand.length > handLimit(p)) { a = await ask(i, 'discard'); await act(i, a); }
     if (p.resting && p.state === 'ko') p.state = 'ok';
     p.resting = false; p.prep = false;
+    if (held != null && S.crown === held && (TUNE.crownAll || held !== i)) P(held).crownTurns++;   // the Crown got through another turn on the same head
     if (!p.human && S.humans && CFG.recap && !NET.role) await ask(S.viewer, 'recap', { i, lines: S.log.slice(0, Math.min(S.said - mark, 40)).reverse() });
   }
 
@@ -2193,16 +2201,17 @@
     { name: 'Medium', text: 'Plays a solid game: gears up, bargains, and goes after whoever is in front.' },
     { name: 'Hard', text: 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.' }
   ];
+  const crownSoon = (k, more) => { const n = S.players.length; return P(k).crownTurns + (((k - S.turn + n) % n) || (TUNE.crownAll ? n : n - 1)) + (more || 0) >= crownNeed(); };   // wins at its next turn start unless stopped (more: one further round)
   const aiOf = p => p.ai == null ? 1 : p.ai, AI_TUNE = { nerve: 0 };   // AI_TUNE: numbers the balance simulation may try
   const wants = (p, on) => p.goals.some(g => g.on === on), wantsK = (p, k) => p.goals.some(g => g.k === k);   // one of its open goals
   // how close a rival is to winning, from what everyone at the table can see: 0 not yet, 3 at the very next chance
   function threat(k) {
     const q = P(k); let t = q.level >= 9 ? 3 : q.level >= 8 ? 2 : q.level >= 7 ? 1 : 0;
     if (q.done.length >= 2) t = Math.max(t, 2);
-    if (S.crown === k) t = Math.max(t, q.crownRounds >= crownNeed() - 1 ? 3 : q.crownRounds >= crownNeed() - 2 ? 2 : 1);
+    if (S.crown === k) t = Math.max(t, crownSoon(k) ? 3 : crownSoon(k, S.players.length - (TUNE.crownAll ? 0 : 1)) ? 2 : 1);
     return t;
   }
-  const PROF_PICK = { 2: ['pick', 'cook', 'smith'], 3: ['pick', 'smith', 'bard'], 4: ['pick', 'smith', 'bard'], 5: ['smith', 'pick', 'cook'], 6: ['smith', 'pick', 'cook'] };   // what won most in the simulations, per table size
+  const PROF_PICK = { 2: ['lock', 'smith', 'pick'], 3: ['lock', 'cook', 'pick'], 4: ['smith', 'lock', 'cook'], 5: ['smith', 'lock', 'pick'], 6: ['smith', 'bard', 'cook'] };   // what won most in the simulations, per table size
   const TRAIT_PICK = { giant: 0.5, berserker: 0.5, mole: 0.3, trickster: 0.3, duelist: 0.3, fairy: 0.2, wizard: 0.2, goblin: -0.2, merchant: -0.3, skeleton: -0.3 };
   function hardStart(p, kind, opts, ctx) {   // profession: one of the three strongest for this table size; class and race: what suits the opening hand
     if (kind === 'prof') { const top = (PROF_PICK[S.players.length] || PROF_PICK[4]).filter(k => opts.some(o => o.a === 'prof:' + k)), k = top[[0, 0, 0, 1, 1, 2][rnd(6)] % Math.max(1, top.length)]; return k ? 'prof:' + k : opts[rnd(opts.length)].a; }
@@ -2221,7 +2230,7 @@
     // 1. the Crown. A holder one round from winning has to be challenged now; any holder is worth a duel that opens two ahead.
     const ck = S.crown;
     if (ck != null && ck !== i && has('duel:' + ck)) {
-      const q = P(ck), odds = duelOdds(p, ck), urgent = q.crownRounds >= crownNeed() - 1, gh = hexes.find(c => c.hex === 'gear' && canHex(c, ck));
+      const q = P(ck), odds = duelOdds(p, ck), urgent = crownSoon(ck), gh = hexes.find(c => c.hex === 'gear' && canHex(c, ck));
       // knock their best item off first when that is what turns the duel
       if (gh && odds < 2 && p.energy - costOf(p, gh) >= CROWN_DUEL_COST && odds + Math.max(0, ...q.gear.map(g => gb(q, g))) >= (urgent ? 1 : 2)) return `hex:${gh.id}:${ck}`;
       if (odds >= (urgent ? 1 : 2)) return 'duel:' + ck;
@@ -2244,20 +2253,20 @@
     // 4. secret goals that can simply be done at the end of a turn
     const sellable = p.hand.concat(p.pack).filter(c => has('sell:' + c.id)), bonus = p.prof === 'tax' ? 100 : 0;
     const spare = sellable.filter(c => c.kind === 'gear' ? equipGain(p, c) <= 0 : keepValue(p, c) <= 5).sort((a, b) => keepValue(p, a) - keepValue(p, b) || b.gold - a.gold);
-    if (wants(p, 'sold') && spare.length && p.sold + spare.length >= 3) return 'sell:' + spare[0].id;   // Clearance Sale: three sales in one turn
-    if (wantsK(p, 'nohand') && p.hand.length && p.hand.length <= 3 && p.hand.every(c => keepValue(p, c) < 9)) {   // Travelling Light: an empty hand
+    if (wants(p, 'sold') && spare.length && p.sold + spare.length >= TUNE.sale) return 'sell:' + spare[0].id;   // Clearance Sale: three sales in one turn
+    if (wantsK(p, 'nohand') && p.hand.length && p.hand.length <= 3 && p.hand.every(c => keepValue(p, c) < 9) && lightOk(p)) {   // Travelling Light: an empty hand
       const st = p.hand.find(c => c.kind === 'gear' && has('stash:' + c.id) && (equipGain(p, c) > 0 || c.bonus >= 2));
       if (st) return 'stash:' + st.id;
       const c = p.hand.slice().sort((a, b) => keepValue(p, a) - keepValue(p, b))[0];
-      if (has('sell:' + c.id)) return 'sell:' + c.id;
+      if (TUNE.light !== 'sold0' && has('sell:' + c.id)) return 'sell:' + c.id;
     }
-    if (wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold < 700) {   // Deep Pockets: 700 gold in hand, without tipping over into a level
+    if (wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold < TUNE.pockets) {   // Deep Pockets: 700 gold in hand, without tipping over into a level
       let sum = p.gold; const plan = [];
-      for (const c of spare.slice().sort((a, b) => b.gold - a.gold)) { if (sum >= 700) break; if (sum + c.gold + bonus < 1000) { sum += c.gold + bonus; plan.push(c); } }
-      if (sum >= 700 && plan.length) return 'sell:' + plan[0].id;
+      for (const c of spare.slice().sort((a, b) => b.gold - a.gold)) { if (sum >= TUNE.pockets) break; if (sum + c.gold + bonus < 1000) { sum += c.gold + bonus; plan.push(c); } }
+      if (sum >= TUNE.pockets && plan.length) return 'sell:' + plan[0].id;
     }
     // 5. a level bought with everything it can spare, however many sales that takes
-    if (p.level < 9 && !(wantsK(p, 'gold700') && p.gold >= 700)) {
+    if (p.level < 9 && !(wantsK(p, 'gold700') && p.gold >= TUNE.pockets)) {
       const short = (trait(p, 'merchant') ? MERCHANT_GOLD : 1000) - p.gold;
       if (spare.length && spare.reduce((n, c) => n + c.gold + bonus, 0) >= short) return 'sell:' + spare.slice().sort((a, b) => b.gold - a.gold)[0].id;
     }
@@ -2382,7 +2391,7 @@
       if (cv && cv.gain >= 1 && (o = opts.find(q => q.a.startsWith('snatch:') && q.a.endsWith(`:${cv.k}:${cv.c.id}`)))) return o.a;
       if (cv && (cv.gain >= 2 || (cv.gain >= 1 && cv.c.gold <= 300)) && has(`skill2:${cv.k}:${cv.c.id}`)) return `skill2:${cv.k}:${cv.c.id}`;
       if (has('trade') && botTrade(i)) return 'trade';
-      const saving = hard && wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold >= 400;   // gold being gathered for "Deep Pockets" is not for spending
+      const saving = hard && wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold >= TUNE.pockets - 300;   // gold being gathered for "Deep Pockets" is not for spending
       const purse = saving ? 0 : p.gold - (p.hand.some(c => c.kind === 'bribe') ? BRIBE_GOLD : 0);   // gold not set aside for a bribe
       if (purse >= SWAP_GOLD && (o = botMarket(p, opts))) return o;
       if ((o = botStall(p, opts, purse, hard && p.level >= 9 ? 9999 : 0))) return o;   // at level 9 gold buys no more levels, so it may as well buy gear
@@ -2470,7 +2479,7 @@
       if (p.prof === 'bard' && has('skill2')) return 'skill2';
       if (F.type === 'monster') {
         if (i === F.helper) return 'pass';
-        const need = sideA(F) - sideB(F) + (tieA(F) ? 1 : 0), final = A.level + F.m.up >= 10 || (S.crown === F.who && A.crownRounds >= crownNeed() - 1);
+        const need = sideA(F) - sideB(F) + (tieA(F) ? 1 : 0), final = A.level + F.m.up >= 10 || (S.crown === F.who && crownSoon(F.who));
         const hot = A.level >= 7 || S.crown === F.who || (leader() === F.who && A.level - p.level >= 2);
         if (need <= 0) return F.played.has(i) && (o = find('group:')) ? o.a : 'pass';   // the monster is ahead already: stop spending
         if (easy && Math.random() < 0.85) return 'pass';
@@ -3175,7 +3184,7 @@
     for (let k = 0; k < mh; k++) h += `<i${k < p.hearts ? ' class="on"' : ''}></i>`;
     for (let k = 0; k < me; k++) e += `<i${k < p.energy ? ' class="on"' : ''}></i>`;
     const tags = [];
-    if (S.crown === i) tags.push(`<span class="tag crown">${tok('crown')}${tx('Crown')} ${p.crownRounds}/${crownNeed()}</span>`);
+    if (S.crown === i) tags.push(`<span class="tag crown">${tok('crown')}${tx('Crown')} ${p.crownTurns}/${crownNeed()}</span>`);
     if (RULES.bounty && leader() === i) tags.push(`<span class="tag bounty">${tok('bounty')}${tx('Bounty')}</span>`);
     if (p.armor) tags.push(`<span class="tag">${p.armor}</span>`);
     if (p.state === 'ko') tags.push(`<span class="tag bad">${tok('knocked-out')}${tx('Knocked out')}</span>`);
@@ -3567,7 +3576,7 @@
     GEN++; pending = null; VIEW = null; fxReset(); dropSave();
     const g = GEN;
     S = {
-      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownRounds: 0 })),
+      players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownTurns: 0 })),
       doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0, t0: Date.now(), story: []
     };
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
@@ -3730,7 +3739,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
   render();
 })();
