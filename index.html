@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#1f3a34">
 <meta name="description" content="Rascals &amp; Relics: Table Brawl. A comic dungeon card game for two to six friends, on one screen or each on your own phone.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<meta property="og:title" content="Rascals &amp; Relics: Table Brawl">
 </head>
 <body><meta name="claude:viewport-fit-sides" content="cover">
 <title>Rascals &amp; Relics: Table Brawl</title>
@@ -583,7 +584,7 @@
       <li>Sell cards for gold; every 1,000 gold is a level. Hand limit is 5 at the end of your turn: if you are over, you choose which cards to sell or pack away. When a monster or trap makes you discard, you choose the cards too.</li>
       <li><b>Preparation round</b>: in the first round nobody kicks a door. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Doors start in round two.</li>
       <li><b>Deep dungeon</b>: the four biggest monsters (level 12 and up) wait outside the door deck until someone reaches level 4. Then they are shuffled in.</li>
-      <li><b>House rules</b>: the setup screen has switches for some of these rules, such as the Crown, secret goals, underdog cards, trading and the duel limit. A rule that is switched off there does not apply in that game, whatever this list says.</li>
+      <li><b>House rules</b>: the setup screen has switches for some of these rules, such as the Crown, secret goals, the short game, trading and the duel limit. A rule that is switched off there does not apply in that game, whatever this list says.</li>
     </ul>
     </div>
     <div class="pane" id="pane-cards" hidden><div id="cardlist"></div></div>
@@ -611,11 +612,13 @@
   // Numbers the balance simulation may try. What stands here is the rule.
   const lightOk = p => TUNE.light === 'hand' || (TUNE.light === 'pack' ? !p.pack.length : TUNE.light === 'sold0' ? !p.sold : p.level >= Number(TUNE.light));   // the extra condition on "Travelling Light"
   const canSteal = (p, q) => q.hand.length > 0 && (TUNE.steal === 'more' ? q.hand.length > p.hand.length : TUNE.steal === 'atleast' ? q.hand.length >= p.hand.length : TUNE.steal === 'floor3' ? q.hand.length >= 3 : true);
-  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, sale: 4, pockets: 900, light: 'sold0' };
+  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0' };
   // The Crown is the same at every table size: it counts every turn played at the table (the wearer's own included) that it
   // stays on one head, and with 10 of them it wins at the start of its wearer's turn. (It used to be a number of rounds that
   // changed with the number of players.) Simulated 2 to 6 players, 29 Nov 2026: the Crown decides 23 to 40% of games at every size.
-  const crownNeed = () => TUNE.crownTurns + (RULES.duels ? 0 : Math.ceil(TUNE.crownTurns / 2));   // with duels switched off nobody can take the Crown by force, so it must be held two rounds longer   // one rival to knock it off with two players, four or five challengers a round at a full table
+  const crownNeed = () => TUNE.crownTurns;
+  const crownOn = () => RULES.crown && RULES.duels;   // the Crown is taken and defended in duels, so without duels there is no Crown
+  const seatStart = k => TUNE.seat[Math.min(k, TUNE.seat.length - 1)];   // gold a seat starts with: the same list at every table size (D-025), in 100s so it can be paid in coins on a real table
   let GEN = 0, S = null, pending = null, nextId = 1;
   let VIEW = null;   // whose table is open below the scoreboard; display only, never part of the game state
   const $ = s => document.querySelector(s);
@@ -686,26 +689,26 @@
   // Each rule belongs to a group (g) on the start screen; "needs" names a rule it depends on (it is greyed out while that one is off).
   const RULE_GROUPS = [['win', 'Ways to win'], ['duel', 'Duels'], ['start', 'Getting ready and catching up'], ['gold', 'Gold and markets'], ['dungeon', 'Monsters and misfortune'], ['who', 'Characters']];
   const RULE_DEFS = [
-    { k: 'crown', g: 'win', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
+    { k: 'crown', g: 'win', needs: 'duels', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
     { k: 'goals', g: 'win', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
     { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
-    { k: 'duels', g: 'duel', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must count 15 turns, not 10.' },
+    { k: 'duels', g: 'duel', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
     { k: 'duelPower', g: 'duel', needs: 'duels', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
     { k: 'freeDef', g: 'duel', needs: 'duels', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
     { k: 'prep', g: 'start', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
-    { k: 'seatGold', g: 'start', on: true, name: 'Head start for later seats', text: 'Players who go later start with a little gold.' },
-    { k: 'underdog', g: 'start', on: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
+    { k: 'seatGold', g: 'start', on: true, name: 'Head start for later seats', text: 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.' },
+    { k: 'underdog', g: 'start', on: true, hide0: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
     { k: 'bounty', g: 'start', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
     { k: 'stall', g: 'gold', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
     { k: 'shake', g: 'gold', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold and a roll of the die replaces one card in a market with a new one. The die decides which card leaves.' },
     { k: 'trade', g: 'gold', on: false, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
     { k: 'deep', g: 'dungeon', on: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
     { k: 'match', g: 'dungeon', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
-    { k: 'hexGear', g: 'dungeon', on: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
+    { k: 'hexGear', g: 'dungeon', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
     { k: 'haunt', g: 'dungeon', on: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
     { k: 'oneSkill', g: 'who', on: false, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' }
   ];
-  RULE_DEFS.forEach(r => { r.on0 = r.on; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
+  RULE_DEFS.forEach(r => { r.on0 = r.on; r.hide = !!r.hide0; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
   const RULES = {};
   // Difficulty: how strong monsters are and how hard they hit. Set on the start screen, like the house rules.
   // Checked by simulation (4 players): Gentle has a knock-out in 4% of games and a death in 2%; Dangerous 30% and 20%; Deadly 45% and 35%.
@@ -722,7 +725,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 51;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 52;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1032,7 +1035,7 @@
     '{} pays {} gold and rolls a {} at the origins market: {} goes, {} arrives.': '{0} {1} altın ödeyip köken pazarında {2} attı. Giden: {3}. Gelen: {4}.',
     'Market dice, once on your turn: pay {} gold and roll. The card that shows the face you roll leaves, and a new one takes its place.': 'Pazar zarı, kendi turunda bir kez: {0} altın öde ve zar at. Attığın yüzü gösteren kart gider, yerine yenisi gelir.',
     'Gear market: once on your turn you may buy one of these. It goes to your hand.': 'Eşya pazarı: kendi turunda bir kez bunlardan birini satın alabilirsin. Kart eline gelir.',
-    'Head start for later seats': 'Sonra oynayana avans', 'Players who go later start with a little gold.': 'Sırası sonra gelen oyuncular biraz altınla başlar.',
+    'Head start for later seats': 'Sonra oynayana avans', 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.': 'Sırası sonra gelen oyuncular altınla başlar: ikinci 100, üçüncü 200, dördüncü ve sonrakiler 300.',
     '{} wins: level {} reached.': '{0} kazandı: {1}. seviyeye ulaştı.',
     'Ways to win': 'Kazanma yolları', 'Getting ready and catching up': 'Hazırlık ve arayı kapatma', 'Gold and markets': 'Altın ve pazarlar', 'Monsters and misfortune': 'Canavarlar ve aksilikler', 'Characters': 'Karakterler',
     'Short game': 'Kısa oyun', 'The game is won at level 7, not 10. The last level still only comes from winning a fight.': 'Oyun 10. değil 7. seviyede kazanılır. Son seviye yine yalnızca bir dövüşü kazanarak alınır.',
@@ -1223,7 +1226,7 @@
     'The first round is for getting ready: gear goes on for free and nobody opens a door.': 'İlk tur hazırlık içindir: eşyalar bedavaya kuşanılır ve kimse kapı açmaz.',
     '<h2>{}, get ready</h2><p>This is the preparation round: nobody opens a door yet. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Hand limit is {}.</p>{}': '<h2>{0}, hazırlan</h2><p>Bu hazırlık turu: henüz kimse kapı açmıyor. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. El sınırı {1}.</p>{2}',
     'Speed: {}': 'Hız: {0}', 'Relaxed': 'Sakin', 'Normal': 'Normal', 'Quick': 'Hızlı', 'Sound: {}': 'Ses: {0}', 'Voices: {}': 'Seslendirme: {0}', 'Computer players talk: {}': 'Bilgisayar oyuncuları konuşsun: {0}',
-    'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must count 15 turns, not 10.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da 10 değil 15 tur saymalıdır.',
+    'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da olmaz.',
     'No more cards': 'Başka kart yok', '<h2>{}, play a card in your duel?</h2>{}<p>{} Play cards from your hand one after another, then say you are done. {}{}</p>{}': '<h2>{0}, düellonda kart oynayacak mısın?</h2>{1}<p>{2} Elinden kartları art arda oyna, sonra bitirdiğini söyle. {3}{4}</p>{5}',
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
     'Deep dungeon': 'Derin zindan', 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük dört canavar ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
@@ -1283,7 +1286,7 @@
       'Kartları altına sat; her 1.000 altın bir seviyedir. Turunun sonunda el sınırı 5 karttır: fazlan varsa hangi kartları satacağını ya da çantaya koyacağını sen seçersin. Bir canavar ya da tuzak kart attırdığında da kartları sen seçersin.',
       '<b>Hazırlık turu</b>: ilk turda kimse kapı tekmelemez. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. Kapılar ikinci turda başlar.',
       '<b>Derin zindan</b>: en büyük dört canavar (12. seviye ve üstü), biri 4. seviyeye ulaşana kadar kapı destesinin dışında bekler. Sonra desteye karıştırılır.',
-      '<b>Ev kuralları</b>: kurulum ekranında bu kuralların bazıları için açma kapama düğmeleri var; Taç, gizli hedefler, mazlum kartları, takas ve düello sınırı gibi. Orada kapatılan bir kural, bu listede ne yazarsa yazsın o oyunda geçerli değildir.'
+      '<b>Ev kuralları</b>: kurulum ekranında bu kuralların bazıları için açma kapama düğmeleri var; Taç, gizli hedefler, kısa oyun, takas ve düello sınırı gibi. Orada kapatılan bir kural, bu listede ne yazarsa yazsın o oyunda geçerli değildir.'
     ].map(t => `<li>${t}</li>`).join('')
   };
   // lines added to a card's text, by English name: [English, Turkish]. Bold lines are rules; the rest are stories
@@ -1652,7 +1655,7 @@
     if (S.crownAwake && S.crown == null) { crownTo(i); say(tl`${p.name} picks up the Crown.`); }  }
   function wakeCrown() {
     openDeep();
-    if (RULES.crown && !S.crownAwake && S.players.some(q => q.level >= CROWN_LEVEL)) { S.crownAwake = true; say(tl`Someone has reached level ${CROWN_LEVEL}: the Crown appears in the middle of the table.`); }
+    if (crownOn() && !S.crownAwake && S.players.some(q => q.level >= CROWN_LEVEL)) { S.crownAwake = true; say(tl`Someone has reached level ${CROWN_LEVEL}: the Crown appears in the middle of the table.`); }
   }
   async function runAway(F) {
     const i = F.who, p = P(i), m = F.m;
@@ -3293,7 +3296,7 @@
     // rules in groups; a rule that needs another one is set in under it and greyed out while that one is off
     const ruleRow = r => {
       const par = r.needs && RULE_DEFS.find(q => q.k === r.needs), na = !!(par && !RULES[par.k]), on = RULES[r.k] && !na;
-      return `<div class="rule${par ? ' sub' : ''}${na ? ' na' : ''}"><button type="button" data-act="cfg:rule:${r.k}" aria-pressed="${on}"${on ? '' : ' class="ghost"'}${na ? ' disabled' : ''}>${onOff(on)}</button><div><strong>${tx(r.name)}${RULES[r.k] !== r.on ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${na ? tl`Needs: ${tx(par.name)}. ` : ''}${tx(r.text)}</span></div></div>`;
+      return `<div class="rule${par && !par.hide && par.g === r.g ? ' sub' : ''}${na ? ' na' : ''}"><button type="button" data-act="cfg:rule:${r.k}" aria-pressed="${on}"${on ? '' : ' class="ghost"'}${na ? ' disabled' : ''}>${onOff(on)}</button><div><strong>${tx(r.name)}${RULES[r.k] !== r.on ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${na ? tl`Needs: ${tx(par.name)}. ` : ''}${tx(r.text)}</span></div></div>`;
     };
     const rules = RULE_GROUPS.map(([g, title]) => { const list = shownRules.filter(r => r.g === g); return list.length ? `<h4>${tx(title)}</h4>` + list.map(ruleRow).join('') : ''; }).join('');
     // Everything except "who is playing" is folded away until someone opens it, so the start screen stays short.
@@ -3592,7 +3595,7 @@
   function applyAdmin(cfg) {
     if (!cfg || typeof cfg !== 'object') return;
     const r = cfg.rules || {};
-    for (const d of RULE_DEFS) { const c = r[d.k]; d.on = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = !!(c && c.hide); }
+    for (const d of RULE_DEFS) { const c = r[d.k]; d.on = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = c ? !!c.hide : !!d.hide0; }
     DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
     if (!S && !NET.role) resetRules();
   }
@@ -3626,7 +3629,7 @@
     if (x === 'on') d.rules[y].on = !d.rules[y].on;
     else if (x === 'hide') d.rules[y].hide = !d.rules[y].hide;
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: false }; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; }
     else if (x === 'save') {
       ADM.msg = A('Saving...', 'Kaydediliyor...'); render();
       try {
@@ -3645,7 +3648,7 @@
       `<div class="row"><input type="password" id="admpass" autocomplete="current-password" aria-label="${A('Password', 'Parola')}" placeholder="${A('Password', 'Parola')}">${btn('adm:in', A('Sign in', 'Giriş yap'))}</div>${msg}${back}</div>`;
     const d = ADM.draft, yes = A('Yes', 'Evet'), no = A('No', 'Hayır');
     const row = r => { const c = d.rules[r.k], par = r.needs && RULE_DEFS.find(q => q.k === r.needs);
-      return `<div class="rule${par ? ' sub' : ''}"><div><strong>${tx(r.name)}${c.on !== r.on0 || c.hide ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${tx(r.text)}</span></div>` +
+      return `<div class="rule${par && par.g === r.g ? ' sub' : ''}"><div><strong>${tx(r.name)}${c.on !== r.on0 || c.hide !== !!r.hide0 ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${tx(r.text)}</span></div>` +
         btn('adm:on:' + r.k, A('Starts: ', 'Başlangıç: ') + (c.on ? tx('On') : tx('Off')), c.on ? '' : 'ghost') + btn('adm:hide:' + r.k, A('Players can switch it: ', 'Oyuncu değiştirebilir: ') + (c.hide ? no : yes), c.hide ? 'ghost' : '') + '</div>'; };
     const groups = RULE_GROUPS.map(([g, title]) => `<h4>${tx(title)}</h4>` + RULE_DEFS.filter(r => r.g === g).map(row).join('')).join('');
     return `<div class="panel adm">${head}<p>${A('For every rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting. Nothing changes for anyone until you save.', 'Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
@@ -3678,14 +3681,14 @@
     const g = GEN;
     S = {
       players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownTurns: 0 })),
-      doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (RULES.crown || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0, t0: Date.now(), story: []
+      doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (crownOn() || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0, t0: Date.now(), story: []
     };
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
     refillDoors();   // so the door pile on the table shows its real size from the start
     if (RULES.underdog && !S.under.length) S.under = build(deckOf(UNDERDOG));   // the same for the underdog pile, which would otherwise look empty
     S.humans = S.players.filter(p => p.human).length;
     S.viewer = NET.role ? NET.seat : Math.max(0, S.players.findIndex(p => p.human));   // online, this device always shows its own player
-    S.players.forEach((p, k) => { give(p, START_HAND); p.gold = RULES.seatGold ? k * 150 : 0; if (RULES.goals) p.goals.push(S.goals.pop(), S.goals.pop()); });
+    S.players.forEach((p, k) => { give(p, START_HAND); p.gold = RULES.seatGold ? seatStart(k) : 0; if (RULES.goals) p.goals.push(S.goals.pop(), S.goals.pop()); });
     say(tl`${plural(S.players.length, 'rascal')} enter the dungeon.` + (RULES.seatGold ? tx(' Later seats start with a little gold for going later.') : ''));
     if (RULES.prep) say(tx('The first round is for getting ready: gear goes on for free and nobody opens a door.'));
     if (RULES.danger !== DANGER_START) say(tl`Difficulty: ${tx(danger().name)}.`);
