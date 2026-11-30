@@ -147,6 +147,10 @@
   .adm .rule { flex-wrap: wrap; }
   .adm .rule > div { flex: 1 1 220px; }
   .adm .rule button { min-width: 0; }
+  .adm .step { display: inline-flex; align-items: center; gap: 6px; }
+  .adm .step b { min-width: 2.4em; text-align: center; }
+  .adm .step button { padding: 6px 12px; }
+  .adm details.house { margin: 8px 0; }
   .adm input { font: inherit; padding: 9px 10px; border-radius: 8px; border: 2px solid var(--felt-line); max-width: 100%; }
 
   /* players */
@@ -612,7 +616,7 @@
   // Numbers the balance simulation may try. What stands here is the rule.
   const lightOk = p => TUNE.light === 'hand' || (TUNE.light === 'pack' ? !p.pack.length : TUNE.light === 'sold0' ? !p.sold : p.level >= Number(TUNE.light));   // the extra condition on "Travelling Light"
   const canSteal = (p, q) => q.hand.length > 0 && (TUNE.steal === 'more' ? q.hand.length > p.hand.length : TUNE.steal === 'atleast' ? q.hand.length >= p.hand.length : TUNE.steal === 'floor3' ? q.hand.length >= 3 : true);
-  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0' };
+  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0', shake: 'slot', shakeOff: 200, shakeAt: 600, matchSet: null };
   // The Crown is the same at every table size: it counts every turn played at the table (the wearer's own included) that it
   // stays on one head, and with 10 of them it wins at the start of its wearer's turn. (It used to be a number of rounds that
   // changed with the number of players.) Simulated 2 to 6 players, 29 Nov 2026: the Crown decides 23 to 40% of games at every size.
@@ -628,7 +632,8 @@
   // ---------- language ----------
   // English is the source text. tl`...` and tx('...') look the English up in TR when the language is Turkish.
   // In a Turkish text {0}, {1} are the values in order, and {0:gen} adds a case ending to a player's name.
-  let LANG = 'en';
+  let LANG = 'en', START_LANG = 'tr', LANG_READY = false, LANG_PICKED = false;
+  const OPT_HIDE = {};   // start-screen folds the owner has hidden
   const MISS = new Set();   // English texts that have no Turkish yet; read by the tests
   // Online, players may use different languages. While this device hosts a room (ALT_ON), every text it makes is also noted in the
   // other language: ALTMAP maps a text to its twin, and NAMEALT does the same for the names of cards, professions and skills.
@@ -725,7 +730,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 52;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 53;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -740,7 +745,7 @@
   };
   // the gear market sells an item for its sale price plus a markup; the market dice cost a little gold a roll
   // (STALL is an object so the balance simulation can try other numbers; the rule texts say 200)
-  const STALL = { markup: 200, fair: 350 }, SHAKE_GOLD = 100, stallPrice = c => c.gold + STALL.markup;
+  const STALL = { markup: 200, fair: 350 }, SHAKE_GOLD = 100, stallPrice = c => c.gold + STALL.markup, priceFor = (p, c) => Math.max(0, stallPrice(c) - (p.shakeOff || 0));
   const SHOP_GOLD = 200, SWAP_GOLD = 300, BRIBE_GOLD = 200, TAX_BUY = 400, MERCHANT_GOLD = 500, START_HAND = 3, DUELIST = 1, OFFERS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // every 100 gold, so any item's sale price can be matched
   // classes and races live in their own origins deck (2 of each); they are never in the loot deck and never sold
   const T = (slot, key, name, text) => ({ kind: 'trait', slot, key, name, text, n: 2 });
@@ -1337,7 +1342,7 @@
     $('#cardlist').innerHTML = cardListHTML();
   }
 
-  const build = list => { const d = []; for (const c of list) for (let i = 0; i < (c.n || 1); i++) d.push(c); return shuffle(d); };
+  const build = list => { const d = []; for (const c of list) for (let i = 0; i < (c.n == null ? 1 : c.n); i++) d.push(c); return shuffle(d); };
   const dmgOf = lvl => (lvl <= 3 ? 1 : lvl <= 8 ? 2 : 3) + danger().dmg;   // lvl is the printed level; the difficulty adds to the damage
   // Matchups (house rule "match"): one line per monster, stronger or weaker against some professions, classes, races or gear.
   // f gives the change to the monster's level for the player fighting it; the two texts are what the card says.
@@ -1362,7 +1367,7 @@
     'Elder Thing from Accounts': { f: p => trait(p, 'trickster') ? -3 : trait(p, 'wizard') ? 3 : 0, en: '-3 against a Trickster, +3 against a Wizard.', tr: 'Düzenbaza karşı -3, Büyücüye karşı +3.' },
     'Grandmother, Final Form': { f: p => trait(p, 'berserker') ? 3 : trait(p, 'medic') ? -3 : 0, en: '+3 against a Berserker, -3 against a Hypochondriac.', tr: 'Gözü Dönmüşe karşı +3, Hastalık Hastasına karşı -3.' }
   };
-  const matchOf = m => RULES.match ? MATCH[m.en ? m.en[0] : m.name] : null;
+  const matchOf = m => { const n = m.en ? m.en[0] : m.name; return RULES.match && (!TUNE.matchSet || TUNE.matchSet.includes(n)) ? MATCH[n] : null; };
   const matchMod = (m, p) => { const x = matchOf(m); return x ? x.f(p) : 0; };
   // the deep dungeon: the biggest monsters (printed level 12 and up) stay out of the door deck until someone reaches level 4 (the moment the Crown appears)
   const DEEP = 12, asDoor = m => Object.assign({ kind: 'monster', dmg: dmgOf(m.lvl) }, m, { lvl: m.lvl + danger().lvl(m.lvl) }), shallow = m => m.lvl < DEEP || S.deep || !RULES.deep;
@@ -1907,7 +1912,7 @@
     if (free) {
       if (p.prof === 'tax' && !p.bought && p.gold >= TAX_BUY) add('buyloot', tl`Buy a loot card, ${TAX_BUY} gold`, null, 'ghost');
       if (!p.marketUsed && p.gold >= SWAP_GOLD) for (const c of S.market) if (p[c.slot].key !== c.key) add('market:' + c.id, tl`Swap your ${p[c.slot].name} for this, ${SWAP_GOLD} gold`, c.id);
-      if (RULES.stall && S.stall && !p.stallUsed) for (const c of S.stall) if (p.gold >= stallPrice(c)) add('buygear:' + c.id, tl`Buy for ${stallPrice(c)} gold`, c.id);
+      if (RULES.stall && S.stall && !p.stallUsed) for (const c of S.stall) if (p.gold >= priceFor(p, c)) add('buygear:' + c.id, tl`Buy for ${priceFor(p, c)} gold`, c.id);
       if (RULES.shake && !p.shook && p.gold >= SHAKE_GOLD) {   // these two buttons live inside the market pop-ups, not in the main row
         if (S.market.length) add('shake:o', tl`Roll the die, ${SHAKE_GOLD} gold`, 'market');
         if (RULES.stall && S.stall && S.stall.length) add('shake:g', tl`Roll the die, ${SHAKE_GOLD} gold`, 'stall');
@@ -1952,8 +1957,8 @@
       goal(p, 'swapTrait');
     }
     else if (name === 'buygear') {   // one item per turn from the gear market; it goes to the hand and a new card takes its place
-      const k = S.stall.findIndex(c => c.id === id), c = S.stall[k], cost = stallPrice(c);
-      p.gold -= cost; p.stallUsed = true; p.hand.push(c); S.stall[k] = null; S.stall[k] = stallCard(); stat('stall:buy');
+      const k = S.stall.findIndex(c => c.id === id), c = S.stall[k], cost = priceFor(p, c);
+      p.gold -= cost; p.stallUsed = true; if (p.shakeOff) stat('shake:deal'); p.hand.push(c); S.stall[k] = null; S.stall[k] = stallCard(); stat('stall:buy');
       fx('deal', { deck: 'loot', to: i, n: 1 });
       say(tl`${p.name} buys the ${c.name} at the gear market for ${cost} gold. The ${S.stall[k].name} takes its place.`);
     }
@@ -1961,10 +1966,17 @@
       const roll = 1 + rnd(6);
       p.gold -= SHAKE_GOLD; p.shook = true; stat('shake:' + x);
       fx('dice', { roll, shown: String(roll), ok: true, plain: true, by: i });
+      if (TUNE.shake === 'jackpot' && x === 'g') {
+        stat('shake:r' + (roll < 5 ? 'one' : roll));
+        if (roll < 5) { let k = 0, low = 99; S.stall.forEach((c, n) => { const g = equipGain(p, c); if (g < low) { low = g; k = n; } }); const old = S.stall[k]; S.stall[k] = null; S.stall[k] = stallCard(); S.loot.unshift(old); }
+        else { const olds = S.stall.slice(); S.stall = []; for (let n = 0; n < 3; n++) S.stall.push(stallCard()); S.loot.unshift(...olds); if (roll === 6) p.shakeOff = TUNE.shakeOff; }
+        say(tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll} at the gear market.`);
+      } else {
       const [old, now] = shakeMarket(x, roll);
       say(old === now ? tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll}, but the deck has nothing new: the ${old.name} stays.`
         : x === 'g' ? tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll} at the gear market: the ${old.name} goes, the ${now.name} arrives.`
         : tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll} at the origins market: ${old.name} goes, ${now.name} arrives.`);
+      }
     }
     else if (name === 'buyloot') { p.gold -= TAX_BUY; p.bought = true; give(p, 1); stat('buyloot'); say(tl`${p.name} pays the bank ${TAX_BUY} gold and draws a loot card.`); }
     else if (name === 'trade') {   // one offer per turn: ask for a backpack item, offer gold or gear, the rival decides
@@ -2124,7 +2136,7 @@
     S.card = null; S.fight = null; S.fate = null;
     p.turns++; p.resting = p.skip; p.skip = false;
     p.energy = turnEnergy(p); p.shaken = false; p.skillUsed = false; p.smithUsed = false; p.duelUsed = false; p.sold = 0;
-    p.opened = false; p.tradeUsed = false; p.marketUsed = false; p.bought = false; p.stallUsed = false; p.shook = false;
+    p.opened = false; p.tradeUsed = false; p.marketUsed = false; p.bought = false; p.stallUsed = false; p.shook = false; p.shakeOff = 0;
     const mark = S.said;
     say(tl`${p.name}'s turn ${p.turns}, with ${p.energy} energy.`);
     if (p.hearts <= 2) bark(i, 'low'); else bark(i, 'think', false, 0.2);
@@ -2303,7 +2315,7 @@
     let best = null;
     for (const o of opts) {
       if (!o.a.startsWith('buygear:')) continue;
-      const c = S.stall.find(m => m.id === o.card), gain = equipGain(p, c), cost = stallPrice(c);
+      const c = S.stall.find(m => m.id === o.card), gain = equipGain(p, c), cost = priceFor(p, c);
       if (cost > purse || gain < 1 || gain * (fair || STALL.fair) < cost) continue;
       if (!best || gain > best.gain || (gain === best.gain && cost < best.cost)) best = { a: o.a, gain, cost };
     }
@@ -2312,7 +2324,7 @@
   // market dice: roll when nothing on offer is of any use and there is gold to act on what turns up
   function botShake(p, opts, purse) {
     const has = a => opts.some(o => o.a === a);
-    if (has('shake:g') && purse >= 600 && !S.stall.some(c => equipGain(p, c) >= 1)) return 'shake:g';
+    if (has('shake:g') && purse >= TUNE.shakeAt && !S.stall.some(c => equipGain(p, c) >= 1)) return 'shake:g';
     if (has('shake:o') && purse >= SWAP_GOLD + SHAKE_GOLD && p.goals.some(g => g.on === 'swapTrait') && !opts.some(o => o.a.startsWith('market:'))) return 'shake:o';
     return null;
   }
@@ -3319,9 +3331,9 @@
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
       `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>${seats}` + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium or Hard.')}</p>` : '') +
       `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
-      fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${btn('cfg:recap:0', tl`Pause after each computer turn: ${onOff(CFG.recap)}`, 'ghost')}${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>` + recNote()) +
-      fold('lang', 'Dil · Language', LANG === 'tr' ? 'Türkçe' : 'English', `<div class="row">${btn('cfg:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost')}${btn('cfg:lang:en', 'English', LANG === 'en' ? '' : 'ghost')}</div>`) +
-      dangerFold +
+      (OPT_HIDE.opts ? '' : fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${btn('cfg:recap:0', tl`Pause after each computer turn: ${onOff(CFG.recap)}`, 'ghost')}${btn('cfg:pace:0', tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, 'ghost')}${btn('cfg:fx:0', tl`Animations: ${onOff(CFG.fx)}`, 'ghost')}${btn('cfg:sound:0', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}${btn('cfg:voice:0', tl`Voices: ${onOff(CFG.voice)}`, 'ghost')}${btn('cfg:talk:0', tl`Computer players talk: ${onOff(CFG.talk)}`, 'ghost')}</div>` + recNote())) +
+      (OPT_HIDE.lang ? '' : fold('lang', 'Dil · Language', LANG === 'tr' ? 'Türkçe' : 'English', `<div class="row">${btn('cfg:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost')}${btn('cfg:lang:en', 'English', LANG === 'en' ? '' : 'ghost')}</div>`)) +
+      (OPT_HIDE.danger ? '' : dangerFold) +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
         `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
         (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) +
@@ -3592,8 +3604,29 @@
   // The page for it is the game itself, opened with ?admin at the end of the address.
   const ADMIN_MODE = /[?&]admin\b/.test(location.search), ADMIN_KEY = 'rrAdmin', ADM = { pass: '', ok: false, msg: '', draft: null };
   const A = (en, tr) => LANG === 'tr' ? tr : en;   // the admin page keeps its few sentences here, not in the big table
+  // Beyond the rules, the owner may set: the options a device starts with and which folds players see, how many copies of
+  // each card are in the decks (0 takes a card out), a monster's level, an item's bonus and sale price, and what each skill
+  // costs in energy. Only numbers the cards show from their own fields are offered, so no card text can go out of date.
+  const ADM_LISTS = { M: MONSTERS, R: ROOMS, L: LOOT, U: UNDERDOG }, ADM_FIELDS = { n: [0, 6, 1], lvl: [1, 20, 1], bonus: [0, 9, 1], gold: [0, 900, 100] };
+  const ORIG = new Map(), cardKey = c => c.en ? c.en[0] : c.name, clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
+  for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
+  const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
+  const OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  let TWEAKS = null;   // what is changed right now, kept with every saved game
+  function applyTweaks(cfg) {
+    const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || {};
+    for (const l of Object.values(ADM_LISTS)) for (const c of l) { const t = cards[cardKey(c)] || {}, z = ORIG.get(c); for (const f in z) c[f] = Number.isFinite(t[f]) ? clampN(t[f], ADM_FIELDS[f][0], ADM_FIELDS[f][1]) : z[f]; }
+    for (const k in PROFS) for (const f of ['cost', 'cost2']) PROFS[k][f] = sk[k] && Number.isFinite(sk[k][f]) ? clampN(sk[k][f], 0, 6) : SK0[k][f];
+    CFG.n = [2, 3, 4, 5, 6].includes(o.n) ? o.n : OPT0.n; CFG.pace = PACE[o.pace] ? o.pace : OPT0.pace;
+    for (const f of OPT_KEYS) CFG[f] = typeof o[f] === 'boolean' ? o[f] : OPT0[f];
+    for (const f of ['opts', 'lang', 'danger']) OPT_HIDE[f] = !!h[f];
+    START_LANG = o.lang === 'en' ? 'en' : 'tr';
+    if (LANG_READY && !LANG_PICKED && LANG !== START_LANG) setLang(START_LANG);
+    TWEAKS = Object.keys(cards).length || Object.keys(sk).length ? { cards, skills: sk } : null;
+  }
   function applyAdmin(cfg) {
     if (!cfg || typeof cfg !== 'object') return;
+    if (!S && !NET.role) applyTweaks(cfg);   // never in the middle of a game
     const r = cfg.rules || {};
     for (const d of RULE_DEFS) { const c = r[d.k]; d.on = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = c ? !!c.hide : !!d.hide0; }
     DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
@@ -3610,7 +3643,17 @@
   }
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
-  const admDraft = () => { const d = { v: 1, danger: DANGER_START, rules: {} }; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on, hide: !!r.hide }; return d; };
+  const admDraft = () => {
+    const d = { v: 2, danger: DANGER_START, rules: {}, opts: { n: CFG.n, pace: CFG.pace, lang: START_LANG }, hideOpts: Object.assign({}, OPT_HIDE), cards: {}, skills: {} };
+    for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on, hide: !!r.hide };
+    for (const f of OPT_KEYS) d.opts[f] = CFG[f];
+    for (const [c, z] of ORIG) for (const f in z) if (c[f] !== z[f]) (d.cards[cardKey(c)] = d.cards[cardKey(c)] || {})[f] = c[f];
+    for (const k in PROFS) for (const f of ['cost', 'cost2']) if (PROFS[k][f] !== SK0[k][f]) (d.skills[k] = d.skills[k] || {})[f] = PROFS[k][f];
+    return d;
+  };
+  const admVal = (d, c, f) => { const t = d.cards[cardKey(c)]; return t && Number.isFinite(t[f]) ? t[f] : ORIG.get(c)[f]; };
+  // enough of each kind must stay in the decks for the game to run
+  const admGroups = [['M', 'Monsters', c => true, 8], ['R', 'Traps and rooms', c => true, 0], ['L', 'Gear', c => c.kind === 'gear', 8], ['L', 'One-shots and other loot', c => c.kind !== 'gear', 6], ['U', 'Underdog cards', c => true, 2]];
   async function admRpc(fn, body) {
     const r = await fetch(ONLINE.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: ONLINE.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status === 404 ? 'setup' : 'no');
@@ -3629,12 +3672,24 @@
     if (x === 'on') d.rules[y].on = !d.rules[y].on;
     else if (x === 'hide') d.rules[y].hide = !d.rules[y].hide;
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; d.cards = {}; d.skills = {}; }
+    else if (x === 'opt') { const o = d.opts; if (y === 'n') o.n = o.n >= 6 ? 2 : o.n + 1; else if (y === 'pace') o.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[o.pace]; else if (y === 'lang') o.lang = o.lang === 'tr' ? 'en' : 'tr'; else o[y] = !o[y]; }
+    else if (x === 'show') d.hideOpts[y] = !d.hideOpts[y];
+    else if (x === 'card') {
+      const [lk, idx, f, by] = y.split('.'), c = ADM_LISTS[lk][Number(idx)], z = ORIG.get(c), [lo, hi, step] = ADM_FIELDS[f];
+      const v = clampN(admVal(d, c, f) + Number(by) * step, lo, hi), g = admGroups.find(q => q[0] === lk && q[2](c));
+      if (f === 'n' && v === 0 && ADM_LISTS[lk].filter(q => g[2](q) && q !== c && admVal(d, q, 'n') > 0).length < g[3]) ADM.msg = A('At least ' + g[3] + ' cards of this kind must stay in the game.', 'Bu türden en az ' + g[3] + ' kart oyunda kalmalı.');
+      else { const k = cardKey(c), t = d.cards[k] = d.cards[k] || {}; if (v === z[f]) delete t[f]; else t[f] = v; if (!Object.keys(t).length) delete d.cards[k]; }
+    }
+    else if (x === 'skill') {
+      const [k, f, by] = y.split('.'), cur = d.skills[k] && Number.isFinite(d.skills[k][f]) ? d.skills[k][f] : SK0[k][f], v = clampN(cur + Number(by), 0, 6), t = d.skills[k] = d.skills[k] || {};
+      if (v === SK0[k][f]) delete t[f]; else t[f] = v; if (!Object.keys(t).length) delete d.skills[k];
+    }
     else if (x === 'save') {
       ADM.msg = A('Saving...', 'Kaydediliyor...'); render();
       try {
         await admRpc('save_settings', { pass: ADM.pass, new_data: d });
-        applyAdmin(JSON.parse(JSON.stringify(d)));
+        applyAdmin(JSON.parse(JSON.stringify(d))); $('#cardlist').innerHTML = cardListHTML();
         try { localStorage.setItem(ADMIN_KEY, JSON.stringify(d)); } catch (e) { /* fine */ }
         ADM.msg = A('Saved. Every device gets these settings the next time it opens the game.', 'Kaydedildi. Her cihaz oyunu bir sonraki açışında bu ayarları alır.');
       } catch (e) { ADM.msg = A('Could not save. Sign in again and retry.', 'Kaydedilemedi. Tekrar giriş yapıp dene.'); }
@@ -3651,9 +3706,29 @@
       return `<div class="rule${par && par.g === r.g ? ' sub' : ''}"><div><strong>${tx(r.name)}${c.on !== r.on0 || c.hide !== !!r.hide0 ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${tx(r.text)}</span></div>` +
         btn('adm:on:' + r.k, A('Starts: ', 'Başlangıç: ') + (c.on ? tx('On') : tx('Off')), c.on ? '' : 'ghost') + btn('adm:hide:' + r.k, A('Players can switch it: ', 'Oyuncu değiştirebilir: ') + (c.hide ? no : yes), c.hide ? 'ghost' : '') + '</div>'; };
     const groups = RULE_GROUPS.map(([g, title]) => `<h4>${tx(title)}</h4>` + RULE_DEFS.filter(r => r.g === g).map(row).join('')).join('');
-    return `<div class="panel adm">${head}<p>${A('For every rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting. Nothing changes for anyone until you save.', 'Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
-      `<h3>${tx('Difficulty')}</h3><div class="row">${DANGER.map((x, k) => btn('adm:danger:' + k, tx(x.name), k === d.danger ? '' : 'ghost')).join('')}</div>` +
-      `<h3>${tx('House rules')}</h3><div class="rules">${groups}</div>${msg}` +
+    const afold = (key, title, note, body) => `<details class="house" data-fold="${key}"${FOLD_OPEN[key] ? ' open' : ''}><summary><span>${title}</span><small>${note}</small></summary><div class="inner">${body}</div></details>`;
+    const chg = n => n ? A(n + ' changed', n + ' değişti') : A('original', 'özgün'), tag = on => on ? ` <i class="tag">${tx('changed')}</i>` : '';
+    const step = (label, val, act) => `<span class="step"><small>${label}</small>${btn(act + '.-1', '−', 'ghost')}<b>${val}</b>${btn(act + '.1', '+', 'ghost')}</span>`;
+    const FL = { n: A('Copies', 'Adet'), lvl: A('Level', 'Seviye'), bonus: A('Bonus', 'Bonus'), gold: A('Gold', 'Altın') };
+    const GT = { 'Monsters': 'Canavarlar', 'Traps and rooms': 'Tuzaklar ve odalar', 'Gear': 'Eşyalar', 'One-shots and other loot': 'Tek kullanımlıklar ve diğer ganimet', 'Underdog cards': 'Mazlum kartları' };
+    const o = d.opts, onOffA = v => v ? tx('On') : tx('Off');
+    const optBody = `<p>${A('What a device starts with. Players can still change these for themselves, unless you hide the fold below.', 'Bir cihazın başlangıç ayarları. Aşağıdan gizlemediğin sürece oyuncular bunları kendileri için değiştirebilir.')}</p><div class="row">` +
+      btn('adm:opt:lang', A('Language: ', 'Dil: ') + (o.lang === 'tr' ? 'Türkçe' : 'English'), 'ghost') + btn('adm:opt:n', A('Players: ', 'Oyuncu: ') + o.n, 'ghost') + btn('adm:opt:pace', A('Speed: ', 'Hız: ') + tx(PACE_NAME[o.pace]), 'ghost') +
+      [['fx', A('Animations', 'Animasyonlar')], ['sound', A('Sound', 'Ses')], ['voice', A('Voices', 'Seslendirme')], ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur')], ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur')]].map(([k, n]) => btn('adm:opt:' + k, n + ': ' + onOffA(o[k]), o[k] ? '' : 'ghost')).join('') + '</div>' +
+      `<h4>${A('Sections players see on the start screen', 'Oyuncuların başlangıç ekranında gördüğü bölümler')}</h4><div class="row">` + [['opts', tx('Options')], ['lang', 'Dil · Language'], ['danger', tx('Difficulty')]].map(([k, n]) => btn('adm:show:' + k, n + ': ' + (d.hideOpts[k] ? A('hidden', 'gizli') : A('shown', 'görünür')), d.hideOpts[k] ? 'ghost' : '')).join('') + '</div>';
+    const optChanged = Object.keys(OPT0).filter(k => o[k] !== OPT0[k]).length + Object.values(d.hideOpts).filter(Boolean).length;
+    const cardRow = (lk, c) => { const z = ORIG.get(c), idx = ADM_LISTS[lk].indexOf(c), off = admVal(d, c, 'n') === 0;
+      return `<div class="rule${off ? ' na' : ''}"><div><strong>${c.name}${tag(!!d.cards[cardKey(c)])}</strong>${off ? `<span>${A('Out of the game', 'Oyun dışı')}</span>` : ''}</div>` + Object.keys(z).map(f => step(FL[f], admVal(d, c, f), `adm:card:${lk}.${idx}.${f}`)).join('') + '</div>'; };
+    const cardFolds = admGroups.map(([lk, title, test], gi) => { const list = ADM_LISTS[lk].filter(test); return afold('aC' + gi, A(title, GT[title]), chg(list.filter(c => d.cards[cardKey(c)]).length), `<div class="rules">${list.map(c => cardRow(lk, c)).join('')}</div>`); }).join('');
+    const skVal = (k, f) => d.skills[k] && Number.isFinite(d.skills[k][f]) ? d.skills[k][f] : SK0[k][f];
+    const skillBody = `<p>${A('Energy each skill costs.', 'Her becerinin enerji bedeli.')}</p><div class="rules">` + Object.keys(PROFS).map(k => `<div class="rule"><div><strong>${PROFS[k].name}${tag(!!d.skills[k])}</strong></div>${step(PROFS[k].skill, skVal(k, 'cost'), `adm:skill:${k}.cost`)}${step(PROFS[k].skill2, skVal(k, 'cost2'), `adm:skill:${k}.cost2`)}</div>`).join('') + '</div>';
+    const ruleChanged = RULE_DEFS.filter(r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0).length;
+    return `<div class="panel adm">${head}<p>${A('Open a section to change it. For every rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting. Nothing changes for anyone until you save.', 'Değiştirmek için bir bölümü aç. Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
+      afold('aOpt', tx('Options'), chg(optChanged), optBody) +
+      afold('aDanger', tx('Difficulty'), tx(DANGER[d.danger].name), `<div class="row">${DANGER.map((x, k) => btn('adm:danger:' + k, tx(x.name), k === d.danger ? '' : 'ghost')).join('')}</div>`) +
+      afold('aRules', tx('House rules'), chg(ruleChanged), `<div class="rules">${groups}</div>`) +
+      `<h3>${A('Cards', 'Kartlar')}</h3><p>${A('Copies 0 takes a card out of the game. Changes here were not balance-tested.', 'Adet 0 kartı oyundan çıkarır. Buradaki değişikliklerin dengesi sınanmadı.')}</p>` + cardFolds +
+      afold('aSkill', A('Skills', 'Beceriler'), chg(Object.keys(d.skills).length), skillBody) + msg +
       `<div class="row">${btn('adm:save', A('Save for everyone', 'Herkes için kaydet'))}${btn('adm:orig', A('Back to the original settings', 'Özgün ayarlara dön'), 'ghost')}</div>${back}</div>`;
   }
 
@@ -3666,7 +3741,7 @@
       const en = c => c.en ? c.en[0] : c.name;
       const data = {
         lang: LANG, mode: NET.role ? 'online' : 'one screen', secs: Math.round((Date.now() - S.t0) / 1000), rounds: S.round, winner: S.winner, how: S.winHow,
-        ai: CFG.ai, danger: RULES.danger, rules: RULE_DEFS.filter(r => RULES[r.k] !== r.on).map(r => r.k), ruleset: Object.assign({}, RULES),
+        ai: CFG.ai, danger: RULES.danger, rules: RULE_DEFS.filter(r => RULES[r.k] !== r.on).map(r => r.k), ruleset: Object.assign({}, RULES), tweaks: TWEAKS,
         players: S.players.map((p, i) => ({ name: un(p.name), human: !!p.human, online: !!p.guest, ai: p.human ? null : aiOf(p), prof: p.prof, cls: p.cls && p.cls.key, race: p.race && p.race.key, level: p.level, power: power(p), hearts: p.hearts, gold: p.gold, gear: p.gear.map(en), goals: p.done.map(en), crown: S.crown === i })),
         stats: S.stats, story: S.story.map(un)
       };
@@ -3833,7 +3908,7 @@
       else if (x === 'sound') { CFG.sound = !CFG.sound; hush(); }
       else if (x === 'voice') { CFG.voice = !CFG.voice; hush(); }
       else if (x === 'talk') CFG.talk = !CFG.talk;
-      else if (x === 'lang') setLang(y);
+      else if (x === 'lang') { LANG_PICKED = true; setLang(y); }
       else if (x === 'ai') CFG.ai = Number(y);
       else if (x === 'lvl') { const s = CFG.seats[Number(y)]; s.ai = ((s.ai == null ? 1 : s.ai) + 1) % AI.length; }   // each computer seat has its own level; a tap moves it on
       else if (x === 'danger') { RULES.danger = Number(y); $('#cardlist').innerHTML = cardListHTML(); }   // the card list shows the monsters at this difficulty
@@ -3844,8 +3919,8 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
-  setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
+  window.__rr = { top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  setLang(START_LANG); LANG_READY = true;   // Turkish is the starting language unless the owner chose English; English is one tap away under "Dil · Language"
   render();
 })();
 </script>
