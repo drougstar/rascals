@@ -138,6 +138,15 @@
   .rule button { min-width: 84px; flex: none; }
   .rule strong { display: block; }
   .rule span { color: var(--muted); font-size: 0.84rem; }
+  .rules h4 { margin: 10px 0 0; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mustard); }
+  .rules h4:first-child { margin-top: 0; }
+  .rule.sub { margin-left: 22px; padding-left: 10px; border-left: 2px solid var(--felt-line); }
+  .rule.na { opacity: 0.55; }
+  .rule .tag { font-style: normal; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mustard); margin-left: 6px; }
+  .adm .rule { flex-wrap: wrap; }
+  .adm .rule > div { flex: 1 1 220px; }
+  .adm .rule button { min-width: 0; }
+  .adm input { font: inherit; padding: 9px 10px; border-radius: 8px; border: 2px solid var(--felt-line); max-width: 100%; }
 
   /* players */
   .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 10px; }
@@ -674,23 +683,29 @@
   const BOTS_TR = ['Yiğit Döner', 'Madam Rezene', 'Simit Bey', 'İlikçi Dede', 'Hazırlıksız Pıtır', 'Kıkırdak Hanım'];
   const seatName = (k, human) => human ? (LANG === 'tr' ? 'Oyuncu ' : 'Player ') + (k + 1) : (LANG === 'tr' ? BOTS_TR : BOTS)[k];
   // house rules: each can be switched on or off on the setup screen; "on" here is the setting the balance was tested with
+  // Each rule belongs to a group (g) on the start screen; "needs" names a rule it depends on (it is greyed out while that one is off).
+  const RULE_GROUPS = [['win', 'Ways to win'], ['duel', 'Duels'], ['start', 'Getting ready and catching up'], ['gold', 'Gold and markets'], ['dungeon', 'Monsters and misfortune'], ['who', 'Characters']];
   const RULE_DEFS = [
-    { k: 'freeDef', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
-    { k: 'prep', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
-    { k: 'duels', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must count 15 turns, not 10.' },
-    { k: 'duelPower', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
-    { k: 'crown', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
-    { k: 'goals', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
-    { k: 'underdog', on: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
-    { k: 'hexGear', on: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
-    { k: 'deep', on: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
-    { k: 'match', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
-    { k: 'bounty', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
-    { k: 'trade', on: true, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
-    { k: 'stall', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
-    { k: 'shake', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold and a roll of the die replaces one card in a market with a new one. The die decides which card leaves.' },
-    { k: 'seatGold', on: true, name: 'Head start for later seats', text: 'Players who go later start with a little gold.' }
+    { k: 'crown', g: 'win', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
+    { k: 'goals', g: 'win', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
+    { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
+    { k: 'duels', g: 'duel', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and the Crown must count 15 turns, not 10.' },
+    { k: 'duelPower', g: 'duel', needs: 'duels', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
+    { k: 'freeDef', g: 'duel', needs: 'duels', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
+    { k: 'prep', g: 'start', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
+    { k: 'seatGold', g: 'start', on: true, name: 'Head start for later seats', text: 'Players who go later start with a little gold.' },
+    { k: 'underdog', g: 'start', on: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
+    { k: 'bounty', g: 'start', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
+    { k: 'stall', g: 'gold', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
+    { k: 'shake', g: 'gold', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold and a roll of the die replaces one card in a market with a new one. The die decides which card leaves.' },
+    { k: 'trade', g: 'gold', on: false, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
+    { k: 'deep', g: 'dungeon', on: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
+    { k: 'match', g: 'dungeon', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
+    { k: 'hexGear', g: 'dungeon', on: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
+    { k: 'haunt', g: 'dungeon', on: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
+    { k: 'oneSkill', g: 'who', on: false, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' }
   ];
+  RULE_DEFS.forEach(r => { r.on0 = r.on; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
   const RULES = {};
   // Difficulty: how strong monsters are and how hard they hit. Set on the start screen, like the house rules.
   // Checked by simulation (4 players): Gentle has a knock-out in 4% of games and a death in 2%; Dangerous 30% and 20%; Deadly 45% and 35%.
@@ -699,13 +714,15 @@
     { name: 'Dangerous', text: 'Monsters are half as strong again and hit 1 heart harder, and you have 5 hearts. Expect to run now and then, and sometimes to fall.', lvl: l => Math.ceil(l / 2), dmg: 1, hearts: 5 },
     { name: 'Deadly', text: 'As Dangerous, but monsters hit 2 hearts harder. Somebody will probably die.', lvl: l => Math.ceil(l / 2), dmg: 2, hearts: 5 }
   ];
-  const DANGER_START = 1, danger = () => DANGER[RULES.danger] || DANGER[DANGER_START];
+  let DANGER_START = 1;
+  const TOP = () => RULES.short ? 7 : 10;   // the level that wins
+  const danger = () => DANGER[RULES.danger] || DANGER[DANGER_START];
   const resetRules = () => { for (const r of RULE_DEFS) RULES[r.k] = r.on; RULES.danger = DANGER_START; };
   resetRules();
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 50;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 51;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1016,7 +1033,12 @@
     'Market dice, once on your turn: pay {} gold and roll. The card that shows the face you roll leaves, and a new one takes its place.': 'Pazar zarı, kendi turunda bir kez: {0} altın öde ve zar at. Attığın yüzü gösteren kart gider, yerine yenisi gelir.',
     'Gear market: once on your turn you may buy one of these. It goes to your hand.': 'Eşya pazarı: kendi turunda bir kez bunlardan birini satın alabilirsin. Kart eline gelir.',
     'Head start for later seats': 'Sonra oynayana avans', 'Players who go later start with a little gold.': 'Sırası sonra gelen oyuncular biraz altınla başlar.',
-    '{} wins: level 10 reached.': '{0} kazandı: 10. seviyeye ulaştı.',
+    '{} wins: level {} reached.': '{0} kazandı: {1}. seviyeye ulaştı.',
+    'Ways to win': 'Kazanma yolları', 'Getting ready and catching up': 'Hazırlık ve arayı kapatma', 'Gold and markets': 'Altın ve pazarlar', 'Monsters and misfortune': 'Canavarlar ve aksilikler', 'Characters': 'Karakterler',
+    'Short game': 'Kısa oyun', 'The game is won at level 7, not 10. The last level still only comes from winning a fight.': 'Oyun 10. değil 7. seviyede kazanılır. Son seviye yine yalnızca bir dövüşü kazanarak alınır.',
+    'Haunting ghosts': 'Musallat olan hayaletler', 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.': 'Ölen oyuncu hayalet olarak bir dövüşe musallat olur: taraflardan birine -2. Kapalı: ölenler sıradaki turlarını bekler.',
+    'One skill per profession': 'Meslek başına tek yetenek', 'Every profession has only its first skill. Off: two skills each, one per turn.': 'Her mesleğin yalnızca ilk yeteneği vardır. Kapalı: her meslekte iki yetenek, her tur biri.',
+    'changed': 'değişti', 'Needs: {}. ': 'Şunu gerektirir: {0}. ',
     '{} wins: the Crown held to the end.': '{0} kazandı: Taç sonuna kadar başında kaldı.',
     '{} wins: three secret goals completed.': '{0} kazandı: üç gizli hedefini tamamladı.',
     '{} trades {} gold for a level.': '{0}, {1} altın verip bir seviye aldı.', '1,000': '1.000',
@@ -1455,18 +1477,18 @@
   }
   function win(i, how) {
     S.winner = i; S.winHow = how; S.fight = null; S.prompt = null; fx('win', {}); bark(i, 'win', true);
-    say(how === 'level' ? tl`${P(i).name} wins: level 10 reached.` : how === 'crown' ? tl`${P(i).name} wins: the Crown held to the end.` : tl`${P(i).name} wins: three secret goals completed.`);
+    say(how === 'level' ? tl`${P(i).name} wins: level ${TOP()} reached.` : how === 'crown' ? tl`${P(i).name} wins: the Crown held to the end.` : tl`${P(i).name} wins: three secret goals completed.`);
     throw OVER;
   }
   function levelUp(p, n, byFight) {
-    p.level = Math.min(byFight ? 10 : 9, p.level + n);
-    if (p.level >= 10) win(S.players.indexOf(p), 'level');
+    p.level = Math.min(byFight ? TOP() : TOP() - 1, p.level + n);
+    if (p.level >= TOP()) win(S.players.indexOf(p), 'level');
     bark(S.players.indexOf(p), 'levelUp', false, 0.3);
   }
   function gainGold(p, n) {
     p.gold += n;
     const need = trait(p, 'merchant') ? MERCHANT_GOLD : 1000;
-    while (p.gold >= need && p.level < 9) { p.gold -= need; p.level++; say(tl`${p.name} trades ${need === 1000 ? tx('1,000') : need} gold for a level.`); }
+    while (p.gold >= need && p.level < TOP() - 1) { p.gold -= need; p.level++; say(tl`${p.name} trades ${need === 1000 ? tx('1,000') : need} gold for a level.`); }
   }
   function goal(p, on, d) {
     for (const g of p.goals.slice()) {
@@ -1807,7 +1829,7 @@
         if (c.kind === 'gear' && ok && canWear(p, c)) add('equip:' + c.id, tx('Put on') + e, c.id);
         if (c.eat && p.hearts < maxHearts(p)) add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
         if (c.kind === 'gear' && p.pack.length < PACK) add('stash:' + c.id, tx('To backpack'), c.id, 'ghost');
-        if (c.kind === 'level' && ok && p.level < 9) add('level:' + c.id, tx('Level up') + e, c.id);
+        if (c.kind === 'level' && ok && p.level < TOP() - 1) add('level:' + c.id, tx('Level up') + e, c.id);
         if (c.kind === 'hex' && ok) for (const k of rivals) if (P(k).state !== 'ghost') add(`hex:${c.id}:${k}`, tl`Hex ${P(k).name}` + e, c.id);
         if (c.kind === 'snatch' && ok) for (const k of rivals) for (const g of P(k).pack) add(`snatch:${c.id}:${k}:${g.id}`, tl`Take ${P(k).name}'s ${g.name}` + e, c.id);
       }
@@ -1847,7 +1869,7 @@
     }
     if (free) for (const c of p.gear) if (c.eat && p.hearts < maxHearts(p)) add('eat:' + c.id, tl`Eat the ${c.name}: heal ${c.eat}`, null, 'ghost');
     // second skill of the profession; the one-skill-per-turn flag covers both
-    if (!p.skillUsed && p.energy >= pf.cost2 && p.state !== 'ghost') {
+    if (!RULES.oneSkill && !p.skillUsed && p.energy >= pf.cost2 && p.state !== 'ghost') {
       const e = EN(pf.cost2), L = pf.skill2 + ': ';
       if (p.prof === 'cook' && free) add('skill2', L + tx('everyone heals 1, you draw 1 loot') + e);
       if (p.prof === 'lock' && kind === 'end' && p.opened && !p.resting && p.state === 'ok') add('skill2', L + tx('open a second door') + e);
@@ -1869,7 +1891,7 @@
       if (p.prof === 'pick' && free && TUNE.steal !== 'off') for (const k of rivals) if (canSteal(p, P(k))) add('skill:' + k, L + tl`steal from ${P(k).name}` + e);
     }
     if (kind === 'react') {
-      if (p.state === 'ghost' && !p.hauntUsed) for (const s of ['a', 'b']) add('haunt:' + s, tl`Haunt: -2 to ${sideName(F, s)}`);
+      if (RULES.haunt && p.state === 'ghost' && !p.hauntUsed) for (const s of ['a', 'b']) add('haunt:' + s, tl`Haunt: -2 to ${sideName(F, s)}`);
       add('pass', duelist ? tx('No more cards') : tx('Stay out of it'), null, 'ghost');
       return o;
     }
@@ -2090,7 +2112,7 @@
     }
     else {
       heal(p, 99);
-      if (p.level < 9) { p.level++; say(tl`${p.name} finds the ${c.name}: up 1 level and fully healed.`); }
+      if (p.level < TOP() - 1) { p.level++; say(tl`${p.name} finds the ${c.name}: up 1 level and fully healed.`); }
       else { give(p, 1); say(tl`${p.name} finds the ${c.name}: fully healed, and a loot card in place of the last level.`); }
     }
   }
@@ -2103,7 +2125,7 @@
     const mark = S.said;
     say(tl`${p.name}'s turn ${p.turns}, with ${p.energy} energy.`);
     if (p.hearts <= 2) bark(i, 'low'); else bark(i, 'think', false, 0.2);
-    if (p.level >= 9 || (S.crown === i && crownSoon(i))) bark(otherBot(i), 'danger');
+    if (p.level >= TOP() - 1 || (S.crown === i && crownSoon(i))) bark(otherBot(i), 'danger');
     if (p.state === 'ghost') { p.state = 'ok'; p.hearts = maxHearts(p); give(p, 2); say(tl`${p.name} is back from the dead with full hearts and 2 fresh cards.`); }
     if (trait(p, 'medic')) heal(p, 1);
     wakeCrown();
@@ -2206,7 +2228,7 @@
   const wants = (p, on) => p.goals.some(g => g.on === on), wantsK = (p, k) => p.goals.some(g => g.k === k);   // one of its open goals
   // how close a rival is to winning, from what everyone at the table can see: 0 not yet, 3 at the very next chance
   function threat(k) {
-    const q = P(k); let t = q.level >= 9 ? 3 : q.level >= 8 ? 2 : q.level >= 7 ? 1 : 0;
+    const q = P(k); let t = q.level >= TOP() - 1 ? 3 : q.level >= TOP() - 2 ? 2 : q.level >= TOP() - 3 ? 1 : 0;
     if (q.done.length >= 2) t = Math.max(t, 2);
     if (S.crown === k) t = Math.max(t, crownSoon(k) ? 3 : crownSoon(k, S.players.length - (TUNE.crownAll ? 0 : 1)) ? 2 : 1);
     return t;
@@ -2266,7 +2288,7 @@
       if (sum >= TUNE.pockets && plan.length) return 'sell:' + plan[0].id;
     }
     // 5. a level bought with everything it can spare, however many sales that takes
-    if (p.level < 9 && !(wantsK(p, 'gold700') && p.gold >= TUNE.pockets)) {
+    if (p.level < TOP() - 1 && !(wantsK(p, 'gold700') && p.gold >= TUNE.pockets)) {
       const short = (trait(p, 'merchant') ? MERCHANT_GOLD : 1000) - p.gold;
       if (spare.length && spare.reduce((n, c) => n + c.gold + bonus, 0) >= short) return 'sell:' + spare.slice().sort((a, b) => b.gold - a.gold)[0].id;
     }
@@ -2394,7 +2416,7 @@
       const saving = hard && wantsK(p, 'gold700') && !trait(p, 'merchant') && p.gold >= TUNE.pockets - 300;   // gold being gathered for "Deep Pockets" is not for spending
       const purse = saving ? 0 : p.gold - (p.hand.some(c => c.kind === 'bribe') ? BRIBE_GOLD : 0);   // gold not set aside for a bribe
       if (purse >= SWAP_GOLD && (o = botMarket(p, opts))) return o;
-      if ((o = botStall(p, opts, purse, hard && p.level >= 9 ? 9999 : 0))) return o;   // at level 9 gold buys no more levels, so it may as well buy gear
+      if ((o = botStall(p, opts, purse, hard && p.level >= TOP() - 1 ? 9999 : 0))) return o;   // at level 9 gold buys no more levels, so it may as well buy gear
       if ((o = botShake(p, opts, purse))) return o;
       if (purse >= TAX_BUY && has('buyloot') && p.hand.length < handLimit(p)) return 'buyloot';
       // one good spare stays in the backpack as a reserve against duels, theft and hexes; it is not for sale
@@ -2440,7 +2462,7 @@
         const armed = p.hand.filter(c => c.kind === 'boost').map(c => boostValue(p, c)).sort((a, b) => b - a).slice(0, Math.max(0, left)).reduce((s, v) => s + v, 0);
         if (has('duel:' + k) && open + armed >= (easy ? DUEL_NERVE + 3 : hard ? DUEL_NERVE - AI_TUNE.nerve - (wants(p, 'winDuel') ? 1 : 0) : DUEL_NERVE)) return 'duel:' + k;
       }
-      if (kind === 'end' && p.level < 9) {   // sell what it can spare when one or two sales buy a level
+      if (kind === 'end' && p.level < TOP() - 1) {   // sell what it can spare when one or two sales buy a level
         const lot = p.hand.filter(c => keepValue(p, c) <= 4 && has('sell:' + c.id)).sort((a, b) => b.gold - a.gold), bonus = p.prof === 'tax' ? 100 : 0;
         const short = (trait(p, 'merchant') ? MERCHANT_GOLD : 1000) - p.gold;
         if (lot.length && lot[0].gold + bonus + (lot[1] ? lot[1].gold + bonus : 0) >= short) return 'sell:' + lot[0].id;
@@ -2498,7 +2520,7 @@
       if (i === F.who) return aw ? 'pass' : pickBoost(i, opts, 'a', sideB(F) - sideA(F) + (tieA(F) ? 0 : 1), false) || 'pass';
       if (i === F.def) return aw ? pickBoost(i, opts, 'b', sideA(F) - sideB(F) + (tieA(F) ? 1 : 0), false) || 'pass' : 'pass';
       const W = aw ? A : D, L = aw ? D : A;
-      if (W.level === 9 && L.level >= 9 && !F.mood[i]) { F.mood[i] = true; return pickBoost(i, opts, aw ? 'b' : 'a', Math.abs(sideA(F) - sideB(F)) + 1, true) || 'pass'; }   // one push per duel, not a tug of war
+      if (W.level === TOP() - 1 && L.level >= TOP() - 1 && !F.mood[i]) { F.mood[i] = true; return pickBoost(i, opts, aw ? 'b' : 'a', Math.abs(sideA(F) - sideB(F)) + 1, true) || 'pass'; }   // one push per duel, not a tug of war
       return 'pass';
     }
     return opts[opts.length - 1].a;
@@ -3084,7 +3106,7 @@
     swap: 'Tek kullanımlık, kendi dövüşün', double: 'Tek kullanımlık, canavar dövüşü', mirror: 'Tek kullanımlık, her dövüş', butter: 'Tek kullanımlık, her dövüş', stage: 'Tepki, yardımlı dövüş', die: 'Tepki, her kaçış', decoy: 'Tek kullanımlık, canavar dövüşü', bribe: 'Tek kullanımlık, kendi dövüşün', group: 'Tek kullanımlık, her dövüş', snatch: 'Hırsızlık, kendi turun' };
   const SLOT_TR = { head: 'Baş', body: 'Gövde', feet: 'Ayak' };
   const kindName = k => (LANG === 'tr' ? KIND_TR : KIND)[k] || '', slotName = k => (LANG === 'tr' ? SLOT_TR : SLOT)[k];
-  const skillsHTML = pf => tl`<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext} <b>${pf.skill2}</b>${EN(pf.cost2)} ${pf.stext2} One skill per turn.`;
+  const skillsHTML = pf => RULES.oneSkill ? `<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext}` : tl`<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext} <b>${pf.skill2}</b>${EN(pf.cost2)} ${pf.stext2} One skill per turn.`;
   function cardHTML(c, acts, big) {
     let band = kindName(c.kind), num = '', foot = '', text = c.text, when = '';
     const cut = band.indexOf(', ');   // "One-shot, any fight": the band keeps the type, so every band is one line; when it can be played goes under the title
@@ -3266,8 +3288,14 @@
       const s = CFG.seats[k];
       seats += `<div class="seat"><span class="no">${k + 1}</span><input type="text" maxlength="18" data-seat="${k}" value="${esc(s.name)}" aria-label="${tl`Name of player ${k + 1}`}">${btn('cfg:kind:' + k, s.human ? tx('Human') : tx('Computer'), 'ghost')}${s.human ? '' : btn('cfg:lvl:' + k, tx(AI[s.ai == null ? 1 : s.ai].name), 'ghost lvl')}</div>`;
     }
-    const onOff = on => on ? tx('On') : tx('Off'), changed = RULE_DEFS.filter(r => RULES[r.k] !== r.on).length;
-    const rules = RULE_DEFS.map(r => `<div class="rule"><button type="button" data-act="cfg:rule:${r.k}" aria-pressed="${RULES[r.k]}"${RULES[r.k] ? '' : ' class="ghost"'}>${onOff(RULES[r.k])}</button><div><strong>${tx(r.name)}</strong><span>${tx(r.text)}</span></div></div>`).join('');
+    if (ADMIN_MODE && !NET.role) { $('#setup').innerHTML = adminHTML(); return; }
+    const onOff = on => on ? tx('On') : tx('Off'), shownRules = RULE_DEFS.filter(r => !r.hide), changed = shownRules.filter(r => RULES[r.k] !== r.on).length;
+    // rules in groups; a rule that needs another one is set in under it and greyed out while that one is off
+    const ruleRow = r => {
+      const par = r.needs && RULE_DEFS.find(q => q.k === r.needs), na = !!(par && !RULES[par.k]), on = RULES[r.k] && !na;
+      return `<div class="rule${par ? ' sub' : ''}${na ? ' na' : ''}"><button type="button" data-act="cfg:rule:${r.k}" aria-pressed="${on}"${on ? '' : ' class="ghost"'}${na ? ' disabled' : ''}>${onOff(on)}</button><div><strong>${tx(r.name)}${RULES[r.k] !== r.on ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${na ? tl`Needs: ${tx(par.name)}. ` : ''}${tx(r.text)}</span></div></div>`;
+    };
+    const rules = RULE_GROUPS.map(([g, title]) => { const list = shownRules.filter(r => r.g === g); return list.length ? `<h4>${tx(title)}</h4>` + list.map(ruleRow).join('') : ''; }).join('');
     // Everything except "who is playing" is folded away until someone opens it, so the start screen stays short.
     // Each heading says the current choice, so nothing has to be opened just to check it.
     const fold = (key, title, note, body) => `<details class="house" data-fold="${key}"${FOLD_OPEN[key] ? ' open' : ''}><summary><span>${title}</span><small>${note}</small></summary><div class="inner">${body}</div></details>`;
@@ -3344,7 +3372,7 @@
   // The address and public key of the relay are read from rr-online.json, a small file that sits beside the page on the website
   // (and on this computer for tests). It is not published to the Claude page, so there the request finds nothing and online play stays hidden.
   let ONLINE = window.RR_ONLINE || {};
-  if (!ONLINE.supabaseUrl) fetch('rr-online.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.supabaseUrl && j.supabaseKey) { ONLINE = j; if (!S && !NET.role) render(); } }).catch(() => { /* no file: no online play here */ });
+  if (!ONLINE.supabaseUrl) fetch('rr-online.json').then(r => r.ok ? r.json() : null).then(j => { if (j && j.supabaseUrl && j.supabaseKey) { ONLINE = j; loadAdmin(); if (!S && !NET.role) render(); } }).catch(() => { /* no file: no online play here */ });
   const netKind = () => /[?&]net=local\b/.test(location.search) ? 'local' : ONLINE.supabaseUrl && ONLINE.supabaseKey ? 'supabase' : null;
   const netId = () => { try { return sessionStorage.rrid || (sessionStorage.rrid = Math.random().toString(36).slice(2, 10)); } catch (e) { return Math.random().toString(36).slice(2, 10); } };   // survives a reload of the same tab, so a guest can come back to their seat
   const NET = { role: null, code: '', id: netId(), seat: 0, link: null, guests: [], bots: 1, lobby: null, seq: 0, game: 0, askId: 0, fxOut: [], name: '', codeIn: '', note: '', busy: false, queued: false };
@@ -3553,6 +3581,79 @@
   // who played what, who won and how, and the story of the game as the log told it. The public key in the page may only add
   // rows; it cannot read them back. Nothing is saved from a computer-only game, from this computer's own test address, or
   // when the "Save finished games" option is off. A failed save is ignored: it must never get in the way of playing.
+
+  // ----- the owner's settings -----
+  // The owner of the site decides which house rules start on and which switches players see. The settings are one small
+  // record in the same Supabase project (table "settings", readable by everyone, written only through the function
+  // "save_settings", which wants the owner's password). Every device reads it when the game opens and keeps a copy.
+  // The page for it is the game itself, opened with ?admin at the end of the address.
+  const ADMIN_MODE = /[?&]admin\b/.test(location.search), ADMIN_KEY = 'rrAdmin', ADM = { pass: '', ok: false, msg: '', draft: null };
+  const A = (en, tr) => LANG === 'tr' ? tr : en;   // the admin page keeps its few sentences here, not in the big table
+  function applyAdmin(cfg) {
+    if (!cfg || typeof cfg !== 'object') return;
+    const r = cfg.rules || {};
+    for (const d of RULE_DEFS) { const c = r[d.k]; d.on = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = !!(c && c.hide); }
+    DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
+    if (!S && !NET.role) resetRules();
+  }
+  function loadAdmin() {
+    if (!ONLINE.supabaseUrl) return;
+    fetch(ONLINE.supabaseUrl + '/rest/v1/settings?id=eq.1&select=data', { headers: { apikey: ONLINE.supabaseKey } }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j[0] || !j[0].data) return;
+      applyAdmin(j[0].data);
+      try { localStorage.setItem(ADMIN_KEY, JSON.stringify(j[0].data)); } catch (e) { /* no storage: read again next time */ }
+      if (!S) { $('#cardlist').innerHTML = cardListHTML(); render(); }
+    }).catch(() => { /* not set up, or offline: the built-in settings stay */ });
+  }
+  try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
+  if (ONLINE.supabaseUrl) loadAdmin();
+  const admDraft = () => { const d = { v: 1, danger: DANGER_START, rules: {} }; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on, hide: !!r.hide }; return d; };
+  async function admRpc(fn, body) {
+    const r = await fetch(ONLINE.supabaseUrl + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: ONLINE.supabaseKey, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status === 404 ? 'setup' : 'no');
+    return r.json().catch(() => null);
+  }
+  async function admAct(x, y) {
+    if (x === 'in') {
+      const el = $('#admpass'); ADM.pass = el ? el.value : ''; ADM.msg = A('Checking...', 'Kontrol ediliyor...'); render();
+      try { ADM.ok = (await admRpc('check_admin', { pass: ADM.pass })) === true; ADM.msg = ADM.ok ? '' : A('Wrong password.', 'Parola yanlış.'); }
+      catch (e) { ADM.ok = false; ADM.msg = e.message === 'setup' ? A('The settings are not set up yet: run supabase-admin.sql in Supabase first.', 'Ayarlar henüz kurulmamış: önce Supabase\'de supabase-admin.sql dosyasını çalıştır.') : A('Could not check the password. Try again.', 'Parola kontrol edilemedi. Tekrar dene.'); }
+      if (ADM.ok) ADM.draft = admDraft(); else ADM.pass = '';
+      render(); return;
+    }
+    if (!ADM.ok) return;
+    const d = ADM.draft; ADM.msg = '';
+    if (x === 'on') d.rules[y].on = !d.rules[y].on;
+    else if (x === 'hide') d.rules[y].hide = !d.rules[y].hide;
+    else if (x === 'danger') d.danger = Number(y);
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: false }; }
+    else if (x === 'save') {
+      ADM.msg = A('Saving...', 'Kaydediliyor...'); render();
+      try {
+        await admRpc('save_settings', { pass: ADM.pass, new_data: d });
+        applyAdmin(JSON.parse(JSON.stringify(d)));
+        try { localStorage.setItem(ADMIN_KEY, JSON.stringify(d)); } catch (e) { /* fine */ }
+        ADM.msg = A('Saved. Every device gets these settings the next time it opens the game.', 'Kaydedildi. Her cihaz oyunu bir sonraki açışında bu ayarları alır.');
+      } catch (e) { ADM.msg = A('Could not save. Sign in again and retry.', 'Kaydedilemedi. Tekrar giriş yapıp dene.'); }
+    }
+    render();
+  }
+  function adminHTML() {
+    const head = `<h2>${A('Owner\'s settings', 'Sahip ayarları')}</h2>`, back = `<p><a href="./">${A('Back to the game', 'Oyuna dön')}</a></p>`, msg = ADM.msg ? `<p><b>${esc(ADM.msg)}</b></p>` : '';
+    if (!ONLINE.supabaseUrl) return `<div class="panel adm">${head}<p>${A('This page only works on the website, where the game can reach its database.', 'Bu sayfa yalnızca oyunun veritabanına ulaşabildiği web sitesinde çalışır.')}</p>${back}</div>`;
+    if (!ADM.ok) return `<div class="panel adm">${head}<p>${A('Here you decide which house rules start on, and which switches players see on the start screen. Sign in with the password you chose in Supabase.', 'Hangi ev kurallarının açık başlayacağına ve oyuncuların başlangıç ekranında hangi düğmeleri göreceğine burada karar verirsin. Supabase\'de seçtiğin parolayla giriş yap.')}</p>` +
+      `<div class="row"><input type="password" id="admpass" autocomplete="current-password" aria-label="${A('Password', 'Parola')}" placeholder="${A('Password', 'Parola')}">${btn('adm:in', A('Sign in', 'Giriş yap'))}</div>${msg}${back}</div>`;
+    const d = ADM.draft, yes = A('Yes', 'Evet'), no = A('No', 'Hayır');
+    const row = r => { const c = d.rules[r.k], par = r.needs && RULE_DEFS.find(q => q.k === r.needs);
+      return `<div class="rule${par ? ' sub' : ''}"><div><strong>${tx(r.name)}${c.on !== r.on0 || c.hide ? ` <i class="tag">${tx('changed')}</i>` : ''}</strong><span>${tx(r.text)}</span></div>` +
+        btn('adm:on:' + r.k, A('Starts: ', 'Başlangıç: ') + (c.on ? tx('On') : tx('Off')), c.on ? '' : 'ghost') + btn('adm:hide:' + r.k, A('Players can switch it: ', 'Oyuncu değiştirebilir: ') + (c.hide ? no : yes), c.hide ? 'ghost' : '') + '</div>'; };
+    const groups = RULE_GROUPS.map(([g, title]) => `<h4>${tx(title)}</h4>` + RULE_DEFS.filter(r => r.g === g).map(row).join('')).join('');
+    return `<div class="panel adm">${head}<p>${A('For every rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting. Nothing changes for anyone until you save.', 'Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
+      `<h3>${tx('Difficulty')}</h3><div class="row">${DANGER.map((x, k) => btn('adm:danger:' + k, tx(x.name), k === d.danger ? '' : 'ghost')).join('')}</div>` +
+      `<h3>${tx('House rules')}</h3><div class="rules">${groups}</div>${msg}` +
+      `<div class="row">${btn('adm:save', A('Save for everyone', 'Herkes için kaydet'))}${btn('adm:orig', A('Back to the original settings', 'Özgün ayarlara dön'), 'ghost')}</div>${back}</div>`;
+  }
+
   function recordGame() {
     try {
       if (!CFG.rec || !ONLINE.supabaseUrl || (window.__fast && !window.__recLocal) || NET.role === 'guest' || !S || S.winner == null || S.saved || !S.players.some(p => p.human)) return;
@@ -3562,7 +3663,7 @@
       const en = c => c.en ? c.en[0] : c.name;
       const data = {
         lang: LANG, mode: NET.role ? 'online' : 'one screen', secs: Math.round((Date.now() - S.t0) / 1000), rounds: S.round, winner: S.winner, how: S.winHow,
-        ai: CFG.ai, danger: RULES.danger, rules: RULE_DEFS.filter(r => RULES[r.k] !== r.on).map(r => r.k),
+        ai: CFG.ai, danger: RULES.danger, rules: RULE_DEFS.filter(r => RULES[r.k] !== r.on).map(r => r.k), ruleset: Object.assign({}, RULES),
         players: S.players.map((p, i) => ({ name: un(p.name), human: !!p.human, online: !!p.guest, ai: p.human ? null : aiOf(p), prof: p.prof, cls: p.cls && p.cls.key, race: p.race && p.race.key, level: p.level, power: power(p), hearts: p.hearts, gold: p.gold, gear: p.gear.map(en), goals: p.done.map(en), crown: S.crown === i })),
         stats: S.stats, story: S.story.map(un)
       };
@@ -3703,6 +3804,7 @@
     if (!b) return;
     const a = b.dataset.act, [name, x, y] = a.split(':');
     wakeSound();   // browsers only allow sound after a click
+    if (name === 'adm') { admAct(x, y); return; }
     if (name === 'net') {
       if (x === 'create') netCreate();
       else if (x === 'join') netJoin();
@@ -3739,7 +3841,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang('tr');   // Turkish is the starting language; English is one tap away under "Dil · Language"
   render();
 })();
