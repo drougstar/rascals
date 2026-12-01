@@ -898,8 +898,8 @@
     ['more', 'More Cards', 'Daha Çok Kart', 'Petty Mischief and Heirlooms: eight extra cards.', 'Ufak Tefek Muziplikler ve Yadigârlar: sekiz ek kart.', ['packfun', 'packrich']]
   ];
   const RULE_DEFS = [
-    { k: 'crown', g: 'win', needs: 'duels', on: true, hide0: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
-    { k: 'goals', g: 'win', on: true, hide0: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
+    { k: 'crown', g: 'win', needs: 'duels', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
+    { k: 'goals', g: 'win', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
     { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
     { k: 'duels', g: 'duel', on: true, hide0: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
     { k: 'duelPower', g: 'duel', needs: 'duels', on: true, hide0: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
@@ -940,7 +940,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 70;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 71;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -4417,7 +4417,7 @@
   const ORIG = new Map(), cardKey = c => c.en ? c.en[0] : c.name, clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
-  const HIDE0 = { fx: true, pace: true, talk: true };   // options hidden from players as shipped
+  const HIDE0 = { fx: true, pace: true, talk: true, recap: true, rec: true };   // options hidden from players as shipped
   const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
@@ -4440,7 +4440,7 @@
     // Settings saved then are folded into the rules here. Since version 69 a package only sets all its rules at once.
     if (cfg.packs) for (const [k, , , , , list] of PACKS) {
       const c = cfg.packs[k] || {};
-      for (const d of RULE_DEFS) if (list.includes(d.k)) { if (c.on === false) d.on = d.onA = false; if (c.hide == null || c.hide) d.hide = d.hideA = true; }
+      for (const d of RULE_DEFS) if (list.includes(d.k)) { if (c.on === false) d.on = d.onA = false; if ((c.hide == null || c.hide) && d.hide0) d.hide = d.hideA = true; }   // a rule that ships visible follows its own row
     }
     DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
     if (!S && !NET.role) resetRules();
