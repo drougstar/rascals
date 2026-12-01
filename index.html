@@ -821,6 +821,7 @@
   let VIEW = null;   // whose table is open below the scoreboard; display only, never part of the game state
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  let SIM = false;   // true while a computer player plays a copy of the game ahead in its head: nothing of that may be seen, heard, saved or sent
   const rnd = n => Math.floor(Math.random() * n);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   // ---------- language ----------
@@ -917,7 +918,7 @@
     { k: 'hexGear', g: 'dungeon', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
     { k: 'haunt', g: 'dungeon', on: true, hide0: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
     { k: 'oneSkill', g: 'who', on: false, hide0: true, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
-    { k: 'packfun', g: 'packs', on: true, hide0: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
+    { k: 'packfun', g: 'packs', on: true, hide0: true, name: 'Pack: Petty Mischief', text: 'Eight trick cards, among them The Other Sock, Receipt and Strongly Worded Letter, and two door cards: the Dungeon Manager and the Fork in the Corridor. Off: they are taken out of the decks.' },
     { k: 'packorder', g: 'packs', on: true, hide0: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
     { k: 'meeting', g: 'packs', needs: 'packorder', on: false, hide0: true, name: 'A shorter dungeon', text: 'The door deck is short and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
     { k: 'packrich', g: 'packs', on: true, hide0: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
@@ -939,7 +940,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 69;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 70;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1320,7 +1321,7 @@
     '<h2>{}, whom do you find unworthy?</h2><p>Name one rival. The offering of whoever is named most counts only half.</p>{}': '<h2>{0}, kimi layık görmüyorsun?</h2><p>Bir rakibinin adını ver. En çok adı geçenin getirdiği yalnızca yarım sayılır.</p>{1}', 'Card packs': 'Kart paketleri', 'Roll for seats': 'Sıra için zar',
     'Before the game everyone rolls a die: the highest roll goes first, the next highest second, and ties roll again. Off: players go in the order they were entered.': 'Oyundan önce herkes bir zar atar: en yüksek atan ilk oynar, sonraki ikinci; eşit atanlar yeniden atar. Kapalıyken oyuncular girildikleri sırayla oynar.',
     'A matchup for every monster': 'Her canavara eşleşme', 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.': 'Her canavarın bir eşleşme satırı olur. Kapalıyken yalnızca en anlaşılır altısı kalır; öbür canavarlar herkes için aynıdır.',
-    'Pack: Petty Mischief': 'Paket: Ufak Tefek Muziplikler', 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.': 'Beş tek kullanımlık kart; aralarında Çorabın Teki, Fiş ve Sert Bir Mektup var. Kapalıyken ganimet destesinden çıkarılırlar.',
+    'Pack: Petty Mischief': 'Paket: Ufak Tefek Muziplikler', 'Eight trick cards, among them The Other Sock, Receipt and Strongly Worded Letter, and two door cards: the Dungeon Manager and the Fork in the Corridor. Off: they are taken out of the decks.': 'Sekiz hile kartı (aralarında Çorabın Teki, Fiş ve Sert Bir Mektup var) ve iki kapı kartı: Zindan Müdürü ile Koridorda Yol Ayrımı. Kapalıyken destelerden çıkarılırlar.',
     'Pack: Brass and Candlelight': 'Paket: Pirinç ve Mum Işığı', 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.': 'Bir canavar ve üç eşya: Bitmemiş Planın Golemi, bir meşale, bir pergel ile gönye ve bir yüzük. Kapalıyken destelerden çıkarılırlar.',
     'Pack: Heirlooms': 'Paket: Yadigârlar', 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.': 'Dövüşte zayıf ama çok altın eden üç eşya: Som Altın Mala, Tören Kuşağı ve Kurucunun Portresi. Kapalıyken ganimet destesinden çıkarılırlar.',
     'Buy a level, {} gold': 'Seviye al, {0} altın', 'The dice decide who goes first: {}.': 'İlk kimin oynayacağına zar karar verdi: {0}.', 'Who goes first?': 'İlk kim oynayacak?',
@@ -1471,7 +1472,7 @@
     'Class': 'Sınıf', 'Race': 'Irk', ' +{} to either side.': ' İstediğin tarafa +{0}.', 'Underdog': 'Mazlum',
     'Never sold. Swapped at the market for {} gold.': 'Satılmaz. Pazarda {0} altına değiştirilir.', 'Sells for {} gold': '{0} altına satılır',
     'power {}': 'güç {0}', 'challenging the Crown {}': 'Taca meydan okuma {0}', 'one-shots {}': 'tek kullanımlıklar {0}', '0 (stage fright)': '0 (sahne korkusu)', 'level {}': 'seviye {0}',
-    'Level 10, armed to the teeth and insufferable about it.': '10. seviye: tepeden tırnağa silahlı ve bu konuda çekilmez.',
+    'Level 10, armed to the teeth and insufferable about it.': '10. seviye: tepeden tırnağa silahlı ve bu konuda çekilmez.', 'The top level, armed to the teeth and insufferable about it.': 'En üst seviye: tepeden tırnağa silahlı ve bu konuda çekilmez.',
     'Round after round under the Crown and nobody could knock it off.': 'Turlar boyunca Taç başındaydı ve kimse düşüremedi.',
     'Three secret goals, quietly ticked off while everyone watched the levels.': 'Herkes seviyelere bakarken sessizce tamamlanan üç gizli hedef.',
     '<h2>{} wins!</h2><p>{}</p><div class="row">{}{}</div>': '<h2>{0} kazandı!</h2><p>{1}</p><div class="row">{2}{3}</div>', 'Play again': 'Tekrar oyna', 'Change players or rules': 'Oyuncuları ya da kuralları değiştir',
@@ -1555,10 +1556,10 @@
     'A game is waiting': 'Yarım kalan bir oyun var', "{} players, round {}. It was {}'s turn.": '{0} oyuncu, {1}. tur. Sıra şundaydı: {2}.', 'Continue the game': 'Oyuna devam et', 'Start a new game': 'Yeni oyun başlat',
     'It was an online game: going on reopens room {}. The others still have the game on their screens, and anyone who left can come back with the room code.': 'Çevrim içi bir oyundu: devam edersen {0} odası yeniden açılır. Diğerlerinin ekranında oyun duruyor; ayrılan da oda koduyla geri gelebilir.',
     "The game goes on from the start of {}'s turn.": 'Oyun, {0:gen} turunun başından devam ediyor.',
-    'Computer players': 'Bilgisayar oyuncuları', "Tap a computer player's level to change it: Beginner, Medium or Hard.": 'Bilgisayar oyuncusunun seviyesine dokunarak değiştir: Acemi, Orta ya da Usta.', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
+    'Computer players': 'Bilgisayar oyuncuları', "Tap a computer player's level to change it: Beginner, Medium, Hard or Mastermind.": 'Bilgisayar oyuncusunun seviyesine dokunarak değiştir: Acemi, Orta, Usta ya da Deha.', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
     'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.': 'Eşyalarını kuşanır, kartlarını oynar ama pek ileriyi düşünmez: dolap çevirmez, başkasının işine pek karışmaz ve isteyen herkese yardım eder.',
     'Plays a solid game: gears up, bargains, and goes after whoever is in front.': 'Sağlam oynar: kuşanır, pazarlık eder ve öndekinin peşine düşer.',
-    'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.': 'Gizli hedeflerinin ve Tacın peşinden bilerek gider, kartlarını kazanmak üzere olana saklar ve yardımına fiyat biçer.',
+    'Mastermind': 'Deha', 'Everything the Hard player does. And on its own turn it plays the game ahead in its head, many times for each thing it could do, and does what won most often. It never peeks at the decks or at your hand.': 'Zor oyuncunun yaptığı her şeyi yapar. Üstüne, kendi turunda yapabileceği her şey için oyunu kafasında defalarca ileri oynar ve en çok kazandıranı yapar. Destelere de eline de asla bakmaz.', 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.': 'Gizli hedeflerinin ve Tacın peşinden bilerek gider, kartlarını kazanmak üzere olana saklar ve yardımına fiyat biçer.',
     'Difficulty': 'Zorluk', 'Gentle': 'Yumuşak', 'Dangerous': 'Tehlikeli', 'Deadly': 'Ölümcül', 'Difficulty: {}.': 'Zorluk: {0}.', 'against you {}': 'sana karşı {0}',
     'Monsters as printed, and you have 6 hearts. Fights are rarely lost and hardly anyone falls.': 'Canavarlar kartta yazdığı gibi, 6 kalbin var. Dövüşler nadiren kaybedilir, neredeyse kimse yere serilmez.',
     'Monsters are half as strong again and hit 1 heart harder, and you have 5 hearts. Expect to run now and then, and sometimes to fall.': 'Canavarlar bir buçuk kat güçlü ve 1 kalp daha sert vurur; 5 kalbin var. Ara sıra kaçmayı, bazen de yere serilmeyi bekle.',
@@ -2225,8 +2226,10 @@
     if (kind === 'shop') { add('buy', tl`Buy a second loot card, ${SHOP_GOLD} gold`); add('no', tx('No thanks'), null, 'ghost'); return o; }
     if (kind === 'reactRun') {
       const me = i === F.who;   // the runner may only load the die in their own favour
+      if (p.state === 'ghost') { add('pass', tx('Let them run'), null, 'ghost'); return o; }   // the dead play no cards
       p.hand.forEach(c => {
         const n = costOf(p, c), e = EN(n);
+        if (c.kind === 'spark' && p.hand.some(h => ((h.kind === 'trip' && !me) || h.kind === 'die') && costOf(p, h) > p.energy)) add('spark:' + c.id, tx('Gain 2 energy'), c.id);
         if (p.energy < n) return;
         if (c.kind === 'trip' && !me) add('trip:' + c.id, tx('-2 to their roll') + e, c.id);
         if (c.kind === 'die') { add(`die:${c.id}:p`, (me ? tx('+2 to your roll') : tx('+2 to their roll')) + e, c.id); if (!me) add(`die:${c.id}:m`, tx('-2 to their roll') + e, c.id); }
@@ -2244,7 +2247,7 @@
       const cost = costOf(p, c), ok = p.energy >= cost, e = EN(cost);
       if (free) {
         if (c.kind === 'gear' && ok && canWear(p, c)) add('equip:' + c.id, tx('Put on') + e, c.id);
-        if (c.eat && p.hearts < maxHearts(p)) add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
+        if (c.eat && p.hearts < maxHearts(p) && p.state !== 'ghost') add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
         if (c.kind === 'gear' && p.pack.length < PACK) add('stash:' + c.id, tx('To backpack'), c.id, 'ghost');
         if (c.kind === 'level' && ok && p.level < TOP() - 1) add('level:' + c.id, tx('Level up') + e, c.id);
         if (c.kind === 'hex' && ok) for (const k of rivals) if (P(k).state !== 'ghost') add(`hex:${c.id}:${k}`, tl`Hex ${P(k).name}` + e, c.id);
@@ -2256,7 +2259,7 @@
         if (c.kind === 'letter' && ok) for (const k of rivals) if (P(k).state !== 'ghost') add(`letter:${c.id}:${k}`, tl`Send it to ${P(k).name}` + e, c.id);
       }
       if (free || kind === 'fight') {
-        if (c.kind === 'heal' && ok && p.hearts < maxHearts(p)) add('heal:' + c.id, tx('Heal') + e, c.id);
+        if (c.kind === 'heal' && ok && p.hearts < maxHearts(p) && p.state !== 'ghost') add('heal:' + c.id, tx('Heal') + e, c.id);
         if (c.kind === 'spark') add('spark:' + c.id, tx('Gain 2 energy'), c.id);
         if (c.kind === 'draw') add('draw:' + c.id, tx('Draw 2 loot'), c.id);
         if (c.kind === 'armor' && !p.armor) add('armor:' + c.id, tx('Keep it in front of you'), c.id);
@@ -2271,7 +2274,7 @@
         if (c.kind === 'boost' && ok) for (const s of ['a', 'b']) add(`boost:${c.id}:${s}`, tl`+${boostValue(p, c)} to ${sideName(F, s)}` + e, c.id);
         if (c.kind === 'nope' && ok && F.stack.length && F.stack[F.stack.length - 1].by !== i) add('nope:' + c.id, tx('Cancel last card') + e, c.id);
         if (c.kind === 'hex' && ok) for (const k of [F.who, F.def]) if (k != null && k !== i && P(k).state !== 'ghost') add(`hex:${c.id}:${k}`, tl`Hex ${P(k).name}` + e, c.id);
-        if (c.kind === 'spark' && p.hand.some(h => (h.kind === 'boost' || h.kind === 'nope') && costOf(p, h) > p.energy)) add('spark:' + c.id, tx('Gain 2 energy'), c.id);
+        if (c.kind === 'spark' && p.hand.some(h => ['boost', 'nope', 'hex', 'flip', 'stage', 'mirror', 'double', 'butter', 'decoy', 'group', 'tape', 'coupon', 'partner'].includes(h.kind) && costOf(p, h) > p.energy)) add('spark:' + c.id, tx('Gain 2 energy'), c.id);
         if (c.kind === 'stage' && ok && mon && F.helper != null && F.helper !== i && !F.stage) add('stage:' + c.id, tl`${P(F.helper).name} adds nothing` + e, c.id);
       }
       if (inFight && ok) {   // trick cards that work for the fighter and for everyone watching
@@ -2280,7 +2283,7 @@
         if (c.kind === 'butter') for (const k of foes) { const g = bestHeld(P(k)); if (g) add(`butter:${c.id}:${k}`, tl`${P(k).name} loses the ${g.name}, -${gb(P(k), g)}` + e, c.id); }
         if (c.kind === 'decoy' && mon) add('decoy:' + c.id, tx('Send the monster away') + e, c.id);
         if (c.kind === 'tape' && (i === F.who || i === F.def)) for (const g of p.gear) if (gb(p, g) > 0) add(`tape:${c.id}:${g.id}`, tl`${g.name} counts double, +${gb(p, g)}` + e, c.id);
-        if (c.kind === 'coupon' && F.stack.some(q => q.by === i)) for (const sd of (kind === 'fight' ? ['a'] : ['a', 'b'])) add(`coupon:${c.id}:${sd}`, tl`+3 to ${sd === 'a' && i === F.who ? tx('you') : sideName(F, sd)}, draw 1 loot` + e, c.id);
+        if (c.kind === 'coupon' && F.played.has(i)) for (const sd of (kind === 'fight' ? ['a'] : ['a', 'b'])) add(`coupon:${c.id}:${sd}`, tl`+3 to ${sd === 'a' && i === F.who ? tx('you') : sideName(F, sd)}, draw 1 loot` + e, c.id);
         if (c.kind === 'partner' && mon && F.helper != null && !(F.partner > 0)) add('partner:' + c.id, tl`+2 each for ${P(F.who).name} and ${P(F.helper).name}` + e, c.id);
         if (c.kind === 'group') add('group:' + c.id, tx('Loot for all who played a card') + e, c.id);
         if (c.kind === 'flip' && top && top.n && top.by !== i) add('flip:' + c.id, tl`Turn ${top.n > 0 ? '+' : ''}${top.n} into ${top.n > 0 ? '-' : '+'}${Math.abs(top.n)}` + e, c.id);
@@ -2289,10 +2292,10 @@
     }
     if (free) for (const c of p.pack) {
       if (p.energy >= costOf(p, c) && canWear(p, c)) add('equip:' + c.id, tx('Put on') + EN(costOf(p, c)), c.id);
-      if (c.eat && p.hearts < maxHearts(p)) add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
+      if (c.eat && p.hearts < maxHearts(p) && p.state !== 'ghost') add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
       add('sell:' + c.id, sellFor(c), c.id, 'ghost');
     }
-    if (free) for (const c of p.gear) if (c.eat && p.hearts < maxHearts(p)) add('eat:' + c.id, tl`Eat the ${c.name}: heal ${c.eat}`, null, 'ghost');
+    if (free) for (const c of p.gear) if (c.eat && p.hearts < maxHearts(p) && p.state !== 'ghost') add('eat:' + c.id, tl`Eat the ${c.name}: heal ${c.eat}`, null, 'ghost');
     // second skill of the profession; the one-skill-per-turn flag covers both
     if (!RULES.oneSkill && !p.skillUsed && p.energy >= pf.cost2 && p.state !== 'ghost') {
       const e = EN(pf.cost2), L = pf.skill2 + ': ';
@@ -2402,7 +2405,7 @@
         }
       }
     }
-    else if (name === 'tape') { const c = take(p, id), n = pay(c), g = p.gear.find(h => h.id === Number(y)); addBoost(i, i === F.who ? 'a' : 'b', gb(p, g), tl`${c.name} (the ${g.name} counts double)`, n, c); }
+    else if (name === 'tape') { const c = take(p, id), n = pay(c), g = p.gear.find(h => h.id === Number(y)); addBoost(i, i === F.who ? 'a' : 'b', gb(p, g), tl`${c.name} (the ${g.name} counts double)`, n, c).item = g.id; }
     else if (name === 'coupon') { const c = take(p, id), n = pay(c); addBoost(i, y, 3, c.name, n, c); give(p, 1); }
     else if (name === 'partner') { const c = take(p, id), n = pay(c), q = addBoost(i, 'a', 4, c.name, n, c); F.partner = (F.partner || 0) + 1; q.undo = () => { F.partner--; }; q.note = tl`+2 each for ${P(F.who).name} and ${P(F.helper).name}, and a loot card each if they win`; }
     else if (name === 'buylevel') { const need = levelPrice(p); p.gold -= need; stat('buylevel'); say(tl`${p.name} trades ${need === 1000 ? tx('1,000') : need} gold for a level.`); scene('level-bought'); levelUp(p, 1, false); }
@@ -2432,7 +2435,7 @@
     }
     else if (name === 'receipt') {   // Receipt: a worn item goes back under the loot deck for its gear-market price
       const c = take(p, id), n = pay(c), g = p.gear.splice(p.gear.findIndex(h => h.id === Number(y)), 1)[0], gold = stallPrice(g);
-      S.loot.unshift(g); stat('gear:returned');
+      S.loot.unshift(LOOT.find(d => enName(d) === enName(g)) || g); stat('gear:returned');   // as printed: not reforged, not ripened
       say(tl`${p.name} produces a ${c.name}: the ${g.name} goes back for ${gold} gold${EC(n)}.`); gainGold(p, gold);
     }
     else if (name === 'letter') {   // Strongly Worded Letter: the rival chooses between a card and a heart
@@ -2470,7 +2473,7 @@
     }
     else if (name === 'swap') {   // the fight changes hands: side A starts again from nothing
       const c = take(p, id), n = pay(c), k = Number(y);
-      F.who = k; F.aBonus = 0; F.helper = null; F.price = null; F.asked = {}; F.stage = 0; F.oneShots = false; F.mood = {};
+      F.who = k; F.aBonus = 0; F.helper = null; F.price = null; F.asked = {}; F.stage = 0; F.oneShots = false; F.mood = {}; F.partner = 0;
       F.stack = F.stack.filter(s => s.side !== 'a'); F.against.delete(k); F.against.add(i);
       say(tl`${p.name} plays ${c.name}: the ${F.m.name} is ${P(k).name}'s problem now${EC(n)}.`);
     }
@@ -2481,6 +2484,7 @@
     else if (name === 'mirror') { const c = take(p, id), n = pay(c), s = F.stack[F.stack.length - 1]; addBoost(i, y, s.n, tl`${c.name} (copying ${s.name.split(' (')[0]})`, n, c); }
     else if (name === 'butter') {
       const c = take(p, id), n = pay(c), k = Number(y), q = P(k), g = bestHeld(q);
+      for (const t of F.stack) if (t.item === g.id && t.n > 0) { F[t.side + 'Bonus'] -= t.n; t.n = 0; t.item = null; }   // a fumbled item is not taped to anything
       addBoost(i, k === F.who ? 'a' : 'b', -gb(q, g), tl`${c.name} (${q.name} fumbles the ${g.name})`, n, c).item = g.id;
     }
     else if (name === 'stage') {
@@ -2576,7 +2580,7 @@
     if (p.energy < 0) S.negEnergy = true;   // audit flag: must never happen
   }
   async function door(i, forced) {
-    if (meetOn() && S.doorsBuilt && !S.doors.length && !S.meeting) { await meeting(i); return; }
+    if (!forced && meetOn() && S.doorsBuilt && !S.doors.length && !S.meeting) { await meeting(i); return; }
     const p = P(i), c = forced || drawDoor(); S.card = c; S.fate = null; fx('deal', { deck: 'door', to: 'card', n: 1 });
     if (c.kind === 'monster' && c.shy && p.level > c.lvl) { give(p, 1); say(tl`${p.name} kicks open the door: ${c.name}. It takes one look, apologises and hands over a loot card.`); }
     else if (c.kind === 'monster') { say(tl`${p.name} kicks open the door: ${c.name}, level ${c.lvl}.`); if (c.lvl >= power(p, 'monster') + 6) bark(i, 'big'); await fightMonster(i, c); }
@@ -2621,13 +2625,16 @@
       else { give(p, 1); say(tl`${p.name} finds the ${c.name}: fully healed, and a loot card in place of the last level.`); }
     }
   }
-  async function turn(i) {
-    const p = P(i), held = S.crown;
+  async function turn(i, re) {   // re: take the turn up again at one of the player's own decisions, { kind: 'main' or 'end', a: what they do }
+    const p = P(i), held = re ? S.held : S.crown;
+    let a = re ? re.a : 'rest', first = !!re;
+    const mark = S.said;
+    if (!re) {
+    S.held = held;
     S.card = null; S.fight = null; S.fate = null;
     p.turns++; p.resting = p.skip; p.skip = false;
     p.energy = turnEnergy(p); p.shaken = false; p.skillUsed = false; p.smithUsed = false; p.duelUsed = false; p.sold = 0;
     p.opened = false; p.tradeUsed = false; p.marketUsed = false; p.bought = false; p.stallUsed = false; p.shook = false; p.shakeOff = 0; p.swapOff = 0; p.torchUsed = false;
-    const mark = S.said;
     say(tl`${p.name}'s turn ${p.turns}, with ${p.energy} energy.`);
     if (p.hearts <= 2) bark(i, 'low'); else bark(i, 'think', false, 0.2);
     if (p.level >= TOP() - 1 || (S.crown === i && crownSoon(i))) bark(otherBot(i), 'danger');
@@ -2644,15 +2651,20 @@
     const gap = Math.max(...lv) - p.level;   // last place and 2 behind the leader, or anyone 3 behind
     if (RULES.underdog && ((p.level === Math.min(...lv) && gap >= 2) || gap >= 3)) { const c = drawUnder(); stat('underdog'); p.hand.push(c); fx('deal', { deck: 'under', to: S.players.indexOf(p), n: 1 }); say(tl`${p.name} is the underdog and draws ${c.name}.`); }
     p.prep = RULES.prep && p.turns === 1;   // the preparation round: no door, gear goes on for free, straight to the wrap-up
-    let a = 'rest';
-    if (!p.prep) for (;;) {
-      a = await ask(i, 'main');
-      if (a === 'door' || a === 'rest') break;
-      await act(i, a);
     }
-    if (a === 'door') { p.opened = true; bark(i, 'doorKick', false, 0.25); await door(i); }
+    if (!re || re.kind === 'main') {
+      if (!p.prep) for (;;) {
+        if (!first) a = await ask(i, 'main');
+        first = false;
+        if (a === 'door' || a === 'rest') break;
+        await act(i, a);
+      }
+      if (a === 'door') { p.opened = true; bark(i, 'doorKick', false, 0.25); await door(i); }
+      else if (p.state === 'ko' && !p.resting) { p.resting = true; p.skip = false; }   // knocked out before the door (a duel they started): this is the door they miss, not the next one as well
+    }
     for (;;) {
-      a = await ask(i, 'end');
+      if (!first) a = await ask(i, 'end');
+      first = false;
       if (a === 'end') break;
       await act(i, a);
     }
@@ -2733,10 +2745,11 @@
   const AI = [
     { name: 'Beginner', text: 'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.' },
     { name: 'Medium', text: 'Plays a solid game: gears up, bargains, and goes after whoever is in front.' },
-    { name: 'Hard', text: 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.' }
+    { name: 'Hard', text: 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.' },
+    { name: 'Mastermind', text: 'Everything the Hard player does. And on its own turn it plays the game ahead in its head, many times for each thing it could do, and does what won most often. It never peeks at the decks or at your hand.' }
   ];
   const crownSoon = (k, more) => { const n = S.players.length; return P(k).crownTurns + (((k - S.turn + n) % n) || (TUNE.crownAll ? n : n - 1)) + (more || 0) >= crownNeed(); };   // wins at its next turn start unless stopped (more: one further round)
-  const aiOf = p => p.ai == null ? 1 : p.ai, AI_TUNE = { nerve: 0, low: 0, guard: 0, doorFirst: 0 };   // AI_TUNE: numbers the balance simulation may try
+  const aiOf = p => p.ai == null ? 1 : p.ai, AI_TUNE = { nerve: 0, low: 0, guard: 0, doorFirst: 0, mc: 24, mcM: 4, mcMs: 2500 };   // mc: games played ahead per move at most; mcM: how many more of them a move must win to replace the Hard player's; mcMs: thinking time per decision on a real screen   // AI_TUNE: numbers the balance simulation may try
   const wants = (p, on) => p.goals.some(g => g.on === on), wantsK = (p, k) => p.goals.some(g => g.k === k);   // one of its open goals
   // how close a rival is to winning, from what everyone at the table can see: 0 not yet, 3 at the very next chance
   function threat(k) {
@@ -2878,7 +2891,7 @@
     if ((o = opts.find(q => q.a.startsWith('gphoto:'))) && p.hand.some(c => c.kind !== 'gphoto' && keepValue(p, c) <= 3)) return o.a;
     return null;
   }
-  // ----- Very hard (level 3): one move ahead. NOT in the menu. Tested 1 Dec 2026, 1,000 four-player games each against Hard players:
+  // ----- Older trial habits for level 3 (lying low, guarding energy, door first): all switched off in AI_TUNE, see "thinking ahead" below for what level 3 does. Tested 1 Dec 2026, 1,000 four-player games each against Hard players:
   // lying low 49.7%, energy kept back 47.9%, door before duel 50.7% of wins where 50% is equal. The three habits are switched off in AI_TUNE. -----
   // level-ups it could still make this turn: level cards it can pay for, and levels its gold buys
   function upsNow(p, opts) {
@@ -2903,8 +2916,87 @@
     if (!after(i).some(k => threat(k) >= 2)) return 0;
     return Math.min(2, p.hand.filter(c => ['boost', 'nope', 'flip', 'trip', 'die', 'decoy', 'stage'].includes(c.kind)).length);
   }
+  // ----- thinking ahead. At the decisions that shape a turn (open the door or not, start a duel, take a level now or hold it, stop here)
+  // the player takes what a Hard player would do and a few other moves, and plays the game on from each of them many times in its
+  // head, with everyone playing as a Hard player would. It only leaves the Hard player's move when another one won clearly more
+  // of those games. It does not peek: in its head the decks are shuffled again, and what the rivals hold in their hands and which
+  // secret goals they have is dealt again from everything it cannot see. -----
+  function simState(real, me) {
+    const seen = new Map();
+    const cp = o => {
+      if (o === null || typeof o !== 'object') return o;
+      if (seen.has(o)) return seen.get(o);
+      let r;
+      if (o instanceof Set) { r = new Set(o); seen.set(o, r); return r; }
+      if (Array.isArray(o)) { r = []; seen.set(o, r); for (const x of o) r.push(cp(x)); return r; }
+      r = {}; seen.set(o, r);
+      for (const k in o) r[k] = k === 'log' || k === 'alt' ? [] : k === 'story' || k === 'prompt' || k === 'awards' ? null : cp(o[k]);
+      return r;
+    };
+    const st = cp(real);
+    st.asks = 0; st.humans = 0; st.sim = true;
+    const hid = [], goals = st.goals.slice();
+    st.players.forEach((q, k) => { q.human = false; q.net = null; q.guest = false; if (k !== me) { hid.push(...q.hand.filter(c => !c.ud)); goals.push(...q.goals); } });
+    const pool = shuffle(st.loot.concat(hid)); shuffle(goals);
+    st.players.forEach((q, k) => { if (k !== me) { q.hand = q.hand.map(c => c.ud ? c : Object.assign({}, pool.pop(), { id: nextId++ })); q.goals = q.goals.map(() => goals.pop()); } });
+    st.loot = pool; st.goals = goals; shuffle(st.doors); shuffle(st.under);
+    return st;
+  }
+  async function simRun(i, kind, a) {   // the rest of this turn, then the game to its end (or far enough)
+    const stop = S.round + 30, n = S.players.length;
+    await turn(i, { kind, a });
+    for (;;) {
+      if (S.meeting === 'last' && --S.lastLeft === 0) meetEnd();
+      S.turn = (S.turn + 1) % n; if (S.turn === 0) S.round++;
+      if (S.round > stop) return;
+      await turn(S.turn);
+    }
+  }
+  // the moves worth weighing: the Hard player's own, and up to two of each other kind of thing the turn offers
+  const MC_KINDS = ['door', 'rest', 'end', 'level', 'buylevel', 'duel', 'hex', 'buygear', 'buyloot', 'skill', 'skill2', 'snatch', 'borrow', 'letter', 'receipt', 'torch', 'market', 'shake'];
+  function mcCands(i, kind, opts, h) {
+    const nm = a => a.split(':')[0];
+    if (['equip', 'draw', 'spark', 'armor', 'heal', 'eat', 'stash'].includes(nm(h))) return null;   // plainly good: no need to think
+    const c = [h], per = {};
+    for (const o of opts) {
+      const k = nm(o.a);
+      if (c.includes(o.a) || !MC_KINDS.includes(k) || (k === 'rest' && P(i).hearts > 2)) continue;
+      per[k] = (per[k] || 0) + 1;
+      if (per[k] <= 2) c.push(o.a);
+    }
+    return c.length > 1 ? c.slice(0, 9) : null;
+  }
+  async function mcPick(i, kind, opts, h, g) {
+    let cands = mcCands(i, kind, opts, h);
+    if (!cands) return h;
+    const K = AI_TUNE.mc; let wins = cands.map(() => 0); const real = S, fast = window.__fast, rand = Math.random, base = rnd(1e9), t0 = Date.now();
+    for (let k = 0; k < K; k++) {
+      for (let c = 0; c < cands.length; c++) {
+        if (g !== GEN || S !== real) throw CANCEL;
+        let seed = (base + k * 7919) | 0, err = null;   // the same luck for every move that is compared
+        Math.random = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+        SIM = true; window.__fast = true; S = simState(real, i);
+        try { await simRun(i, kind, cands[c]); } catch (e) { if (e !== OVER) err = e; }
+        if (S.winner === i) wins[c]++;
+        S = real; SIM = false; window.__fast = fast; Math.random = rand;
+        if (err) { if (window.__simErr) window.__simErr(err, cands[c]); return h; }   // a game in the head went wrong: play as the Hard player would
+      }
+      if (k === 5 && K > 6) {   // after six games each, only the moves that are ahead of the Hard player's move are looked at further
+        const keep = cands.map((c, n) => n).filter(n => n === 0 || wins[n] - wins[0] >= 2);
+        if (keep.length < 2) break;
+        cands = keep.map(n => cands[n]); wins = keep.map(n => wins[n]);
+      }
+      if (!fast) { if (Date.now() - t0 > AI_TUNE.mcMs) break; await new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = r; ch.port2.postMessage(0); }); }   // a slow phone thinks less; either way the screen gets to breathe
+    }
+    if (g !== GEN || S !== real) throw CANCEL;
+    let best = 0;
+    for (let c = 1; c < cands.length; c++) if (wins[c] - wins[0] >= AI_TUNE.mcM && wins[c] > wins[best]) best = c;
+    S.thought = Date.now() - t0;
+    if (window.__mcLog) window.__mcLog(kind, cands, wins, best);
+    return cands[best];
+  }
   function botPick(i, kind, opts, ctx) {
-    const p = P(i), F = S.fight, easy = aiOf(p) === 0, hard = aiOf(p) >= 2, vh = aiOf(p) === 3;
+    const p = P(i), F = S.fight, easy = aiOf(p) === 0, hard = aiOf(p) >= 2, vh = aiOf(p) === 3 && !SIM;
     const has = a => opts.some(o => o.a === a), find = pre => opts.find(o => o.a.startsWith(pre));
     let o;
     if (kind === 'prof' || kind === 'origin') return hard ? hardStart(p, kind, opts, ctx) : opts[rnd(opts.length)].a;
@@ -2912,7 +3004,7 @@
     if (kind === 'tradeGive') { const t = botTrade(i); return t && t.k === ctx.k && t.id === ctx.card.id ? t.give : 'cancel'; }
     if (kind === 'tradeAnswer' && easy) return (ctx.item ? ctx.item.gold : ctx.gold) >= ctx.card.gold ? 'accept' : 'refuse';   // counts the coins, not what the item does for the buyer
     if (kind === 'tradeAnswer' && hard && threat(ctx.from) >= 1) return 'refuse';
-    if (kind === 'tradeAnswer') return P(ctx.from).level < 8 && (ctx.item ? worth(p, ctx.item) : ctx.gold) >= worth(p, ctx.card) ? 'accept' : 'refuse';
+    if (kind === 'tradeAnswer') return P(ctx.from).level < TOP() - 2 && (ctx.item ? worth(p, ctx.item) : ctx.gold) >= worth(p, ctx.card) ? 'accept' : 'refuse';
     if (kind === 'peek' && (easy || ctx.only)) return 'keep';
     if (kind === 'offer') { const top = Math.max(...S.players.map(q => q.level)); return 'offer:' + Math.max(0, (p.level < top ? 2 : 1) - (rnd(5) === 0 ? 1 : 0)); }   // whoever is behind brings everything
     if (kind === 'unworthy') return 'name:' + after(i).slice().sort((a, b) => P(b).level - P(a).level || power(P(b)) - power(P(a)))[0];
@@ -2955,12 +3047,12 @@
       const A = P(F.who);
       if (easy) return has('price:loot1') && Math.random() < 0.5 ? 'price:loot1' : 'price:free';   // helps whoever asks, even the player about to win
       if (hard) {   // no help for anyone near a win or about to pick up the Crown; otherwise the best price going
-        const claim = S.crownAwake && S.crown == null, safe = A.level + F.m.up < 10 && threat(F.who) < 2 && !claim;
+        const claim = S.crownAwake && S.crown == null, safe = A.level + F.m.up < TOP() && threat(F.who) < 2 && !claim;
         if (safe && wants(p, 'helped')) return has('price:loot1') ? 'price:loot1' : 'price:lootAll';
         if (!safe || threat(F.who) >= 1 || leader() === F.who) return 'refuse';
         return has('price:loot2') ? 'price:loot2' : has('price:gold300') ? 'price:gold300' : has('price:loot1') ? 'price:loot1' : 'price:lootAll';
       }
-      if (A.level + F.m.up >= 10 || A.level >= 7 || S.crown === F.who || Math.random() < 0.15) return 'refuse';
+      if (A.level + F.m.up >= TOP() || A.level >= TOP() - 3 || S.crown === F.who || Math.random() < 0.15) return 'refuse';
       if (has('price:gold300') && Math.random() < 0.4) return 'price:gold300';
       if (F.m.tr >= 3 && Math.random() < 0.4) return 'price:loot2';
       if (F.m.tr >= 2 && Math.random() < 0.15) return 'price:lootAll';
@@ -3082,7 +3174,7 @@
       if (p.prof === 'bard' && has('skill2')) return 'skill2';
       if (F.type === 'monster') {
         if (i === F.helper) return 'pass';
-        const need = sideA(F) - sideB(F) + (tieA(F) ? 1 : 0), final = A.level + F.m.up >= 10 || (S.crown === F.who && crownSoon(F.who));
+        const need = sideA(F) - sideB(F) + (tieA(F) ? 1 : 0), final = A.level + F.m.up >= TOP() || (S.crown === F.who && crownSoon(F.who));
         const hot = A.level >= 7 || S.crown === F.who || (leader() === F.who && A.level - p.level >= 2);
         if (need <= 0) return F.played.has(i) && (o = find('group:')) ? o.a : 'pass';   // the monster is ahead already: stop spending
         if (easy && Math.random() < 0.85) return 'pass';
@@ -3115,10 +3207,11 @@
     if (!p.human) {
       let a = botPick(i, kind, opts, ctx);
       if (!opts.some(o => o.a === a)) a = opts[opts.length - 1].a;
+      if (!SIM && aiOf(p) === 3 && AI_TUNE.mc && (kind === 'main' || kind === 'end')) a = await mcPick(i, kind, opts, a, g);
       // A computer player waits before each thing it does. When it only passes, it still waits if something new has happened on a computer
       // player's turn since the last wait (a door opened, a card was played), so that a whole fight is never over in one blink.
       const news = a === 'pass' && S.said !== S.seen && !P(S.turn).human;
-      if (a !== 'pass' || news) { draw(); S.seen = S.said; await pause((news ? 1000 : kind === 'main' || kind === 'end' || kind === 'fight' ? 1500 : 1200) * pace(), g); }
+      if (a !== 'pass' || news) { draw(); S.seen = S.said; const thought = S.thought || 0; S.thought = 0; await pause(Math.max(300, (news ? 1000 : kind === 'main' || kind === 'end' || kind === 'fight' ? 1500 : 1200) * pace() - thought), g); }   // time spent thinking ahead counts as waiting
       return a;
     }
     // On one shared screen the device changes hands, so the hand is hidden first. Online, every player has a device of their own:
@@ -3404,6 +3497,7 @@
   let fxBusy = false, SNAP = null, SEEN = new Set(), lastSaid = 0, lastTurn = -1, lastSides = [], fateShown = '';
   const calm = () => (!!window.__fast && !window.__fx) || !CFG.fx || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const fx = (type, d) => {
+    if (SIM) return;
     if (NET.role === 'host') {   // guests play the same effects on their own screens; a text goes with its twin in the other language
       const o = Object.assign({ type }, d);
       if (o.alt == null && typeof o.text === 'string') o.alt = altOf(o.text);
@@ -3442,6 +3536,7 @@
   let barkLast = 0, talkUntil = 0;
   const otherBot = i => { const b = S.players.map((p, k) => k).filter(k => k !== i && !P(k).human && P(k).state !== 'ghost'); return b.length ? b[rnd(b.length)] : -1; };
   function bark(i, key, sure, chance) {   // never a rule and never in the log: only a bubble, and not too often
+    if (SIM) return;
     if (i == null || i < 0 || !CFG.talk || calm() || !S || !S.players[i] || P(i).human) return;
     const now = Date.now();
     if (!sure && (now < talkUntil || now - barkLast < 1500 || now - (barkAt[i] || 0) < 7000 || (chance && Math.random() > chance))) return;   // nobody talks over a recording that is still playing
@@ -3510,6 +3605,7 @@
   }
   function wakeSound() { if (!CFG.sound || window.__fast) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); loadSfx(); } catch (e) { AC = null; } }
   function snd(name) {
+    if (SIM) return;
     if (!name || !CFG.sound || calm() || !AC) return;
     if (SFX_BUF[name]) { try { playBuf(SFX_BUF[name], 0.6, 1); } catch (e) { /* no sound on this device */ } return; }
     const t = AC.currentTime;
@@ -3560,6 +3656,7 @@
   }
   setTimeout(sceneLoad, 3500);
   function scene(id) {   // called by the rules; the picture itself is an animation like any other
+    if (SIM) return;
     if (!S || window.__fast) return;
     const key = S.round + ':' + S.turn;
     if (S.sceneAt === key) return;
@@ -3738,10 +3835,12 @@
   // ---------- rendering ----------
   const btn = (a, label, cls) => `<button type="button" data-act="${a}"${cls ? ` class="${cls}"` : ''}>${label}</button>`;
   const KIND = { trap: 'Trap', quiet: 'Quiet room', shrine: 'Lucky find', fork: 'Quiet room', staff: 'Quiet room', well: 'Lucky find', boost: 'One-shot, any fight', nope: 'Reaction', trip: 'Reaction', hex: 'Hex', level: 'Level up', smoke: 'Escape', heal: 'Healing', spark: 'Energy', draw: 'Windfall', flip: 'Reaction', armor: 'Protection',
-    swap: 'One-shot, your fight', double: 'One-shot, monster fight', mirror: 'One-shot, any fight', butter: 'One-shot, any fight', stage: 'Reaction, helped fight', die: 'Reaction, any escape', decoy: 'One-shot, monster fight', bribe: 'One-shot, your fight', group: 'One-shot, any fight', snatch: 'Theft, your turn' };
+    swap: 'One-shot, your fight', double: 'One-shot, monster fight', mirror: 'One-shot, any fight', butter: 'One-shot, any fight', stage: 'Reaction, helped fight', die: 'Reaction, any escape', decoy: 'One-shot, monster fight', bribe: 'One-shot, your fight', group: 'One-shot, any fight', snatch: 'Theft, your turn',
+    tape: 'One-shot, your fight', coupon: 'One-shot, any fight', partner: 'One-shot, helped fight', sock: 'Trick, your turn', borrow: 'Trick, your turn', gphoto: 'Trick, your turn', receipt: 'Trick, your turn', letter: 'Trick, your turn' };
   const SLOT = { head: 'Head', body: 'Body', feet: 'Feet' };
   const KIND_TR = { trap: 'Tuzak', quiet: 'Sakin oda', shrine: 'Şanslı buluş', fork: 'Sakin oda', staff: 'Sakin oda', well: 'Şanslı buluş', boost: 'Tek kullanımlık, her dövüş', nope: 'Tepki', trip: 'Tepki', hex: 'Lanet', level: 'Seviye atlama', smoke: 'Kaçış', heal: 'İyileşme', spark: 'Enerji', draw: 'Beklenmedik kazanç', flip: 'Tepki', armor: 'Koruma',
-    swap: 'Tek kullanımlık, kendi dövüşün', double: 'Tek kullanımlık, canavar dövüşü', mirror: 'Tek kullanımlık, her dövüş', butter: 'Tek kullanımlık, her dövüş', stage: 'Tepki, yardımlı dövüş', die: 'Tepki, her kaçış', decoy: 'Tek kullanımlık, canavar dövüşü', bribe: 'Tek kullanımlık, kendi dövüşün', group: 'Tek kullanımlık, her dövüş', snatch: 'Hırsızlık, kendi turun' };
+    swap: 'Tek kullanımlık, kendi dövüşün', double: 'Tek kullanımlık, canavar dövüşü', mirror: 'Tek kullanımlık, her dövüş', butter: 'Tek kullanımlık, her dövüş', stage: 'Tepki, yardımlı dövüş', die: 'Tepki, her kaçış', decoy: 'Tek kullanımlık, canavar dövüşü', bribe: 'Tek kullanımlık, kendi dövüşün', group: 'Tek kullanımlık, her dövüş', snatch: 'Hırsızlık, kendi turun',
+    tape: 'Tek kullanımlık, kendi dövüşün', coupon: 'Tek kullanımlık, her dövüş', partner: 'Tek kullanımlık, yardımlı dövüş', sock: 'Hile, kendi turun', borrow: 'Hile, kendi turun', gphoto: 'Hile, kendi turun', receipt: 'Hile, kendi turun', letter: 'Hile, kendi turun' };
   const SLOT_TR = { head: 'Baş', body: 'Gövde', feet: 'Ayak' };
   const kindName = k => (LANG === 'tr' ? KIND_TR : KIND)[k] || '', slotName = k => (LANG === 'tr' ? SLOT_TR : SLOT)[k];
   const skillsHTML = pf => RULES.oneSkill ? `<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext}` : tl`<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext} <b>${pf.skill2}</b>${EN(pf.cost2)} ${pf.stext2} One skill per turn.`;
@@ -3841,7 +3940,7 @@
   function panelHTML0() {
     const asked = S.prompt, away = NET.role && asked && asked.i !== S.viewer, pr = away ? null : asked, F = S.fight;   // online, a question for someone else is theirs to answer
     if (S.winner != null) {
-      const how = tx({ level: 'Level 10, armed to the teeth and insufferable about it.', crown: 'Round after round under the Crown and nobody could knock it off.', goals: 'Three secret goals, quietly ticked off while everyone watched the levels.', meeting: 'The meeting is adjourned. The minutes name one rascal, and it is not any of you.' }[S.winHow] || '');
+      const how = tx({ level: TOP() === 10 ? 'Level 10, armed to the teeth and insufferable about it.' : 'The top level, armed to the teeth and insufferable about it.', crown: 'Round after round under the Crown and nobody could knock it off.', goals: 'Three secret goals, quietly ticked off while everyone watched the levels.', meeting: 'The meeting is adjourned. The minutes name one rascal, and it is not any of you.' }[S.winHow] || '');
       const won = `<div class="champrow"><div class="champ">${avatar(look(P(S.winner)))}</div>${ui('trophy')}</div>` + tl`<h2>${P(S.winner).name} wins!</h2><p>${how}</p><div class="row">${btn('again', ui('btn-rematch', 'bi') + tx('Play again'))}${btn('setup', tx('Change players or rules'), 'ghost')}</div>`;
       const aw = awardsHTML(), won2 = aw ? won.replace('<div class="row">', aw + '<div class="row">') : won;
       return NET.role !== 'guest' ? won2 : won2.slice(0, won2.lastIndexOf('<div class="row">')) + `<p>${tx('The host can start the next game.')}</p><div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
@@ -4009,7 +4108,7 @@
     $('#setup').innerHTML = `<div class="panel">` + resumeHTML() +
       (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
-      (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium or Hard.')}</p>` : '') +
+      (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium, Hard or Mastermind.')}</p>` : '') +
       dangerFold + `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
         `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
@@ -4081,7 +4180,7 @@
     lastPrompt = key;
     afterRender();
   }
-  function draw() { if (!window.__fast) render(); netPublish(); }
+  function draw() { if (SIM) return; if (!window.__fast) render(); netPublish(); }
 
   // ---------- online ----------
   // One device is the host and runs the whole game. The others are guests: after every step they are sent a picture of the game,
@@ -4180,6 +4279,7 @@
         NET.guests.push({ id: String(m.id), name });   // a name is escaped where it is shown and when the game starts
         NET.bots = Math.min(NET.bots, 5 - NET.guests.length);
       }
+      else { NET.link.send({ t: 'full', to: m.id }); return; }   // six players already
       NET.link.send(netLobby()); render();
     } else if (m.t === 'bye' && g) {
       NET.guests = NET.guests.filter(x => x !== g);
@@ -4210,7 +4310,7 @@
   }
   function netSend(to) { NET.link.send({ t: 'state', to: to || null, game: GEN, seq: ++NET.seq, lang: LANG, rules: Object.assign({}, RULES), fx: to ? [] : NET.fxOut.splice(0), snap: netSnap() }); }
   function netPublish() {   // several steps in one breath are sent as one picture
-    if (NET.role !== 'host' || !S || NET.queued) return;
+    if (SIM || NET.role !== 'host' || !S || NET.queued) return;
     NET.queued = true;
     Promise.resolve().then(() => { NET.queued = false; if (NET.role === 'host' && S) netSend(); });
   }
@@ -4391,11 +4491,11 @@
       for (const k of list) d.rules[k][f] = v;
     }
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = Object.assign({}, HIDE0); d.cards = {}; d.skills = {}; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; for (const f of HIDE_KEYS) if (HIDE0[f]) d.hideOpts[f] = true; d.cards = {}; d.skills = {}; }
     else if (x === 'opt') { const o = d.opts; if (y === 'n') o.n = o.n >= 6 ? 2 : o.n + 1; else if (y === 'pace') o.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[o.pace]; else if (y === 'lang') o.lang = o.lang === 'tr' ? 'en' : 'tr'; else if (y === 'danger') d.danger = (d.danger + 1) % DANGER.length; else o[y] = !o[y]; }
     else if (x === 'tab') ADM.tab = y;
     else if (x === 'kind') { ADM.kind = Number(y); ADM.q = ''; }
-    else if (x === 'show') d.hideOpts[y] = !d.hideOpts[y];
+    else if (x === 'show') { if (d.hideOpts[y]) delete d.hideOpts[y]; else d.hideOpts[y] = true; }
     else if (x === 'card') {
       const [lk, idx, f, by] = y.split('.'), c = ADM_LISTS[lk][Number(idx)], z = ORIG.get(c), [lo, hi, step] = ADM_FIELDS[f];
       const v = clampN(admVal(d, c, f) + Number(by) * step, lo, hi), g = admGroups.find(q => q[0] === lk && q[2](c));
@@ -4413,6 +4513,7 @@
         await admRpc('save_settings', { pass: ADM.pass, new_data: d });
         applyAdmin(JSON.parse(JSON.stringify(d))); $('#cardlist').innerHTML = cardListHTML();
         try { localStorage.setItem(ADMIN_KEY, JSON.stringify(d)); } catch (e) { /* fine */ }
+        ADM.draft = admDraft();   // the page now shows what is saved, so nothing counts as changed
         ADM.msg = A('Saved. Every device gets these settings the next time it opens the game.', 'Kaydedildi. Her cihaz oyunu bir sonraki açışında bu ayarları alır.');
       } catch (e) { ADM.msg = A('Could not save. Sign in again and retry.', 'Kaydedilemedi. Tekrar giriş yapıp dene.'); }
     }
@@ -4564,7 +4665,8 @@
     S.humans = S.players.filter(p => p.human).length;
     S.viewer = NET.role ? NET.seat : Math.max(0, S.players.findIndex(p => p.human));   // online, this device always shows its own player
     S.players.forEach((p, k) => { give(p, START_HAND); p.gold = RULES.seatGold ? seatStart(k) : 0; if (RULES.goals) p.goals.push(S.goals.pop(), S.goals.pop()); });
-    say(tl`${plural(S.players.length, 'rascal')} enter the dungeon.` + (RULES.seatGold ? tx(' Later seats start with a little gold for going later.') : ''));
+    say(tl`${plural(S.players.length, 'rascal')} enter the dungeon.`);
+    if (RULES.seatGold) say(tx(' Later seats start with a little gold for going later.').trim());
     if (seatRoll) say(tl`The dice decide who goes first: ${seatRoll.order.map(k => seatRoll.names[k] + ' ' + seatRoll.rolls[k].join(', ')).join('; ')}.`);
     if (RULES.prep) say(tx('The first round is for getting ready: gear goes on for free and nobody opens a door.'));
     if (RULES.danger !== DANGER_START) say(tl`Difficulty: ${tx(danger().name)}.`);
@@ -4603,7 +4705,7 @@
   // code: the others still have the game on their screens and get the next picture, or use their "back to room" button.
   const SAVE_KEY = 'rrSave', SAVE_DAYS = 3;
   function saveGame() {
-    if (NET.role === 'guest' || (window.__fast && !window.__saveTest) || !S || S.winner != null) return;
+    if (SIM || NET.role === 'guest' || (window.__fast && !window.__saveTest) || !S || S.winner != null) return;
     try {
       const snap = JSON.stringify(S, (k, v) => v instanceof Set ? { $set: [...v] } : v);
       localStorage.setItem(SAVE_KEY, JSON.stringify({ v: VERSION, t: Date.now(), lang: LANG, rules: Object.assign({}, RULES), nextId, n: S.players.length, round: S.round, who: P(S.turn).name,
