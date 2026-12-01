@@ -941,7 +941,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 65;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 66;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -3117,7 +3117,10 @@
     if (!p.human) {
       let a = botPick(i, kind, opts, ctx);
       if (!opts.some(o => o.a === a)) a = opts[opts.length - 1].a;
-      if (a !== 'pass') { draw(); await pause((kind === 'main' || kind === 'end' || kind === 'fight' ? 1500 : 1200) * pace(), g); }
+      // A computer player waits before each thing it does. When it only passes, it still waits if something new has happened on a computer
+      // player's turn since the last wait (a door opened, a card was played), so that a whole fight is never over in one blink.
+      const news = a === 'pass' && S.said !== S.seen && !P(S.turn).human;
+      if (a !== 'pass' || news) { draw(); S.seen = S.said; await pause((news ? 1000 : kind === 'main' || kind === 'end' || kind === 'fight' ? 1500 : 1200) * pace(), g); }
       return a;
     }
     // On one shared screen the device changes hands, so the hand is hidden first. Online, every player has a device of their own:
