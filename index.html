@@ -672,7 +672,7 @@
   // Numbers the balance simulation may try. What stands here is the rule.
   const lightOk = p => TUNE.light === 'hand' || (TUNE.light === 'pack' ? !p.pack.length : TUNE.light === 'sold0' ? !p.sold : p.level >= Number(TUNE.light));   // the extra condition on "Travelling Light"
   const canSteal = (p, q) => q.hand.length > 0 && (TUNE.steal === 'more' ? q.hand.length > p.hand.length : TUNE.steal === 'atleast' ? q.hand.length >= p.hand.length : TUNE.steal === 'floor3' ? q.hand.length >= 3 : true);
-  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0', shake: 'jackpot', shakeOff: 200, shakeAt: 600, matchSet: null, meeting: null, meetGreed: 1 };   // meeting: a trial for the simulation only (null = off; 'deck' or a round number), computer players only
+  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0', shake: 'jackpot', shakeOff: 200, shakeAt: 600, matchSet: null, deck: 33 };   // meeting: a trial for the simulation only (null = off; 'deck' or a round number), computer players only
   // The Crown is the same at every table size: it counts every turn played at the table (the wearer's own included) that it
   // stays on one head, and with 10 of them it wins at the start of its wearer's turn. (It used to be a number of rounds that
   // changed with the number of players.) Simulated 2 to 6 players, 29 Nov 2026: the Crown decides 23 to 40% of games at every size.
@@ -748,32 +748,43 @@
   const seatName = (k, human) => human ? (LANG === 'tr' ? 'Oyuncu ' : 'Player ') + (k + 1) : (LANG === 'tr' ? BOTS_TR : BOTS)[k];
   // house rules: each can be switched on or off on the setup screen; "on" here is the setting the balance was tested with
   // Each rule belongs to a group (g) on the start screen; "needs" names a rule it depends on (it is greyed out while that one is off).
-  const RULE_GROUPS = [['base', 'The plain game'], ['p1', 'Pack 1: Crown and Duels'], ['p2', 'Pack 2: Secret Goals'], ['p3', 'Pack 3: Know Your Monster'], ['p4', 'Pack 4: Brass and Candlelight'], ['p5', 'Pack 5: More Cards']];
+  const RULE_GROUPS = [['win', 'Ways to win'], ['duel', 'Duels'], ['start', 'Getting ready and catching up'], ['gold', 'Gold and markets'], ['dungeon', 'Monsters and misfortune'], ['who', 'Characters'], ['packs', 'Card packs']];
+  // Packages (owner's page only): one switch over several house rules. A package that is off starts all its rules off; a hidden one
+  // hides them all from players. [key, English name, Turkish name, English text, Turkish text, rules]
+  const PACKS = [
+    ['crown', 'Crown and Duels', 'Taç ve Düellolar', 'Duels, the Crown, the duel limit, the free first defence and the bounty on the leader.', 'Düellolar, Taç, düello sınırı, bedava ilk savunma ve liderin başındaki ödül.', ['duels', 'crown', 'duelPower', 'freeDef', 'bounty']],
+    ['goals', 'Secret Goals', 'Gizli Hedefler', 'The goal cards and the third way to win.', 'Hedef kartları ve kazanmanın üçüncü yolu.', ['goals']],
+    ['monster', 'Know Your Monster', 'Canavarını Tanı', 'Monster matchups, the deep dungeon and haunting ghosts.', 'Canavar eşleşmeleri, derin zindan ve musallat olan hayaletler.', ['match', 'matchAll', 'deep', 'haunt']],
+    ['brass', 'Brass and Candlelight', 'Pirinç ve Mum Işığı', 'The Golem, the torch, the compass and square, the ring, and the shorter dungeon with what waits at its end.', 'Golem, meşale, pergel ile gönye, yüzük ve sonunda bekleyenle birlikte kısa zindan.', ['packorder', 'meeting']],
+    ['more', 'More Cards', 'Daha Çok Kart', 'Petty Mischief and Heirlooms: eight extra cards.', 'Ufak Tefek Muziplikler ve Yadigârlar: sekiz ek kart.', ['packfun', 'packrich']]
+  ];
+  let PACK_SET = {};
+  const packOf = k => PACK_SET[k] || { on: true, hide: false };
   const RULE_DEFS = [
-    { k: 'duels', g: 'p1', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
-    { k: 'crown', g: 'p1', needs: 'duels', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
-    { k: 'goals', g: 'p2', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
-    { k: 'short', g: 'base', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
-    { k: 'duelPower', g: 'p1', needs: 'duels', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
-    { k: 'freeDef', g: 'p1', needs: 'duels', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
-    { k: 'prep', g: 'base', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
-    { k: 'seatGold', g: 'base', on: true, name: 'Head start for later seats', text: 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.' },
-    { k: 'seatRoll', g: 'base', on: true, name: 'Roll for seats', text: 'Before the game everyone rolls a die: the highest roll goes first, the next highest second, and ties roll again. Off: players go in the order they were entered.' },
-    { k: 'underdog', g: 'base', on: true, hide0: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
-    { k: 'bounty', g: 'p1', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
-    { k: 'stall', g: 'base', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
-    { k: 'shake', g: 'base', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.' },
-    { k: 'trade', g: 'base', on: false, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
-    { k: 'deep', g: 'p3', on: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
-    { k: 'match', g: 'p3', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
-    { k: 'matchAll', g: 'p3', needs: 'match', on: false, name: 'A matchup for every monster', text: 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.' },
-    { k: 'hexGear', g: 'base', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
-    { k: 'haunt', g: 'p3', on: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
-    { k: 'oneSkill', g: 'base', on: false, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
-    { k: 'packfun', g: 'p5', on: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
-    { k: 'packorder', g: 'p4', on: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
-    { k: 'meeting', g: 'p4', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck has 33 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
-    { k: 'packrich', g: 'p5', on: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
+    { k: 'crown', g: 'win', needs: 'duels', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
+    { k: 'goals', g: 'win', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
+    { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
+    { k: 'duels', g: 'duel', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
+    { k: 'duelPower', g: 'duel', needs: 'duels', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
+    { k: 'freeDef', g: 'duel', needs: 'duels', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
+    { k: 'prep', g: 'start', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
+    { k: 'seatGold', g: 'start', on: true, name: 'Head start for later seats', text: 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.' },
+    { k: 'seatRoll', g: 'start', on: true, name: 'Roll for seats', text: 'Before the game everyone rolls a die: the highest roll goes first, the next highest second, and ties roll again. Off: players go in the order they were entered.' },
+    { k: 'underdog', g: 'start', on: true, hide0: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
+    { k: 'bounty', g: 'start', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
+    { k: 'stall', g: 'gold', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
+    { k: 'shake', g: 'gold', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.' },
+    { k: 'trade', g: 'gold', on: false, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
+    { k: 'deep', g: 'dungeon', on: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
+    { k: 'match', g: 'dungeon', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
+    { k: 'matchAll', g: 'dungeon', needs: 'match', on: false, name: 'A matchup for every monster', text: 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.' },
+    { k: 'hexGear', g: 'dungeon', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
+    { k: 'haunt', g: 'dungeon', on: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
+    { k: 'oneSkill', g: 'who', on: false, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
+    { k: 'packfun', g: 'packs', on: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
+    { k: 'packorder', g: 'packs', on: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
+    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck has 33 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
+    { k: 'packrich', g: 'packs', on: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
   ];
   RULE_DEFS.forEach(r => { r.on0 = r.on; r.hide = !!r.hide0; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
   const RULES = {};
@@ -792,7 +803,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 58;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 59;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1476,7 +1487,7 @@
     $('#cardlist').innerHTML = cardListHTML();
   }
 
-  const build = (list, short) => { const d = []; for (const c of list) for (let i = 0; i < (short ? c.n2 || 1 : c.n == null ? 1 : c.n); i++) d.push(c); return shuffle(d); };   // short: the 33-card door deck, one of each card and two of the four easiest
+  const build = (list, short) => { const d = []; for (const c of list) for (let i = 0; i < (short === 1 ? 1 : short ? c.n2 || 1 : c.n == null ? 1 : c.n); i++) d.push(c); return shuffle(d); };   // short: the 33-card door deck, one of each card and two of the four easiest
   const dmgOf = lvl => (lvl <= 3 ? 1 : lvl <= 8 ? 2 : 3) + danger().dmg;   // lvl is the printed level; the difficulty adds to the damage
   // Matchups (house rule "match"): one line per monster, stronger or weaker against some professions, classes, races or gear.
   // f gives the change to the monster's level for the player fighting it; the two texts are what the card says.
@@ -1516,7 +1527,8 @@
     if (S.doors.length) return;
     if (meetOn() && S.doorsBuilt && !S.meeting) return;   // the last door has been opened: nothing more until the meeting
     const first = !S.doorsBuilt;
-    S.doorsBuilt = true; S.doors = build(MONSTERS.filter(m => shallow(m) && inPack(m)).map(asDoor).concat(ROOMS), meetOn() && first); S.doors.forEach(grow);
+    S.doorsBuilt = true; S.doors = build(MONSTERS.filter(m => shallow(m) && inPack(m)).map(asDoor).concat(ROOMS), meetOn() && first ? (TUNE.deck === 28 ? 1 : 2) : 0); S.doors.forEach(grow);
+    if (meetOn() && first && TUNE.deck === 28) S.doors.splice(S.doors.findIndex(c => c.kind === 'trap'), 1);   // 28: one of each card, less one trap
   }
   // The Brass Chairman asks two things of everyone: what do you bring, and whom do you find unworthy? What is brought is lost.
   // The offering of whoever is named most counts half. The biggest offering rises 2 levels, the smallest drops 1 (never to the
@@ -3979,7 +3991,12 @@
     if (!cfg || typeof cfg !== 'object') return;
     if (!S && !NET.role) applyTweaks(cfg);   // never in the middle of a game
     const r = cfg.rules || {};
-    for (const d of RULE_DEFS) { const c = r[d.k]; d.on = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = c ? !!c.hide : !!d.hide0; }
+    for (const d of RULE_DEFS) { const c = r[d.k]; d.on = d.onA = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = d.hideA = c ? !!c.hide : !!d.hide0; }   // onA, hideA: as set per rule, before the packages
+    PACK_SET = {};
+    for (const [k, , , , , list] of PACKS) {
+      const c = (cfg.packs || {})[k] || {}; PACK_SET[k] = { on: c.on !== false, hide: !!c.hide };
+      for (const d of RULE_DEFS) if (list.includes(d.k)) { if (!PACK_SET[k].on) d.on = false; if (PACK_SET[k].hide) d.hide = true; }
+    }
     DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
     if (!S && !NET.role) resetRules();
   }
@@ -3995,9 +4012,10 @@
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
-    const d = { v: 2, danger: DANGER_START, rules: {}, opts: { n: CFG.n, pace: CFG.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
+    const d = { v: 2, danger: DANGER_START, rules: {}, opts: { n: CFG.n, pace: CFG.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {}, packs: {} };
+    for (const [k] of PACKS) d.packs[k] = Object.assign({}, packOf(k));
     for (const f of HIDE_KEYS) if (OPT_HIDE[f]) d.hideOpts[f] = true;
-    for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on, hide: !!r.hide };
+    for (const r of RULE_DEFS) d.rules[r.k] = { on: r.onA == null ? r.on : r.onA, hide: r.hideA == null ? !!r.hide : r.hideA };
     for (const f of OPT_KEYS) d.opts[f] = CFG[f];
     for (const [c, z] of ORIG) for (const f in z) if (c[f] !== z[f]) (d.cards[cardKey(c)] = d.cards[cardKey(c)] || {})[f] = c[f];
     for (const k in PROFS) for (const f of ['cost', 'cost2']) if (PROFS[k][f] !== SK0[k][f]) (d.skills[k] = d.skills[k] || {})[f] = PROFS[k][f];
@@ -4023,8 +4041,10 @@
     const d = ADM.draft; ADM.msg = '';
     if (x === 'on') d.rules[y].on = !d.rules[y].on;
     else if (x === 'hide') d.rules[y].hide = !d.rules[y].hide;
+    else if (x === 'pon') d.packs[y].on = !d.packs[y].on;
+    else if (x === 'phide') d.packs[y].hide = !d.packs[y].hide;
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; d.cards = {}; d.skills = {}; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; d.cards = {}; d.skills = {}; for (const [k] of PACKS) d.packs[k] = { on: true, hide: false }; }
     else if (x === 'opt') { const o = d.opts; if (y === 'n') o.n = o.n >= 6 ? 2 : o.n + 1; else if (y === 'pace') o.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[o.pace]; else if (y === 'lang') o.lang = o.lang === 'tr' ? 'en' : 'tr'; else if (y === 'danger') d.danger = (d.danger + 1) % DANGER.length; else o[y] = !o[y]; }
     else if (x === 'tab') ADM.tab = y;
     else if (x === 'kind') { ADM.kind = Number(y); ADM.q = ''; }
@@ -4077,9 +4097,11 @@
     const optBody = `<p>${A('For each option: what a device starts with, and whether players may change it. An option players cannot change is hidden from them and keeps its starting setting.', 'Her seçenek için: cihaz hangi ayarla başlasın ve oyuncular değiştirebilsin mi? Oyuncunun değiştiremediği seçenek ondan gizlenir ve başlangıç ayarında kalır.')}</p><div class="rules">` +
       ADM_OPTS.map(([k, name, text]) => rowOf(name, text, optCh(k), pair('adm:opt:' + k, optVal(k), typeof o[k] === 'boolean' ? o[k] : true, 'adm:show:' + k, d.hideOpts[k]))).join('') + '</div>';
     // house rules
-    const ruleCh = r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0;
+    const ruleCh = r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0, packCh = k => !d.packs[k].on || d.packs[k].hide;
     const ruleRow = r => { const c = d.rules[r.k], par = r.needs && RULE_DEFS.find(q => q.k === r.needs); return rowOf(tx(r.name), tx(r.text), ruleCh(r), pair('adm:on:' + r.k, c.on ? tx('On') : tx('Off'), c.on, 'adm:hide:' + r.k, c.hide), par && par.g === r.g ? ' sub' : ''); };
     const ruleBody = `<p>${A('For each rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting.', 'Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır.')}</p><div class="rules">` +
+      `<h4>${A('Packages', 'Paketler')}</h4><p>${A('A package is one switch over several rules. Off: all its rules start off, whatever is set below. Hidden: players cannot switch any of its rules.', 'Paket, birkaç kuralın üstündeki tek anahtardır. Kapalıyken aşağıda ne ayarlı olursa olsun bütün kuralları kapalı başlar. Gizliyken oyuncular kurallarının hiçbirini değiştiremez.')}</p>` +
+      PACKS.map(([k, en, tr, ten, ttr, list]) => rowOf(A(en, tr), A(ten, ttr) + ' <i>' + list.map(q => tx(RULE_DEFS.find(r => r.k === q).name)).join(', ') + '</i>', packCh(k), pair('adm:pon:' + k, d.packs[k].on ? tx('On') : tx('Off'), d.packs[k].on, 'adm:phide:' + k, d.packs[k].hide))).join('') +
       RULE_GROUPS.map(([g, title]) => `<h4>${tx(title)}</h4>` + RULE_DEFS.filter(r => r.g === g).map(ruleRow).join('')).join('') + '</div>';
     // cards
     const FL = { n: A('In the deck', 'Destede'), lvl: A('Strength', 'Güç'), bonus: A('Bonus', 'Bonus'), gold: A('Sells for', 'Satış') };
@@ -4097,7 +4119,7 @@
     const skVal = (k, f) => d.skills[k] && Number.isFinite(d.skills[k][f]) ? d.skills[k][f] : SK0[k][f];
     const skillBody = `<p>${A('Every profession has two skills. Here you set what each skill costs in energy: the number in the yellow circle. 0 makes a skill free.', 'Her mesleğin iki becerisi var. Burada her becerinin enerji bedelini belirlersin: sarı dairedeki sayı. 0 olursa beceri bedavadır.')}</p>` +
       Object.keys(PROFS).map(k => { const p = PROFS[k]; return `<h4>${p.name}</h4><div class="rules">` + [['skill', 'cost', 'stext'], ['skill2', 'cost2', 'stext2']].map(([sn, cf, tf]) => rowOf(p[sn], p[tf], skVal(k, cf) !== SK0[k][cf], step(A('Energy', 'Enerji'), skVal(k, cf), `adm:skill:${k}.${cf}`))).join('') + '</div>'; }).join('');
-    const counts = { opts: ADM_OPTS.filter(([k]) => optCh(k)).length, rules: RULE_DEFS.filter(ruleCh).length, cards: Object.keys(d.cards).length, skills: Object.keys(d.skills).length };
+    const counts = { opts: ADM_OPTS.filter(([k]) => optCh(k)).length, rules: RULE_DEFS.filter(ruleCh).length + PACKS.filter(([k]) => packCh(k)).length, cards: Object.keys(d.cards).length, skills: Object.keys(d.skills).length };
     const tabs = [['opts', tx('Options'), optBody], ['rules', tx('House rules'), ruleBody], ['cards', A('Cards', 'Kartlar'), cardBody], ['skills', A('Skills', 'Beceriler'), skillBody]];
     const dirty = JSON.stringify(d) !== JSON.stringify(admDraft());
     return `<div class="panel adm">${head}<p>${A('Pick a section. The number on a section says how many things in it differ from the original game. Nothing changes for anyone until you save.', 'Bir bölüm seç. Bölümün üstündeki sayı, içinde özgün oyundan farklı kaç şey olduğunu söyler. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
