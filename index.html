@@ -875,31 +875,31 @@
     ['more', 'More Cards', 'Daha Çok Kart', 'Petty Mischief and Heirlooms: eight extra cards.', 'Ufak Tefek Muziplikler ve Yadigârlar: sekiz ek kart.', ['packfun', 'packrich']]
   ];
   let PACK_SET = {};
-  const packOf = k => PACK_SET[k] || { on: true, hide: false };
+  const packOf = k => PACK_SET[k] || { on: true, hide: true };   // as shipped: every package on, and none of its rules for players to switch
   const RULE_DEFS = [
     { k: 'crown', g: 'win', needs: 'duels', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
     { k: 'goals', g: 'win', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
     { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
-    { k: 'duels', g: 'duel', on: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
-    { k: 'duelPower', g: 'duel', needs: 'duels', on: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
-    { k: 'freeDef', g: 'duel', needs: 'duels', on: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
-    { k: 'prep', g: 'start', on: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
-    { k: 'seatGold', g: 'start', on: true, name: 'Head start for later seats', text: 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.' },
+    { k: 'duels', g: 'duel', on: true, hide0: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
+    { k: 'duelPower', g: 'duel', needs: 'duels', on: true, hide0: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
+    { k: 'freeDef', g: 'duel', needs: 'duels', on: true, hide0: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
+    { k: 'prep', g: 'start', on: true, hide0: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
+    { k: 'seatGold', g: 'start', on: true, hide0: true, name: 'Head start for later seats', text: 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.' },
     { k: 'seatRoll', g: 'start', on: true, name: 'Roll for seats', text: 'Before the game everyone rolls a die: the highest roll goes first, the next highest second, and ties roll again. Off: players go in the order they were entered.' },
     { k: 'underdog', g: 'start', on: true, hide0: true, name: 'Underdog cards', text: 'Players who fall behind draw a free underdog card at the start of their turn.' },
-    { k: 'bounty', g: 'start', on: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
-    { k: 'stall', g: 'gold', on: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
-    { k: 'shake', g: 'gold', on: true, name: 'Market dice', text: 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.' },
-    { k: 'trade', g: 'gold', on: false, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
-    { k: 'deep', g: 'dungeon', on: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
-    { k: 'match', g: 'dungeon', on: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
+    { k: 'bounty', g: 'start', on: true, hide0: true, name: 'Bounty on the leader', text: 'Gold for spoiling the leader\'s fight or for beating them in a duel.' },
+    { k: 'stall', g: 'gold', on: true, hide0: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
+    { k: 'shake', g: 'gold', on: true, hide0: true, name: 'Market dice', text: 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.' },
+    { k: 'trade', g: 'gold', on: false, hide0: true, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
+    { k: 'deep', g: 'dungeon', on: true, hide0: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
+    { k: 'match', g: 'dungeon', on: true, hide0: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
     { k: 'matchAll', g: 'dungeon', needs: 'match', on: false, name: 'A matchup for every monster', text: 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.' },
     { k: 'hexGear', g: 'dungeon', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
-    { k: 'haunt', g: 'dungeon', on: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
-    { k: 'oneSkill', g: 'who', on: false, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
+    { k: 'haunt', g: 'dungeon', on: true, hide0: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
+    { k: 'oneSkill', g: 'who', on: false, hide0: true, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
     { k: 'packfun', g: 'packs', on: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
     { k: 'packorder', g: 'packs', on: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
-    { k: 'meeting', g: 'packs', needs: 'packorder', on: true, name: 'A shorter dungeon', text: 'The door deck has 30 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
+    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck has 30 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
     { k: 'packrich', g: 'packs', on: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
   ];
   RULE_DEFS.forEach(r => { r.on0 = r.on; r.hide = !!r.hide0; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
@@ -919,7 +919,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 63;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 64;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -4252,10 +4252,11 @@
   const ORIG = new Map(), cardKey = c => c.en ? c.en[0] : c.name, clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
+  const HIDE0 = { fx: true, pace: true, talk: true };   // options hidden from players as shipped
   const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
-    const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || {};
+    const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || HIDE0;
     for (const l of Object.values(ADM_LISTS)) for (const c of l) { const t = cards[cardKey(c)] || {}, z = ORIG.get(c); for (const f in z) c[f] = Number.isFinite(t[f]) ? clampN(t[f], ADM_FIELDS[f][0], ADM_FIELDS[f][1]) : z[f]; }
     for (const k in PROFS) for (const f of ['cost', 'cost2']) PROFS[k][f] = sk[k] && Number.isFinite(sk[k][f]) ? clampN(sk[k][f], 0, 6) : SK0[k][f];
     CFG.n = [2, 3, 4, 5, 6].includes(o.n) ? o.n : OPT0.n; CFG.pace = PACE[o.pace] ? o.pace : OPT0.pace;
@@ -4272,7 +4273,7 @@
     for (const d of RULE_DEFS) { const c = r[d.k]; d.on = d.onA = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = d.hideA = c ? !!c.hide : !!d.hide0; }   // onA, hideA: as set per rule, before the packages
     PACK_SET = {};
     for (const [k, , , , , list] of PACKS) {
-      const c = (cfg.packs || {})[k] || {}; PACK_SET[k] = { on: c.on !== false, hide: !!c.hide };
+      const c = (cfg.packs || {})[k] || {}; PACK_SET[k] = { on: c.on !== false, hide: c.hide == null ? true : !!c.hide };
       for (const d of RULE_DEFS) if (list.includes(d.k)) { if (!PACK_SET[k].on) d.on = false; if (PACK_SET[k].hide) d.hide = true; }
     }
     DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
@@ -4287,6 +4288,7 @@
       if (!S) { $('#cardlist').innerHTML = cardListHTML(); render(); }
     }).catch(() => { /* not set up, or offline: the built-in settings stay */ });
   }
+  applyAdmin({});   // the shipped settings, before any saved ones arrive
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
@@ -4322,7 +4324,7 @@
     else if (x === 'pon') d.packs[y].on = !d.packs[y].on;
     else if (x === 'phide') d.packs[y].hide = !d.packs[y].hide;
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; d.cards = {}; d.skills = {}; for (const [k] of PACKS) d.packs[k] = { on: true, hide: false }; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = Object.assign({}, HIDE0); d.cards = {}; d.skills = {}; for (const [k] of PACKS) d.packs[k] = { on: true, hide: true }; }
     else if (x === 'opt') { const o = d.opts; if (y === 'n') o.n = o.n >= 6 ? 2 : o.n + 1; else if (y === 'pace') o.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[o.pace]; else if (y === 'lang') o.lang = o.lang === 'tr' ? 'en' : 'tr'; else if (y === 'danger') d.danger = (d.danger + 1) % DANGER.length; else o[y] = !o[y]; }
     else if (x === 'tab') ADM.tab = y;
     else if (x === 'kind') { ADM.kind = Number(y); ADM.q = ''; }
@@ -4373,11 +4375,11 @@
       ['scenes', A('Scene pictures', 'Sahne resimleri'), A('A short moving picture in the middle of the screen at big moments. Off with Animations, too.', 'Büyük anlarda ekranın ortasında kısa, hareketli bir resim. Animasyonlar kapalıyken de kapalıdır.')],
       ['hints', A('Hints', 'İpuçları'), A('One-line tips for new players, each shown once on a device.', 'Yeni oyuncular için tek satırlık ipuçları; her biri bir cihazda bir kez gösterilir.')]];
     const optVal = k => k === 'lang' ? (o.lang === 'tr' ? 'Türkçe' : 'English') : k === 'n' ? o.n : k === 'danger' ? tx(DANGER[d.danger].name) : k === 'pace' ? tx(PACE_NAME[o.pace]) : o[k] ? tx('On') : tx('Off');
-    const optCh = k => (k === 'danger' ? d.danger !== 1 : o[k] !== OPT0[k]) || !!d.hideOpts[k];
+    const optCh = k => (k === 'danger' ? d.danger !== 1 : o[k] !== OPT0[k]) || !!d.hideOpts[k] !== !!HIDE0[k];
     const optBody = `<p>${A('For each option: what a device starts with, and whether players may change it. An option players cannot change is hidden from them and keeps its starting setting.', 'Her seçenek için: cihaz hangi ayarla başlasın ve oyuncular değiştirebilsin mi? Oyuncunun değiştiremediği seçenek ondan gizlenir ve başlangıç ayarında kalır.')}</p><div class="rules">` +
       ADM_OPTS.map(([k, name, text]) => rowOf(name, text, optCh(k), pair('adm:opt:' + k, optVal(k), typeof o[k] === 'boolean' ? o[k] : true, 'adm:show:' + k, d.hideOpts[k]))).join('') + '</div>';
     // house rules
-    const ruleCh = r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0, packCh = k => !d.packs[k].on || d.packs[k].hide;
+    const ruleCh = r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0, packCh = k => !d.packs[k].on || !d.packs[k].hide;
     const ruleRow = r => { const c = d.rules[r.k], par = r.needs && RULE_DEFS.find(q => q.k === r.needs); return rowOf(tx(r.name), tx(r.text), ruleCh(r), pair('adm:on:' + r.k, c.on ? tx('On') : tx('Off'), c.on, 'adm:hide:' + r.k, c.hide), par && par.g === r.g ? ' sub' : ''); };
     const ruleBody = `<p>${A('For each rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting.', 'Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır.')}</p><div class="rules">` +
       `<h4>${A('Packages', 'Paketler')}</h4><p>${A('A package is one switch over several rules. Off: all its rules start off, whatever is set below. Hidden: players cannot switch any of its rules.', 'Paket, birkaç kuralın üstündeki tek anahtardır. Kapalıyken aşağıda ne ayarlı olursa olsun bütün kuralları kapalı başlar. Gizliyken oyuncular kurallarının hiçbirini değiştiremez.')}</p>` +
