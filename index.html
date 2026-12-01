@@ -17,7 +17,7 @@
 </head>
 <body><meta name="claude:viewport-fit-sides" content="cover">
 <title>Rascals &amp; Relics: Table Brawl</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Titan+One&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Titan+One&family=Grandstander:wght@700&family=Nunito:wght@400;700;800&display=swap">
 <style>
   /* Layout: a card table for 2 to 6 players. Scoreboard on top, the door card and the
      decision panel side by side, then the log, then the things of whoever holds the screen. */
@@ -110,7 +110,8 @@
   .optsart .optlist { position: relative; max-width: none; padding: 24px 16px 30px; background: url(rascals-art/web/ui/opts-divider.webp) top 2px center / calc(100% - 32px) 16px no-repeat; }
   .optsart .optlist h4 { display: block; margin: 4px 0 0; padding: 24px 8px 5px; background: url(rascals-art/web/ui/opts-divider.webp) top 4px center / 100% 16px no-repeat; font-size: 0.72rem; letter-spacing: 0.11em; color: #d6b87c; text-shadow: none; }
   .optsart .optlist h4::before, .optsart .optlist h4::after, .optsart .optrow::before, .optsart .optrow::after { content: none; }
-  .optsart .optrow { min-height: 50px; margin: 0 0 7px; padding: 6px 14px; border: 0; border-radius: 0; box-shadow: none; background: url(rascals-art/web/ui/opts-row.webp) center / 100% 100% no-repeat; color: var(--paper); font-size: 0.94rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .optsart .optrow > span:first-child { font-family: 'Grandstander', var(--font-body); font-weight: 700; font-size: 1rem; letter-spacing: 0.01em; }
+  .optsart .optrow { min-height: 50px; margin: 0 0 7px; padding: 6px 16px 6px 28px; border: 0; border-radius: 0; box-shadow: none; background: url(rascals-art/web/ui/opts-row.webp) center / 100% 100% no-repeat; color: var(--paper); font-size: 0.94rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
   .optsart .optlist .sw, .optsart .optlist .sw.on { width: 68px; height: 34px; border: 0; border-radius: 0; box-shadow: none; background: url(rascals-art/web/ui/opts-switch-off.webp) center / contain no-repeat; }
   .optsart .optlist .sw.on { background-image: url(rascals-art/web/ui/opts-switch-on.webp); }
   .optsart .optlist .sw i { display: none; }
@@ -837,6 +838,7 @@
   let ALT_ON = false;
   const ALTMAP = new Map(), NAMEALT = new Map(), NAMEREV = new Map();
   const altOf = x => typeof x !== 'string' ? x : ALTMAP.has(x) ? ALTMAP.get(x) : NAMEALT.has(x) ? NAMEALT.get(x) : x;
+  const lst = (a, sep = ', ') => { const s = a.join(sep); if (ALT_ON) altNote(s, a.map(altOf).join(sep)); return s; };   // a list inside a line: its parts are looked up one by one
   const altNote = (s, a) => { if (s !== a) { if (ALTMAP.size > 6000) ALTMAP.clear(); ALTMAP.set(s, a); } };
   const tx = s => {
     if (s === '' || (LANG === 'en' && !ALT_ON)) return s;
@@ -940,8 +942,8 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 71;   // goes into every saved game, so results can be told apart by rules version
-  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
+  const VERSION = 72;   // goes into every saved game, so results can be told apart by rules version
+  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -1471,7 +1473,7 @@
     ' <b>+{} more for a {}.</b>': ' <b>Şunlar için +{0} fazla: {1}.</b>', ' <b>Reforged: +1 already included.</b>': ' <b>Yeniden dövüldü: +1 dahil.</b>',
     'Class': 'Sınıf', 'Race': 'Irk', ' +{} to either side.': ' İstediğin tarafa +{0}.', 'Underdog': 'Mazlum',
     'Never sold. Swapped at the market for {} gold.': 'Satılmaz. Pazarda {0} altına değiştirilir.', 'Sells for {} gold': '{0} altına satılır',
-    'power {}': 'güç {0}', 'challenging the Crown {}': 'Taca meydan okuma {0}', 'one-shots {}': 'tek kullanımlıklar {0}', '0 (stage fright)': '0 (sahne korkusu)', 'level {}': 'seviye {0}',
+    'power {}': 'güç {0}', 'challenging the Crown {}': 'Taca meydan okuma {0}', 'Effects': 'Efektler', 'Music': 'Müzik', 'levels do not count {}': 'seviyeler sayılmaz {0}', 'Compass and Square {}': 'Pergel ile Gönye {0}', 'one-shots {}': 'tek kullanımlıklar {0}', '0 (stage fright)': '0 (sahne korkusu)', 'level {}': 'seviye {0}',
     'Level 10, armed to the teeth and insufferable about it.': '10. seviye: tepeden tırnağa silahlı ve bu konuda çekilmez.', 'The top level, armed to the teeth and insufferable about it.': 'En üst seviye: tepeden tırnağa silahlı ve bu konuda çekilmez.',
     'Round after round under the Crown and nobody could knock it off.': 'Turlar boyunca Taç başındaydı ve kimse düşüremedi.',
     'Three secret goals, quietly ticked off while everyone watched the levels.': 'Herkes seviyelere bakarken sessizce tamamlanan üç gizli hedef.',
@@ -1570,14 +1572,14 @@
     'Share this code with your friends. They open this page, type the code and join.': 'Bu kodu arkadaşlarınla paylaş. Bu sayfayı açıp kodu yazarak katılırlar.',
     'you': 'sen', 'host': 'oda sahibi', 'computer': 'bilgisayar', 'Add a computer player': 'Bilgisayar oyuncusu ekle', 'Remove a computer player': 'Bilgisayar oyuncusu çıkar',
     'Start the game': 'Oyunu başlat', 'Close the room': 'Odayı kapat', 'Leave the room': 'Odadan çık', 'Waiting for the host to start the game.': 'Oda sahibinin oyunu başlatması bekleniyor.',
-    'The host closed the room.': 'Oda sahibi odayı kapattı.', 'No room with that code answered.': 'Bu kodla bir oda bulunamadı.', 'That game has already begun.': 'O oyun çoktan başlamış.',
+    'The host closed the room.': 'Oda sahibi odayı kapattı.', 'No room with that code answered.': 'Bu kodla bir oda bulunamadı.', 'That name is playing on another device right now. If it is you, close the game there and join again in half a minute.': 'Bu isim şu anda başka bir cihazda oynuyor. O sensen oyunu orada kapat ve yarım dakika sonra tekrar katıl.', 'That game has already begun.': 'O oyun çoktan başlamış.',
     'Could not connect. Check the internet connection and try again.': 'Bağlanılamadı. İnternet bağlantısını kontrol edip yeniden dene.',
     '<h2>{} is deciding</h2>': '<h2>{0} karar veriyor</h2>', 'Let the computer decide for them': 'Onun yerine bilgisayar karar versin', 'The host can start the next game.': 'Sıradaki oyunu oda sahibi başlatabilir.',
     '{} left; the computer plays on for them.': '{0} ayrıldı; yerine bilgisayar oynuyor.', '{} is back.': '{0} geri döndü.',
     'Back to room {} as {}': '{0} odasına {1} olarak dön',
     'The game runs on this device: keep this page open until the game is over. The screen stays awake while the room is open.': 'Oyun bu cihazda çalışıyor: oyun bitene kadar bu sayfayı açık tut. Oda açıkken ekran uyanık kalır.',
     'No word from the host for a while. If their phone is asleep, wake it: the game goes on from where it stopped.': 'Oda sahibinden bir süredir ses yok. Telefonu uykudaysa uyandırın: oyun kaldığı yerden devam eder.',
-    'Nameless': 'İsimsiz', '{} enter the dungeon.': '{0} zindana girdi.', ' Later seats start with a little gold for going later.': ' Sırası sonra gelenler, geç başladıkları için biraz altınla başlıyor.',
+    'Nameless': 'İsimsiz', '{} enter the dungeon.': '{0} zindana girdi.', 'Later seats start with a little gold for going later.': 'Sırası sonra gelenler, geç başladıkları için biraz altınla başlıyor.',
     'House rules: {}.': 'Ev kuralları: {0}.', '{} {}': '{0} {1}', 'Professions chosen: {}.': 'Meslekler seçildi: {0}.', '{} the {}': '{0} ({1})',
     'Origins chosen: {}.': 'Kökenler seçildi: {0}.', '{} is a {} {}': '{0}: {1} {2}', 'The origins market opens with {}.': 'Köken pazarı şu kartlarla açıldı: {0}.'
   };
@@ -1908,7 +1910,7 @@
     if (b.gear) out.push(b.gear === 'best' ? tx('lose your best item') : b.gear === 'drop' ? tx('a random item falls into your backpack') : tx('lose a random item'));
     if (b.cards) out.push(tl`discard ${plural(b.cards, 'card')}`);
     if (b.gold) out.push(tx('lose all your gold'));
-    return out.join(', ');
+    return lst(out);
   }
   function applyBad(p, b) {
     const out = [];
@@ -1917,7 +1919,7 @@
     else if (b.gear) { const c = loseGear(p, b.gear); if (c) stat('gear:eaten'); out.push(c ? tl`${c.name} destroyed` : tx('no gear to lose')); }
     if (b.cards) { const n = Math.min(b.cards, p.hand.length); out.push(n ? tl`${plural(n, 'card')} of their choice to discard` : tx('no cards to discard')); }   // the caller runs loseCards
     if (b.gold) { out.push(p.gold ? tl`${p.gold} gold gone` : tx('no gold to lose')); p.gold = 0; }
-    return out.join(', ');
+    return lst(out);
   }
   async function loseCards(i, n) {   // a penalty of n cards: the victim chooses which
     const p = P(i);
@@ -3580,6 +3582,17 @@
   function loadSfx() { if (AC) for (const id in SFX) if (!(id in SFX_BUF)) { SFX_BUF[id] = null; loadBuf(SFX[id]).then(b => { SFX_BUF[id] = b; }).catch(() => { /* this one stays a tone */ }); } }
   fetch('sfx/manifest.json').then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) for (const s of list) if (s && typeof s.id === 'string' && SOUND_FILE.test(s.file)) SFX[s.id] = s.file; loadSfx(); }).catch(() => { /* no sound files here */ });
   fetch('voice/manifest.json').then(r => r.ok ? r.json() : null).then(m => { if (m && m.clips && typeof m.clips === 'object') VOICE = m.clips; }).catch(() => { /* no voices here */ });
+  const MUS = [], MUS_ON = new Map();
+  fetch('music/manifest.json').then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) for (const m of list) if (m && typeof m.id === 'string' && /^music\/[\w\-]+\.mp3$/.test(m.file)) MUS.push({ id: m.id, file: m.file, when: ['menu', 'game'].includes(m.when) ? m.when : 'both', vol: Math.min(0.6, Math.max(0.02, Number(m.volume) || 0.2)) }); if (MUS.length) render(); }).catch(() => { /* no music here */ });
+  function music() {   // called after every press and every change on screen: starts and stops what belongs to this moment
+    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible', now = S ? 'game' : 'menu';
+    for (const m of MUS) {
+      const want = on && (m.when === 'both' || m.when === now), el = MUS_ON.get(m.id);
+      if (want && !el) { const a = new Audio(m.file); a.loop = true; a.volume = m.vol; MUS_ON.set(m.id, a); a.play().catch(() => { MUS_ON.delete(m.id); }); }   // before the first press the browser refuses: tried again at the next one
+      else if (!want && el) { el.pause(); MUS_ON.delete(m.id); }
+    }
+  }
+  document.addEventListener('visibilitychange', music);   // silent while the page is not on screen
   const voiceOn = () => CFG.sound && CFG.voice && !!AC;
   function voiceClip(race, line) {   // in this device's language: the race's own recording when there is one, the shared voice otherwise
     if (!VOICE || !line) return null;
@@ -3604,9 +3617,9 @@
     return (Number(clip.duration_s) || 3) / rate;
   }
   function wakeSound() { if (!CFG.sound || window.__fast) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); loadSfx(); } catch (e) { AC = null; } }
-  function snd(name) {
+  function snd(name, always) {   // always: not tied to an animation, so it is heard with animations off too
     if (SIM) return;
-    if (!name || !CFG.sound || calm() || !AC) return;
+    if (!name || !CFG.sound || !CFG.sfx || (calm() && !always) || !AC) return;
     if (SFX_BUF[name]) { try { playBuf(SFX_BUF[name], 0.6, 1); } catch (e) { /* no sound on this device */ } return; }
     const t = AC.currentTime;
     const tone = (f, at, dur, type, vol, to) => {
@@ -3616,6 +3629,7 @@
       o.connect(g); g.connect(AC.destination); o.start(t + at); o.stop(t + at + dur + 0.02);
     };
     const play = {
+      tap: () => tone(1400, 0, 0.035, 'triangle', 0.07, 500),
       flip: () => tone(700, 0, 0.07, 'triangle', 0.1, 220),
       blip: () => tone(520, 0, 0.09, 'square', 0.05, 780),
       pop: () => tone(300, 0, 0.08, 'sine', 0.12, 620),
@@ -3880,16 +3894,20 @@
     const A = P(F.who), aw = aWins(F), mon = F.type === 'monster';
     const pa = [tl`power ${power(A, F.type)}`];
     if (F.edge) pa.push(tl`challenging the Crown ${F.edge}`);
+    if (noLv(F)) pa.push(tl`levels do not count ${-noLv(F)}`);
+    if (retal(F, F.who, 'a')) pa.push(tl`Compass and Square ${retal(F, F.who, 'a')}`);
     if (F.aBonus) pa.push(tl`one-shots ${F.aBonus}`);
     if (F.helper != null) pa.push(P(F.helper).name + ' ' + (F.stage ? tx('0 (stage fright)') : power(P(F.helper), 'monster')));
     const pb = [mon ? tl`level ${F.m.lvl}` : tl`power ${power(P(F.def), 'duel')}`];
     const mm = mon ? matchMod(F.m, A) : 0;
     if (mm) pb.push(tl`against you ${(mm > 0 ? '+' : '') + mm}`);
     if (mon && F.m.hoa && A.gear.length) pb.push(tl`your gear ${A.gear.length}`);
+    if (!mon && retal(F, F.def, 'b')) pb.push(tl`Compass and Square ${retal(F, F.def, 'b')}`);
     if (F.bBonus) pb.push(tl`one-shots ${F.bBonus}`);
+    const sum = a => a.join(' + ').replace(/\+ (\S[^+]*? )-(\d)/g, '- $1$2');   // "+ levels do not count -5" reads as "- levels do not count 5"
     const stack = F.stack.length ? `<ul class="stack">${F.stack.map(s => `<li>${P(s.by).name}: ${s.name}, ${s.note || tl`${s.n > 0 ? '+' : ''}${s.n} to ${sideName(F, s.side)}`}</li>`).join('')}</ul>` : '';
-    return `<div class="versus"><div class="side${aw ? ' winning' : ''}"><span class="thumb">${avatar(look(A))}</span><span class="lbl">${A.name}${F.helper != null ? ' ' + tok('helper', '+') + ' ' + P(F.helper).name : ''}</span><b>${sideA(F)}</b><small>${pa.join(' + ')}</small></div>` +
-      `<span class="vs">vs</span><div class="side${aw ? '' : ' winning'}"><span class="thumb">${mon ? artFor(F.m) : avatar(look(P(F.def)))}</span><span class="lbl">${mon ? F.m.name : P(F.def).name}</span><b>${sideB(F)}</b><small>${pb.join(' + ')}</small></div></div>${stack}`;
+    return `<div class="versus"><div class="side${aw ? ' winning' : ''}"><span class="thumb">${avatar(look(A))}</span><span class="lbl">${A.name}${F.helper != null ? ' ' + tok('helper', '+') + ' ' + P(F.helper).name : ''}</span><b>${sideA(F)}</b><small>${sum(pa)}</small></div>` +
+      `<span class="vs">vs</span><div class="side${aw ? '' : ' winning'}"><span class="thumb">${mon ? artFor(F.m) : avatar(look(P(F.def)))}</span><span class="lbl">${mon ? F.m.name : P(F.def).name}</span><b>${sideB(F)}</b><small>${sum(pb)}</small></div></div>${stack}`;
   }
   // [key, when it applies (prompt, player, fight), English text]. The first one that applies and has not been shown on this device is shown.
   const HINTS = [
@@ -4146,20 +4164,21 @@
     // the options, as a game menu on parchment: a name on the left, its switch on the right
     const sw = (k, on, act) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${tx(k)}" data-act="${act}"><i></i></button>`;
     const orow = (k, ctl) => `<div class="optrow"><span>${tx(k)}</span>${ctl}</div>`;
-    const NAMES = { sound: 'Sound', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints', scenes: 'Scene pictures' };
-    const rows = keys => keys.filter(k => !OPT_HIDE[k]).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
+    const NAMES = { sound: 'Sound', sfx: 'Effects', music: 'Music', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints', scenes: 'Scene pictures' };
+    const rows = keys => keys.filter(k => !OPT_HIDE[k] && (k !== 'music' || MUS.length)).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
     const sec = (title, body, note) => body ? `<h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}` : '';
     if ($('#sheet').open && !$('#pane-opts').hidden) $('#sheettitle').innerHTML = tx('Options');   // the language may just have changed
     const langOk = !S || !NET.role;   // in an online game the texts are shared with other devices, so the language stays until it is over
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
-      sec(tx('Sound'), rows(['sound', 'voice']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
+      sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
       sec(tx('Screen'), rows(['fx', 'scenes', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
   }
   function render() {
+    music();
     navIcons();
     $('.wrap').classList.toggle('playing', !!S);   // on a phone the big title makes way for the game
     if (!S) { if (SHEET === 'view' || SHEET === 'log' || SHEET === 'market' || SHEET === 'stall') sheet(''); renderSetup(); return; }
@@ -4256,6 +4275,7 @@
   function hostMsg(m) {
     if (!m || NET.role !== 'host') return;
     const g = NET.guests.find(x => x.id === m.id);
+    if (m.id != null) (NET.seen = NET.seen || {})[m.id] = Date.now();   // when each device was last heard
     if (m.t === 'hello') {
       const asked = String(m.name || '').trim().slice(0, 18) || tx('Nameless');
       if (S) {
@@ -4265,6 +4285,8 @@
         if (!p) {
           p = S.players.find(q => q.guest && q.name.toLowerCase() === esc(asked).toLowerCase());
           if (!p) { NET.link.send({ t: 'full', to: m.id }); return; }
+          // The seat's own device is still there (heard in the last 20 seconds): a name alone does not take a seat from it.
+          if (p.net && Date.now() - ((NET.seen || {})[p.net] || 0) < 20000) { NET.link.send({ t: 'full', to: m.id, taken: true }); return; }
           const old = NET.guests.find(x => x.id === p.net);
           if (old) old.id = String(m.id); else NET.guests.push({ id: String(m.id), name: asked });
           p.net = String(m.id);
@@ -4319,11 +4341,11 @@
   setInterval(() => { if (NET.role === 'host' && S && NET.link) netSend(); else if (NET.role === 'host' && NET.link) NET.link.send(netLobby()); }, 5000);
   // ----- a guest's side -----
   function guestMsg(m) {
-    if (!m || NET.role !== 'guest' || (m.to && m.to !== NET.id)) return;
+    if (!m || NET.role !== 'guest' || (m.to && m.to !== NET.id) || ['here', 'hello', 'pick', 'bye'].includes(m.t)) return;   // the last four are other guests talking to the host
     NET.heard = Date.now(); NET.stale = false;
     if ((m.t === 'lobby' || m.t === 'state') && !NET.saved) { NET.saved = true; netRemember({ code: NET.code, name: netName(), t: Date.now() }); }
     if (m.t === 'lobby') { NET.lobby = m; if (S) { S = null; GEN++; } render(); }
-    else if (m.t === 'full') { netLeave(true); netRemember(null); NET.note = tx('That game has already begun.'); render(); }
+    else if (m.t === 'full') { netLeave(true); netRemember(null); NET.note = m.taken ? tx('That name is playing on another device right now. If it is you, close the game there and join again in half a minute.') : tx('That game has already begun.'); render(); }
     else if (m.t === 'end') { netLeave(true); netRemember(null); S = null; GEN++; NET.note = tx('The host closed the room.'); render(); }
     else if (m.t === 'state') {
       if (m.game === NET.game && m.seq <= NET.seq) return;   // an older picture that arrived late
@@ -4361,6 +4383,8 @@
       render();
     }
   }
+  // A guest in a game says "still here" every few seconds, so the host knows which devices are really there.
+  setInterval(() => { if (NET.role === 'guest' && NET.link && S) try { NET.link.send({ t: 'here', id: NET.id }); } catch (e) { /* offline */ } }, 7000);
   // A guest who hears nothing for a while says so on screen and keeps knocking; the host answers with the whole game as soon as it can.
   setInterval(() => {
     if (NET.role !== 'guest' || !NET.link || Date.now() - (NET.heard || 0) < 15000) return;
@@ -4418,7 +4442,8 @@
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
   const HIDE0 = { fx: true, pace: true, talk: true, recap: true, rec: true };   // options hidden from players as shipped
-  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  let OPT_NOW = Object.assign({}, OPT0);   // the options as the owner's settings set them, untouched by what this device changed for itself
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
     const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || HIDE0;
@@ -4426,6 +4451,7 @@
     for (const k in PROFS) for (const f of ['cost', 'cost2']) PROFS[k][f] = sk[k] && Number.isFinite(sk[k][f]) ? clampN(sk[k][f], 0, 6) : SK0[k][f];
     CFG.n = [2, 3, 4, 5, 6].includes(o.n) ? o.n : OPT0.n; CFG.pace = PACE[o.pace] ? o.pace : OPT0.pace;
     for (const f of OPT_KEYS) CFG[f] = typeof o[f] === 'boolean' ? o[f] : OPT0[f];
+    OPT_NOW = { n: CFG.n, pace: CFG.pace }; for (const f of OPT_KEYS) OPT_NOW[f] = CFG[f];
     for (const f of HIDE_KEYS) OPT_HIDE[f] = !!h[f] || (!!h.opts && !['lang', 'n', 'danger'].includes(f));   // "opts" hid the whole fold until version 53
     START_LANG = o.lang === 'en' ? 'en' : 'tr';
     if (LANG_READY && !LANG_PICKED && LANG !== START_LANG) setLang(START_LANG);
@@ -4458,10 +4484,10 @@
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
-    const d = { v: 3, danger: DANGER_START, rules: {}, opts: { n: CFG.n, pace: CFG.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
+    const d = { v: 3, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
     for (const f of HIDE_KEYS) if (OPT_HIDE[f]) d.hideOpts[f] = true;
     for (const r of RULE_DEFS) d.rules[r.k] = { on: r.onA == null ? r.on : r.onA, hide: r.hideA == null ? !!r.hide : r.hideA };
-    for (const f of OPT_KEYS) d.opts[f] = CFG[f];
+    for (const f of OPT_KEYS) d.opts[f] = OPT_NOW[f];
     for (const [c, z] of ORIG) for (const f in z) if (c[f] !== z[f]) (d.cards[cardKey(c)] = d.cards[cardKey(c)] || {})[f] = c[f];
     for (const k in PROFS) for (const f of ['cost', 'cost2']) if (PROFS[k][f] !== SK0[k][f]) (d.skills[k] = d.skills[k] || {})[f] = PROFS[k][f];
     return d;
@@ -4537,8 +4563,10 @@
       ['danger', A('Monster difficulty', 'Canavar zorluğu'), A('How strong monsters are and how hard they hit.', 'Canavarların ne kadar güçlü olduğu ve ne kadar sert vurduğu.')],
       ['pace', A('Speed', 'Hız'), A('How long computer turns and animations stay on screen.', 'Bilgisayar turlarının ve animasyonların ekranda kalma süresi.')],
       ['fx', A('Animations', 'Animasyonlar'), A('Dice, stamps and flying cards.', 'Zarlar, damgalar ve uçan kartlar.')],
-      ['sound', A('Sound', 'Ses'), A('All sound: effects and voices. The mute button in the menu always stays.', 'Bütün sesler: efektler ve seslendirme. Menüdeki sessize alma düğmesi her zaman kalır.')],
+      ['sound', A('Sound', 'Ses'), A('All sound: effects, voices and music. The mute button in the menu always stays.', 'Bütün sesler: efektler, seslendirme ve müzik. Menüdeki sessize alma düğmesi her zaman kalır.')],
+      ['sfx', A('Effects', 'Efektler'), A('Button taps, dice, cards, hits, coins and the sounds of the scene pictures.', 'Düğme tıkları, zar, kartlar, darbeler, altın ve sahne resimlerinin sesleri.')],
       ['voice', A('Voices', 'Seslendirme'), A('Characters say their lines out loud.', 'Karakterler repliklerini sesli söyler.')],
+      ['music', A('Music', 'Müzik'), A('Background music and room sound. Players only see this switch once there is a music file.', 'Arka plan müziği ve ortam sesi. Oyuncular bu düğmeyi ancak bir müzik dosyası olunca görür.')],
       ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur'), A('Remarks from computer players in speech bubbles.', 'Bilgisayar oyuncularının konuşma balonundaki lafları.')],
       ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')],
       ['scenes', A('Scene pictures', 'Sahne resimleri'), A('A short moving picture in the middle of the screen at big moments. Off with Animations, too.', 'Büyük anlarda ekranın ortasında kısa, hareketli bir resim. Animasyonlar kapalıyken de kapalıdır.')],
@@ -4666,18 +4694,18 @@
     S.viewer = NET.role ? NET.seat : Math.max(0, S.players.findIndex(p => p.human));   // online, this device always shows its own player
     S.players.forEach((p, k) => { give(p, START_HAND); p.gold = RULES.seatGold ? seatStart(k) : 0; if (RULES.goals) p.goals.push(S.goals.pop(), S.goals.pop()); });
     say(tl`${plural(S.players.length, 'rascal')} enter the dungeon.`);
-    if (RULES.seatGold) say(tx(' Later seats start with a little gold for going later.').trim());
+    if (RULES.seatGold) say(tx('Later seats start with a little gold for going later.'));
     if (seatRoll) say(tl`The dice decide who goes first: ${seatRoll.order.map(k => seatRoll.names[k] + ' ' + seatRoll.rolls[k].join(', ')).join('; ')}.`);
     if (RULES.prep) say(tx('The first round is for getting ready: gear goes on for free and nobody opens a door.'));
     if (RULES.danger !== DANGER_START) say(tl`Difficulty: ${tx(danger().name)}.`);
     if (CFG.ai !== 1 && seats.some(s => !s.human && s.ai == null)) say(tl`Computer players: ${tx(AI[CFG.ai].name)}.`);
     const changed = RULE_DEFS.filter(r => RULES[r.k] !== r.on);
-    if (changed.length) say(tl`House rules: ${changed.map(r => tl`${tx(r.name)} ${RULES[r.k] ? tx('on') : tx('off')}`).join(', ')}.`);
+    if (changed.length) say(tl`House rules: ${lst(changed.map(r => tl`${tx(r.name)} ${RULES[r.k] ? tx('on') : tx('off')}`))}.`);
     return (async () => {
       try {
         if (seatRoll && S.humans && !window.__fast) { netPublish(); await seatShow(seatRoll, g); delete S.seatRoll; }
         for (let i = 0; i < S.players.length; i++) { const a = await ask(i, 'prof'); P(i).prof = a.split(':')[1]; P(i).hearts = maxHearts(P(i)); }
-        say(tl`Professions chosen: ${S.players.map(p => tl`${p.name} the ${PROFS[p.prof].name}`).join(', ')}.`);
+        say(tl`Professions chosen: ${lst(S.players.map(p => tl`${p.name} the ${PROFS[p.prof].name}`))}.`);
         // origins: everyone is shown two classes and keeps one, then two races and keeps one
         for (let i = 0; i < S.players.length; i++) for (const slot of ['cls', 'race']) {
           const cards = drawOrigins(slot), a = await ask(i, 'origin', { slot, cards }), id = Number(a.split(':')[1]);
@@ -4686,9 +4714,9 @@
           P(i).hearts = maxHearts(P(i));
         }
         dealMarket();
-        say(tl`Origins chosen: ${S.players.map(p => tl`${p.name} is a ${p.race.name} ${p.cls.name}`).join(', ')}.`);
-        say(tl`The origins market opens with ${S.market.map(c => c.name).join(', ')}.`);
-        if (RULES.stall) { dealStall(); say(tl`The gear market opens with ${S.stall.map(c => c.name).join(', ')}.`); }
+        say(tl`Origins chosen: ${lst(S.players.map(p => tl`${p.name} is a ${p.race.name} ${p.cls.name}`))}.`);
+        say(tl`The origins market opens with ${lst(S.market.map(c => c.name))}.`);
+        if (RULES.stall) { dealStall(); say(tl`The gear market opens with ${lst(S.stall.map(c => c.name))}.`); }
         await rounds();
       } catch (e) { gameOver(e, g); }
     })();
@@ -4778,6 +4806,7 @@
     const v = (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.player[data-view]') ? e.target : null;
     if (v && S) { e.preventDefault(); toggleView(v); }
   });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, summary, [data-act], [data-sheet], [data-view]')) { wakeSound(); snd('tap', true); music(); } }, true);   // every press is heard
   document.addEventListener('click', e => {
     if (e.target.id === 'sheet') { sheet(''); return; }   // a click on the dark area around the pop-up
     const sh = e.target.closest && e.target.closest('[data-sheet]');
