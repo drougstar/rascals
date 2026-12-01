@@ -214,5 +214,101 @@
     "sample_rate": 44100,
     "channels": 1,
     "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-deep-wakes",
+    "file": "sfx/scene-deep-wakes.mp3",
+    "description": "Deep Dungeon wakes scene stinger (rumble + boss growl + cheeky goblin tail)",
+    "source": "Earth Element Magic + Fantasy Sound Library (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.76,
+    "bytes": 25234,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-crown-moves",
+    "file": "sfx/scene-crown-moves.mp3",
+    "description": "Crown changes heads (cloth catch + real concert harp glissando)",
+    "source": "RPG Sound Pack + Wikimedia Harp Gliss (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.7,
+    "bytes": 24137,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-death",
+    "file": "sfx/scene-death.mp3",
+    "description": "Player dies (soft candle extinguish puff + quiet dungeon stillness)",
+    "source": "Steam Release + Fantasy Sound Library (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.18,
+    "bytes": 17188,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-haunt",
+    "file": "sfx/scene-haunt.mp3",
+    "description": "Ghost haunts fight (cool cavern draft + eerie spectral shimmer)",
+    "source": "Fantasy Sound Library (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.51,
+    "bytes": 21577,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-jackpot",
+    "file": "sfx/scene-jackpot.mp3",
+    "description": "Market dice 6 jackpot (bone die shake & roll + heavy coin cascade)",
+    "source": "Kenney Casino + RPG Sound Pack + Fantasy Library (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.31,
+    "bytes": 19017,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-level-bought",
+    "file": "sfx/scene-level-bought.mp3",
+    "description": "Level bought for 1,000g (leather gold pouch slide + parchment slide + stamp thunk)",
+    "source": "Kenney RPG + Kenney Casino (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.21,
+    "bytes": 17554,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-goal-done",
+    "file": "sfx/scene-goal-done.mp3",
+    "description": "Secret goal complete (envelope slide + crisp checkmark stamp + soft shimmer)",
+    "source": "Kenney Casino + Kenney RPG + Fantasy Library (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.34,
+    "bytes": 19383,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
+  },
+  {
+    "id": "scene-last-level",
+    "file": "sfx/scene-last-level.mp3",
+    "description": "Reaching final level (heavy oak door creak + deep warm light swell)",
+    "source": "Kenney RPG + Earth Magic + Fantasy Library (CC0 mix)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 1.61,
+    "bytes": 23040,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
   }
 ]
