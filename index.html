@@ -113,6 +113,15 @@
   #seatroll .dice .spin { animation: seatspin 0.35s linear infinite; }
   @keyframes seatspin { to { transform: rotate(360deg); } }
   #seatroll .rk { position: absolute; top: -6px; right: 6px; z-index: 1; min-width: 26px; height: 26px; border-radius: 50%; background: var(--mustard); color: var(--ink); font-weight: 900; line-height: 26px; border: 2px solid var(--ink); }
+  .hint { margin: 10px 0 0; padding: 8px 12px; border-left: 5px solid var(--mustard); border-radius: 6px; background: rgba(0, 0, 0, 0.28); color: var(--paper); font-size: 0.9rem; }
+  .hint b { color: var(--mustard); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.76rem; margin-right: 6px; }
+  .awards { margin: 12px 0 4px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .awards h3 { margin: 0 0 2px; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mustard); }
+  .award { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.25); }
+  .award > i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; font-style: normal; font-size: 1.5rem; color: var(--mustard); }
+  .award > i img { width: 100%; height: 100%; object-fit: contain; }
+  .award strong { display: block; }
+  .award span { font-size: 0.86rem; opacity: 0.9; }
   button img.bi { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
   dialog#sheet { width: min(960px, calc(100% - 16px)); max-width: none; max-height: calc(100% - 24px); margin: auto; padding: 0; border: 3px solid var(--felt-line); border-radius: 14px; background: var(--felt); color: var(--paper); overflow: auto; }
   dialog#sheet::backdrop { background: rgba(8, 16, 14, 0.74); }
@@ -803,8 +812,8 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 60;   // goes into every saved game, so results can be told apart by rules version
-  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
+  const VERSION = 61;   // goes into every saved game, so results can be told apart by rules version
+  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -1130,7 +1139,19 @@
     'Bounty on the leader': 'Lidere ödül', "Gold for spoiling the leader's fight or for beating them in a duel.": 'Liderin dövüşünü bozana ya da onu düelloda yenene altın verilir.',
     'Trading': 'Takas', "Once per turn you may offer gold or gear for an item in a rival's backpack.": 'Her tur bir kez, bir rakibin çantasındaki eşya için altın ya da eşya teklif edebilirsin.',
     'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
-    'Market dice': 'Pazar zarı', 'The {} was not beaten: it grows by 1 for good and stomps off into the dark.': '{0} yenilmedi: kalıcı olarak 1 büyüdü ve karanlığa doğru yürüyüp gitti.', 'The plain game': 'Yalın oyun', 'Pack 1: Crown and Duels': 'Paket 1: Taç ve Düellolar', 'Pack 2: Secret Goals': 'Paket 2: Gizli Hedefler', 'Pack 3: Know Your Monster': 'Paket 3: Canavarını Tanı',
+    'Market dice': 'Pazar zarı', 'Hints': 'İpuçları', 'Hint': 'İpucu', 'Also honoured tonight': 'Bu gece ayrıca ödül alanlar',
+    'In this first round gear costs nothing to put on. From the next round each piece costs 1 energy.': 'Bu ilk turda eşya kuşanmak bedava. Sonraki turdan itibaren her parça 1 enerji tutar.',
+    'Behind in a fight? Play one-shots from your hand, ask a rival for help, or run. Running works on a 5 or a 6.': 'Dövüşte geride misin? Elinden tek kullanımlık kart oyna, bir rakipten yardım iste ya da kaç. Kaçış 5 ya da 6 gelirse tutar.',
+    'You may spoil this fight with a card on the monster\'s side, or stay out of it. Nobody is forced to meddle.': 'Canavarın tarafına bir kart oynayıp bu dövüşü bozabilirsin ya da karışmazsın. Kimse karışmak zorunda değil.',
+    'You have enough gold to buy a level. Gold never buys the last level: that one only comes from winning a fight.': 'Bir seviye alacak kadar altının var. Son seviye altınla alınmaz: o yalnızca dövüş kazanarak gelir.',
+    'The Crown is on the table. Beat a monster to pick it up. If it stays on your head while 10 turns are played, you win.': 'Taç masada. Almak için bir canavar yen. Masada 10 tur oynanırken başında kalırsa kazanırsın.',
+    'A rival wears the Crown. Challenging them to a duel costs less energy than any other duel and gives you +2.': 'Taç bir rakibin başında. Onu düelloya çağırmak öbür düellolardan az enerji tutar ve sana +2 verir.',
+    'Gear you cannot use yet can go into your backpack, which holds 3 items. Everyone can see what is in it.': 'Henüz kullanamadığın eşya çantana girebilir; çanta 3 eşya alır. İçindekini herkes görür.',
+    'You have gold to spend. Look at the gear market and the origins market on the table.': 'Harcayacak altının var. Masadaki eşya pazarına ve köken pazarına bak.',
+    'Fastest Legs in the Dungeon': 'Zindanın En Hızlı Bacakları', 'monsters run from: {}': 'kaçtığı canavar: {}', 'Best Supporting Rascal': 'En İyi Yardımcı Haylaz', 'fights helped in: {}': 'yardım ettiği dövüş: {}',
+    'Most Likely to Ruin Your Day': 'Gününü Mahvetmeye En Yatkın', 'times they meddled: {}': 'burnunu soktuğu sefer: {}', 'Customer of the Month': 'Ayın Müşterisi', 'gold spent at the markets: {}': 'pazarlarda harcadığı altın: {}',
+    'Sat on It': 'Üstüne Oturdu', 'gold still in their pocket: {}': 'cebinde kalan altın: {}', 'Frequent Faller': 'Sık Düşen Yolcu', 'times knocked out or dead: {}': 'bayıldığı ya da öldüğü sefer: {}',
+    'Glove Slapper': 'Eldiven Fırlatan', 'duels started: {}': 'başlattığı düello: {}', 'Sensible Footwear': 'Makul Ayakkabı', 'finished the game in Socks with Sandals': 'oyunu Çorap Üstü Sandaletle bitirdi', 'The {} was not beaten: it grows by 1 for good and stomps off into the dark.': '{0} yenilmedi: kalıcı olarak 1 büyüdü ve karanlığa doğru yürüyüp gitti.', 'The plain game': 'Yalın oyun', 'Pack 1: Crown and Duels': 'Paket 1: Taç ve Düellolar', 'Pack 2: Secret Goals': 'Paket 2: Gizli Hedefler', 'Pack 3: Know Your Monster': 'Paket 3: Canavarını Tanı',
     'Pack 4: Brass and Candlelight': 'Paket 4: Pirinç ve Mum Işığı', 'Pack 5: More Cards': 'Paket 5: Daha Çok Kart', 'A shorter dungeon': 'Daha kısa bir zindan',
     'The door deck has 28 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.': 'Kapı destesinde 28 kart vardır ve yeniden karılmaz. Son kapı açıldığında ne olacağını kendin göreceksin. Kapalıyken deste tamdır ve bittikçe yeniden karılır.',
     'There is no door left to open. Behind where it should be: a long table, a great many chairs, and at the head of it the Brass Chairman. The meeting is called to order.': 'Açılacak kapı kalmadı. Olması gereken yerde uzun bir masa, pek çok sandalye ve masanın başında Pirinç Başkan var. Toplantı açılmıştır.',
@@ -1622,7 +1643,8 @@
     S.market[k] = S.origins.splice(n, 1)[0]; S.origins.push(old); shuffle(S.origins);
     return [old, S.market[k]];
   }
-  const stat = k => { S.stats[k] = (S.stats[k] || 0) + 1; };   // usage counters for balance checks
+  const stat = k => { S.stats[k] = (S.stats[k] || 0) + 1; };
+  const tally = (i, k, n) => { const t = S.tally = S.tally || {}; (t[i] = t[i] || {})[k] = (t[i][k] || 0) + (n == null ? 1 : n); };   // per player, for the joke awards   // usage counters for balance checks
 
   // ---------- helpers ----------
   const P = i => S.players[i];
@@ -1686,7 +1708,7 @@
     return !tie && best >= 3 ? idx : null;
   }
   function win(i, how) {
-    S.winner = i; S.winHow = how; S.fight = null; S.prompt = null; fx('win', {}); bark(i, 'win', true);
+    S.winner = i; S.winHow = how; S.fight = null; S.prompt = null; try { S.awards = pickAwards(); } catch (e) { S.awards = []; } fx('win', {}); bark(i, 'win', true);
     say(how === 'meeting' ? tl`${P(i).name} wins: the meeting is adjourned, and nobody stands higher.` : how === 'level' ? tl`${P(i).name} wins: level ${TOP()} reached.` : how === 'crown' ? tl`${P(i).name} wins: the Crown held to the end.` : tl`${P(i).name} wins: three secret goals completed.`);
     throw OVER;
   }
@@ -1771,7 +1793,7 @@
     p.hearts = Math.max(0, p.hearts - n);
     if (p.hearts > 0) return;
     const i = S.players.indexOf(p);
-    dropCrown(i, '');
+    dropCrown(i, ''); tally(i, 'fell');
     if (d && d.skull && !trait(p, 'skeleton')) {
       const lost = p.level > 1 ? 1 : 0; p.level -= lost;
       const cards = shuffle(p.hand.splice(0)); let n2 = 0;
@@ -1838,6 +1860,7 @@
     const lead = RULES.bounty && leader() === F.who;
     for (const k of F.against) {
       if (k === F.who) continue;
+      tally(k, 'meddled');
       if (lead) { say(tl`${P(k).name} collects a 200 gold bounty for spoiling the leader's fight.`); gainGold(P(k), 200); }
       goal(P(k), 'sabotage');
     }
@@ -1862,7 +1885,7 @@
     say(tl`${p.name} beats the ${m.name}: up ${plural(m.up, 'level')}, ${plural(mine, 'loot card')}.${note}`);
     squeak(p);
     groupPay(F);
-    if (h) goal(h, 'helped');
+    if (h) { tally(F.helper, 'helped'); goal(h, 'helped'); }
     goal(p, 'winMonster', { m, margin, clean: !h && !F.oneShots });
     levelUp(p, m.up, true);
     wakeCrown();
@@ -1873,7 +1896,7 @@
   }
   async function runAway(F) {
     const i = F.who, p = P(i), m = F.m;
-    F.running = true; F.trip = 0;
+    F.running = true; F.trip = 0; tally(i, 'ran');
     say(tl`${p.name} turns to run from the ${m.name}.`);
     for (const k of after(i)) await react(k, 'reactRun');
     await react(i, 'reactRun');   // the runner answers last, with a Loaded Die of their own
@@ -1952,7 +1975,7 @@
   async function duel(i, t) {
     const A = P(i), D = P(t);
     const crowned = S.crown === t, cost = crowned ? CROWN_DUEL_COST : 2, def0 = D.energy === 0;   // the Crown makes its holder a target
-    A.energy -= cost; A.duelUsed = true; D.shaken = true;
+    A.energy -= cost; A.duelUsed = true; D.shaken = true; tally(i, 'duels');
     const F = S.fight = { type: 'duel', who: i, def: t, aBonus: 0, bBonus: 0, edge: crowned ? CROWN_EDGE : 0, stack: [], against: new Set(), played: new Set(), idle: new Set(), mood: {}, group: 0 };
     say(tl`${A.name} challenges ${D.name} to a duel!${crowned ? tl` Challenging the Crown: +${CROWN_EDGE} to ${A.name}.` : ''}${EC(cost)}`);
     const order = [t].concat(after(i).filter(k => k !== t), [i]);
@@ -2175,20 +2198,20 @@
     else if (name === 'trip') { const c = take(p, id), n = costOf(p, c); p.energy -= n; F.trip -= 2; F.against.add(i); bark(i, 'betray', false, 0.5); say(tl`${p.name} drops a ${c.name} in ${P(F.who).name}'s path: -2 to the roll${EC(n)}.`); }
     else if (name === 'market') {   // swap class or race with a face-up market card; the old one takes its place
       const k = S.market.findIndex(c => c.id === id), c = S.market[k], old = p[c.slot], paid = swapCost(p);
-      p.gold -= paid; p[c.slot] = c; S.market[k] = old; p.marketUsed = true; stat('market');
+      p.gold -= paid; tally(i, 'spent', paid); p[c.slot] = c; S.market[k] = old; p.marketUsed = true; stat('market');
       say(tl`${p.name} pays ${paid} gold at the market: now a ${c.name}, no longer a ${old.name}.`);
       refit(p);
       goal(p, 'swapTrait');
     }
     else if (name === 'buygear') {   // one item per turn from the gear market; it goes to the hand and a new card takes its place
       const k = S.stall.findIndex(c => c.id === id), c = S.stall[k], cost = priceFor(p, c);
-      p.gold -= cost; p.stallUsed = true; if (p.shakeOff) stat('shake:deal'); p.hand.push(c); S.stall[k] = null; S.stall[k] = stallCard(); stat('stall:buy');
+      p.gold -= cost; p.stallUsed = true; tally(i, 'spent', cost); if (p.shakeOff) stat('shake:deal'); p.hand.push(c); S.stall[k] = null; S.stall[k] = stallCard(); stat('stall:buy');
       fx('deal', { deck: 'loot', to: i, n: 1 });
       say(tl`${p.name} buys the ${c.name} at the gear market for ${cost} gold. The ${S.stall[k].name} takes its place.`);
     }
     else if (name === 'shake') {   // market dice: pay, roll, and the die says which card on offer is replaced
       const roll = 1 + rnd(6);
-      p.gold -= SHAKE_GOLD; p.shook = true; stat('shake:' + x);
+      p.gold -= SHAKE_GOLD; p.shook = true; tally(i, 'spent', SHAKE_GOLD); stat('shake:' + x);
       fx('dice', { roll, shown: String(roll), ok: true, plain: true, by: i });
       const tell = (old, now) => say(old === now ? tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll}, but the deck has nothing new: the ${old.name} stays.`
         : x === 'g' ? tl`${p.name} pays ${SHAKE_GOLD} gold and rolls a ${roll} at the gear market: the ${old.name} goes, the ${now.name} arrives.`
@@ -2239,13 +2262,13 @@
     }
     else if (name === 'letter') {   // Strongly Worded Letter: the rival chooses between a card and a heart
       const c = take(p, id), n = pay(c), k = Number(y), q = P(k);
-      say(tl`${p.name} sends ${q.name} a ${c.name}${EC(n)}.`);
+      say(tl`${p.name} sends ${q.name} a ${c.name}${EC(n)}.`); tally(i, 'meddled');
       const a = await ask(k, 'letter', { from: i });
       if (a.startsWith('give:')) { p.hand.push(take(q, Number(a.split(':')[1]))); fx('card', { by: k, card: null, to: i }); say(tl`${q.name} hands ${p.name} a card to make it stop.`); }
       else if (q.hearts > 1) { q.hearts--; say(tl`${q.name} would rather lose a heart: down to ${plural(q.hearts, 'heart')}.`); }
       else say(tl`${q.name} has nothing to give and nothing to lose.`);
     }
-    else if (name === 'buyloot') { p.gold -= TAX_BUY; p.bought = true; give(p, 1); stat('buyloot'); say(tl`${p.name} pays the bank ${TAX_BUY} gold and draws a loot card.`); }
+    else if (name === 'buyloot') { p.gold -= TAX_BUY; p.bought = true; tally(i, 'spent', TAX_BUY); give(p, 1); stat('buyloot'); say(tl`${p.name} pays the bank ${TAX_BUY} gold and draws a loot card.`); }
     else if (name === 'trade') {   // one offer per turn: ask for a backpack item, offer gold or gear, the rival decides
       const w = await ask(i, 'tradeWant');
       if (w !== 'cancel') {
@@ -2313,7 +2336,7 @@
     }
     else if (name === 'level') { const c = take(p, id); p.energy -= c.cost; say(tl`${p.name} plays ${c.name}: up 1 level${EC(c.cost)}.`); levelUp(p, 1, false); }
     else if (name === 'hex') {
-      const c = take(p, id); pay(c);
+      const c = take(p, id); pay(c); tally(i, 'meddled');
       if (F && F.type === 'monster' && Number(y) === F.who) F.against.add(i);
       applyHex(c, p, P(Number(y)));
     }
@@ -3500,12 +3523,57 @@
     return `<div class="versus"><div class="side${aw ? ' winning' : ''}"><span class="thumb">${avatar(look(A))}</span><span class="lbl">${A.name}${F.helper != null ? ' ' + tok('helper', '+') + ' ' + P(F.helper).name : ''}</span><b>${sideA(F)}</b><small>${pa.join(' + ')}</small></div>` +
       `<span class="vs">vs</span><div class="side${aw ? '' : ' winning'}"><span class="thumb">${mon ? artFor(F.m) : avatar(look(P(F.def)))}</span><span class="lbl">${mon ? F.m.name : P(F.def).name}</span><b>${sideB(F)}</b><small>${pb.join(' + ')}</small></div></div>${stack}`;
   }
-  function panelHTML() {
+  // [key, when it applies (prompt, player, fight), English text]. The first one that applies and has not been shown on this device is shown.
+  const HINTS = [
+    ['prep', (pr, p) => pr.kind === 'end' && p.prep, 'In this first round gear costs nothing to put on. From the next round each piece costs 1 energy.'],
+    ['behind', (pr, p, F) => pr.kind === 'fight' && !aWins(F), 'Behind in a fight? Play one-shots from your hand, ask a rival for help, or run. Running works on a 5 or a 6.'],
+    ['react', (pr, p, F) => pr.kind === 'react' && F.type === 'monster', 'You may spoil this fight with a card on the monster\'s side, or stay out of it. Nobody is forced to meddle.'],
+    ['buylevel', pr => (pr.kind === 'main' || pr.kind === 'end') && pr.opts.some(o => o.a === 'buylevel'), 'You have enough gold to buy a level. Gold never buys the last level: that one only comes from winning a fight.'],
+    ['crown', pr => pr.kind === 'main' && S.crownAwake && S.crown == null, 'The Crown is on the table. Beat a monster to pick it up. If it stays on your head while 10 turns are played, you win.'],
+    ['crownheld', pr => pr.kind === 'main' && S.crown != null && S.crown !== pr.i, 'A rival wears the Crown. Challenging them to a duel costs less energy than any other duel and gives you +2.'],
+    ['discard', pr => pr.kind === 'discard', 'Gear you cannot use yet can go into your backpack, which holds 3 items. Everyone can see what is in it.'],
+    ['gold', (pr, p) => (pr.kind === 'main' || pr.kind === 'end') && p.gold >= 400 && !p.prep, 'You have gold to spend. Look at the gear market and the origins market on the table.']
+  ];
+  const HINT_KEY = 'rr_hints_seen';
+  let HINT_SEEN = null, HINT_AT = { pr: null, k: null };
+  function hintHTML() {
+    const pr = S && S.prompt;
+    if (!CFG.hints || !pr || S.winner != null || !P(pr.i).human || (NET.role && pr.i !== S.viewer)) return '';
+    if (!HINT_SEEN) { HINT_SEEN = new Set(); try { for (const k of JSON.parse(localStorage.getItem(HINT_KEY) || '[]')) HINT_SEEN.add(k); } catch (e) { /* nothing kept */ } }
+    if (HINT_AT.pr !== pr) {   // a new question: choose once, and keep it for as long as this question is on screen
+      let h = null; try { h = HINTS.find(q => !HINT_SEEN.has(q[0]) && q[1](pr, P(pr.i), S.fight)); } catch (e) { h = null; }
+      HINT_AT = { pr, k: h ? h[0] : null };
+      if (h) { HINT_SEEN.add(h[0]); try { localStorage.setItem(HINT_KEY, JSON.stringify([...HINT_SEEN])); } catch (e) { /* not kept */ } }
+    }
+    const h = HINT_AT.k && HINTS.find(q => q[0] === HINT_AT.k);
+    return h ? `<p class="hint"><b>${tx('Hint')}</b> ${tx(h[2])}</p>` : '';
+  }
+  // ---------- joke awards on the winner's screen ----------
+  // [id, title, detail with {} for the number, the least that earns it]. Three are handed out, each to the one player who stands alone at the top.
+  const AWARDS = [
+    ['ran', 'Fastest Legs in the Dungeon', 'monsters run from: {}', 2], ['helped', 'Best Supporting Rascal', 'fights helped in: {}', 1], ['meddled', 'Most Likely to Ruin Your Day', 'times they meddled: {}', 2],
+    ['spent', 'Customer of the Month', 'gold spent at the markets: {}', 300], ['hoard', 'Sat on It', 'gold still in their pocket: {}', 500], ['fell', 'Frequent Faller', 'times knocked out or dead: {}', 2],
+    ['duels', 'Glove Slapper', 'duels started: {}', 2], ['socks', 'Sensible Footwear', 'finished the game in Socks with Sandals', 1]
+  ];
+  function pickAwards() {
+    const T = S.tally || {}, ps = S.players, out = [];
+    const val = (id, k) => id === 'hoard' ? ps[k].gold : id === 'socks' ? (wears(ps[k], 'Socks with Sandals') ? 1 : 0) : (T[k] || {})[id] || 0;
+    for (const [id, , , least] of shuffle(AWARDS.slice())) {
+      const v = ps.map((p, k) => val(id, k)), m = Math.max(...v);
+      if (m < least || v.filter(x => x === m).length > 1) continue;
+      out.push({ id, i: v.indexOf(m), n: m }); if (out.length === 3) break;
+    }
+    return out;
+  }
+  const awardsHTML = () => !S.awards || !S.awards.length ? '' : `<div class="awards"><h3>${tx('Also honoured tonight')}</h3>` + S.awards.map(a => { const d = AWARDS.find(q => q[0] === a.id); return `<div class="award"><i>${UI_ART.has('award/' + a.id) ? `<img src="rascals-art/web/award/${a.id}.webp" alt="">` : '★'}</i><div><strong>${tx(d[1])}</strong><span>${P(a.i).name}, ${tx(d[2]).replace('{}', a.n)}</span></div></div>`; }).join('') + '</div>';
+  function panelHTML() { const h = panelHTML0(); return h + (h ? hintHTML() : ''); }
+  function panelHTML0() {
     const asked = S.prompt, away = NET.role && asked && asked.i !== S.viewer, pr = away ? null : asked, F = S.fight;   // online, a question for someone else is theirs to answer
     if (S.winner != null) {
       const how = tx({ level: 'Level 10, armed to the teeth and insufferable about it.', crown: 'Round after round under the Crown and nobody could knock it off.', goals: 'Three secret goals, quietly ticked off while everyone watched the levels.', meeting: 'The meeting is adjourned. The minutes name one rascal, and it is not any of you.' }[S.winHow] || '');
       const won = `<div class="champrow"><div class="champ">${avatar(look(P(S.winner)))}</div>${ui('trophy')}</div>` + tl`<h2>${P(S.winner).name} wins!</h2><p>${how}</p><div class="row">${btn('again', ui('btn-rematch', 'bi') + tx('Play again'))}${btn('setup', tx('Change players or rules'), 'ghost')}</div>`;
-      return NET.role !== 'guest' ? won : won.slice(0, won.lastIndexOf('<div class="row">')) + `<p>${tx('The host can start the next game.')}</p><div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
+      const aw = awardsHTML(), won2 = aw ? won.replace('<div class="row">', aw + '<div class="row">') : won;
+      return NET.role !== 'guest' ? won2 : won2.slice(0, won2.lastIndexOf('<div class="row">')) + `<p>${tx('The host can start the next game.')}</p><div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
     }
     const cur = P(S.turn);
     if (away) return ui('thinking', 'think') + tl`<h2>${P(asked.i).name} is deciding</h2>` + (F ? fightHTML(F) : '') + (NET.role === 'host' ? `<div class="row">${btn('net:auto', tx('Let the computer decide for them'), 'ghost')}</div>` : '');
@@ -3705,7 +3773,7 @@
     // the options, as a game menu on parchment: a name on the left, its switch on the right
     const sw = (k, on, act) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${tx(k)}" data-act="${act}"><i></i></button>`;
     const orow = (k, ctl) => `<div class="optrow"><span>${tx(k)}</span>${ctl}</div>`;
-    const NAMES = { sound: 'Sound', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn' };
+    const NAMES = { sound: 'Sound', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints' };
     const rows = keys => keys.filter(k => !OPT_HIDE[k]).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
     const sec = (title, body, note) => body ? `<h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}` : '';
     if ($('#sheet').open && !$('#pane-opts').hidden) $('#sheettitle').innerHTML = tx('Options');   // the language may just have changed
@@ -3713,7 +3781,7 @@
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'voice']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
-      sec(tx('Screen'), rows(['fx', 'pace'])) +
+      sec(tx('Screen'), rows(['fx', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
@@ -3974,7 +4042,7 @@
   const ORIG = new Map(), cardKey = c => c.en ? c.en[0] : c.name, clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
-  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap', 'hints'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap', 'hints'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
     const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || {};
@@ -4091,7 +4159,8 @@
       ['sound', A('Sound', 'Ses'), A('All sound: effects and voices. The mute button in the menu always stays.', 'Bütün sesler: efektler ve seslendirme. Menüdeki sessize alma düğmesi her zaman kalır.')],
       ['voice', A('Voices', 'Seslendirme'), A('Characters say their lines out loud.', 'Karakterler repliklerini sesli söyler.')],
       ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur'), A('Remarks from computer players in speech bubbles.', 'Bilgisayar oyuncularının konuşma balonundaki lafları.')],
-      ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')]];
+      ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')],
+      ['hints', A('Hints', 'İpuçları'), A('One-line tips for new players, each shown once on a device.', 'Yeni oyuncular için tek satırlık ipuçları; her biri bir cihazda bir kez gösterilir.')]];
     const optVal = k => k === 'lang' ? (o.lang === 'tr' ? 'Türkçe' : 'English') : k === 'n' ? o.n : k === 'danger' ? tx(DANGER[d.danger].name) : k === 'pace' ? tx(PACE_NAME[o.pace]) : o[k] ? tx('On') : tx('Off');
     const optCh = k => (k === 'danger' ? d.danger !== 1 : o[k] !== OPT0[k]) || !!d.hideOpts[k];
     const optBody = `<p>${A('For each option: what a device starts with, and whether players may change it. An option players cannot change is hidden from them and keeps its starting setting.', 'Her seçenek için: cihaz hangi ayarla başlasın ve oyuncular değiştirebilsin mi? Oyuncunun değiştiremediği seçenek ondan gizlenir ve başlangıç ayarında kalır.')}</p><div class="rules">` +
