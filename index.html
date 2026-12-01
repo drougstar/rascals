@@ -780,7 +780,7 @@
       <li><b>Tables</b>: select any player on the scoreboard to see their worn gear, backpack, profession, class, race, gold and hearts. Hands stay secret. Their table opens in a pop-up.</li>
       <li>Sell cards for gold. On your turn you may pay 1,000 gold for a level. Hand limit is 5 at the end of your turn: if you are over, you choose which cards to sell or pack away. When a monster or trap makes you discard, you choose the cards too.</li>
       <li><b>Preparation round</b>: in the first round nobody kicks a door. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Doors start in round two.</li>
-      <li><b>Deep dungeon</b>: the four biggest monsters (level 12 and up) wait outside the door deck until someone reaches level 4. Then they are shuffled in.</li>
+      <li><b>Deep dungeon</b>: the biggest monsters (level 12 and up, and with them the Golem and the Dungeon Manager) wait outside the door deck until someone reaches level 4. Then they are shuffled in.</li>
       <li><b>House rules</b>: the setup screen has switches for some of these rules, such as the Crown, secret goals, the short game, trading and the duel limit. A rule that is switched off there does not apply in that game, whatever this list says.</li>
     </ul>
     </div>
@@ -913,7 +913,7 @@
     { k: 'stall', g: 'gold', on: true, hide0: true, name: 'Gear market', text: 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.' },
     { k: 'shake', g: 'gold', on: true, hide0: true, name: 'Market dice', text: 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.' },
     { k: 'trade', g: 'gold', on: false, hide0: true, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
-    { k: 'deep', g: 'dungeon', on: true, hide0: true, name: 'Deep dungeon', text: 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.' },
+    { k: 'deep', g: 'dungeon', on: true, hide0: true, name: 'Deep dungeon', text: 'The biggest monsters, and with them the Golem and the Dungeon Manager, join the door deck only once someone reaches level 4. Off: they are in from the start.' },
     { k: 'match', g: 'dungeon', on: true, hide0: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
     { k: 'matchAll', g: 'dungeon', needs: 'match', on: false, name: 'A matchup for every monster', text: 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.' },
     { k: 'hexGear', g: 'dungeon', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
@@ -941,7 +941,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 66;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 67;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -991,8 +991,8 @@
     { lvl: 6, name: 'Gelatinous Accountant', text: 'Everything it absorbs is deductible.', bad: { gold: true, lv: 1 }, tr: 2, up: 1, n: 2 },
     { lvl: 6, name: 'Horde of Unpaid Interns', text: 'They were promised exposure.', bad: { cards: 2 }, tr: 2, up: 1, n: 2 },
     { lvl: 8, name: 'Ogre with Opinions', text: 'He will crush you, but first, his thoughts on bread.', bad: { lv: 1 }, tr: 2, up: 1, n: 2 },
-    { lvl: 9, grows: true, pack: 'order', name: 'Golem of the Unfinished Blueprint', text: 'Nobody has seen the last page. Each time it is not beaten it grows by 1 for good and goes back into the door deck, if there is still a deck to hide in.', bad: { gear: 'drop' }, tr: 3, up: 1, n: 1 },
-    { lvl: 7, nolevel: true, pack: 'fun', name: 'Dungeon Manager', text: 'He has a form for this. Your level does not count against him, and neither does a helper\'s: only gear, cards and friends.', bad: { gold: true }, tr: 4, up: 2, n: 1 },
+    { lvl: 9, deep: true, grows: true, pack: 'order', name: 'Golem of the Unfinished Blueprint', text: 'Nobody has seen the last page. Each time it is not beaten it grows by 1 for good and goes back into the door deck, if there is still a deck to hide in.', bad: { gear: 'drop' }, tr: 3, up: 1, n: 1 },
+    { lvl: 7, deep: true, nolevel: true, pack: 'fun', name: 'Dungeon Manager', text: 'He has a form for this. Your level does not count against him, and neither does a helper\'s: only gear, cards and friends.', bad: { gold: true }, tr: 4, up: 2, n: 1 },
     { lvl: 8, name: 'Chandelier Kraken', text: 'Nobody looks up. That is the whole plan.', bad: { gear: 'best' }, tr: 3, up: 1, n: 1, skull: true },
     { lvl: 10, name: 'Moth-Eaten Vampire', text: 'Centuries old. The cape has seen better ones.', bad: { lv: 1 }, tr: 3, up: 1, n: 1, skull: true },
     { lvl: 10, hoa: true, name: 'Homeowners Hydra', text: 'Seven heads. Seven complaints about your fence.', bad: { gear: 'best' }, tr: 3, up: 1, n: 1 },
@@ -1012,12 +1012,12 @@
     { kind: 'quiet', heal: 2, name: 'Snack Nook', text: 'Crumbs, a kettle and an unguarded sack.', n: 1 },
     { kind: 'shrine', name: 'Shrine of Small Mercies', text: 'A kindly statue pats you on the head.', n: 1 },
     { kind: 'fork', pack: 'fun', name: 'Fork in the Corridor', text: 'Look at the next two doors and open one of them. The other goes to the bottom of the deck.', n: 1 },
-    { kind: 'staff', name: 'Staff Room', text: 'A kettle, mismatched mugs, and somebody\'s lunch with a name on it. Rest here and get all your hearts back, or go through the cupboards for a loot card.', n: 0, nm: 0 },
-    { kind: 'well', name: 'Wishing Well', text: 'Throw in a coin and roll the die: 1 or 2, nothing; 3, 4 or 5, a loot card; 6, a level. Or just drink and get 1 heart back.', n: 0, nm: 0 }
+    { kind: 'staff', name: 'Staff Room', text: 'A kettle, mismatched mugs, and somebody\'s lunch with a name on it. Rest here and get all your hearts back, or go through the cupboards for a loot card.', n: 1, nm: 0 },
+    { kind: 'well', name: 'Wishing Well', text: 'Throw in a coin and roll the die: 1 or 2, nothing; 3, 4 or 5, a loot card; 6, a level. Or just drink and get 1 heart back.', n: 1, nm: 0 }
   ];
   // Every door card has two counts, both set in the owner's page: n, copies in the ordinary door deck (reshuffled whenever it runs out), and
   // nm, copies in the deck of "A shorter dungeon" (never reshuffled; the secret boss waits behind its last door). As shipped that deck is one
-  // of each card less one trap: 30 cards. The Staff Room and the Wishing Well start in neither deck.
+  // of each card less one trap: 30 cards. The Staff Room and the Wishing Well start in the ordinary deck only.
   for (const c of MONSTERS.concat(ROOMS)) if (c.nm == null) c.nm = 1;
   // gear may carry: only (wearable only by these), not (never by these), fav (extra bonus for these).
   // The keys are profession, class or race keys.
@@ -1552,7 +1552,7 @@
     'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da olmaz.',
     'No more cards': 'Başka kart yok', '<h2>{}, play a card in your duel?</h2>{}<p>{} Play cards from your hand one after another, then say you are done. {}{}</p>{}': '<h2>{0}, düellonda kart oynayacak mısın?</h2>{1}<p>{2} Elinden kartları art arda oyna, sonra bitirdiğini söyle. {3}{4}</p>{5}',
     'The deep dungeon opens: the {} biggest monsters are shuffled into the door deck.': 'Derin zindan açıldı: en büyük {0} canavar kapı destesine karıştırıldı.',
-    'Deep dungeon': 'Derin zindan', 'The four biggest monsters join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük dört canavar ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
+    'Deep dungeon': 'Derin zindan', 'The biggest monsters, and with them the Golem and the Dungeon Manager, join the door deck only once someone reaches level 4. Off: they are in from the start.': 'En büyük canavarlar, onlarla birlikte Golem ve Zindan Müdürü, ancak biri 4. seviyeye ulaşınca kapı destesine girer. Kapalıyken baştan destededir.',
     'Monster matchups': 'Canavar eşleşmeleri', 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.': 'Her canavar, kartında yazdığı gibi bazı mesleklere, sınıflara, ırklara ya da eşyalara karşı daha güçlü ya da daha zayıftır. Kapalıyken her canavar herkes için aynıdır.',
     'A game is waiting': 'Yarım kalan bir oyun var', "{} players, round {}. It was {}'s turn.": '{0} oyuncu, {1}. tur. Sıra şundaydı: {2}.', 'Continue the game': 'Oyuna devam et', 'Start a new game': 'Yeni oyun başlat',
     'It was an online game: going on reopens room {}. The others still have the game on their screens, and anyone who left can come back with the room code.': 'Çevrim içi bir oyundu: devam edersen {0} odası yeniden açılır. Diğerlerinin ekranında oyun duruyor; ayrılan da oda koduyla geri gelebilir.',
@@ -1608,7 +1608,7 @@
       '<b>Masalar</b>: skor tablosunda herhangi bir oyuncuyu seçerek kuşandığı eşyaları, çantasını, mesleğini, sınıfını, ırkını, altınını ve kalplerini gör. Eller gizli kalır. Masası bir pencerede açılır.',
       'Kartları altına sat. Kendi turunda 1.000 altın ödeyip bir seviye alabilirsin. Turunun sonunda el sınırı 5 karttır: fazlan varsa hangi kartları satacağını ya da çantaya koyacağını sen seçersin. Bir canavar ya da tuzak kart attırdığında da kartları sen seçersin.',
       '<b>Hazırlık turu</b>: ilk turda kimse kapı tekmelemez. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. Kapılar ikinci turda başlar.',
-      '<b>Derin zindan</b>: en büyük dört canavar (12. seviye ve üstü), biri 4. seviyeye ulaşana kadar kapı destesinin dışında bekler. Sonra desteye karıştırılır.',
+      '<b>Derin zindan</b>: en büyük canavarlar (12. seviye ve üstü, onlarla birlikte Golem ve Zindan Müdürü), biri 4. seviyeye ulaşana kadar kapı destesinin dışında bekler. Sonra desteye karıştırılır.',
       '<b>Ev kuralları</b>: kurulum ekranında bu kuralların bazıları için açma kapama düğmeleri var; Taç, gizli hedefler, kısa oyun, takas ve düello sınırı gibi. Orada kapatılan bir kural, bu listede ne yazarsa yazsın o oyunda geçerli değildir.'
     ].map(t => `<li>${t}</li>`).join('')
   };
@@ -1702,8 +1702,8 @@
   const enName = c => c.en ? c.en[0] : c.name;
   const matchOf = m => { const n = enName(m); return RULES.match && (RULES.matchAll || MATCH_CORE.has(n)) && (!TUNE.matchSet || TUNE.matchSet.includes(n)) ? MATCH[n] : null; };
   const matchMod = (m, p) => { const x = matchOf(m); return x ? x.f(p) : 0; };
-  // the deep dungeon: the biggest monsters (printed level 12 and up) stay out of the door deck until someone reaches level 4 (the moment the Crown appears)
-  const DEEP = 12, asDoor = m => Object.assign({ kind: 'monster', dmg: dmgOf(m.lvl) }, m, { lvl: m.lvl + danger().lvl(m.lvl) }), shallow = m => m.lvl < DEEP || S.deep || !RULES.deep;
+  // the deep dungeon: the biggest monsters (printed level 12 and up, and the two marked deep: the Golem and the Dungeon Manager) stay out of the door deck until someone reaches level 4 (the moment the Crown appears)
+  const DEEP = 12, asDoor = m => Object.assign({ kind: 'monster', dmg: dmgOf(m.lvl) }, m, { lvl: m.lvl + danger().lvl(m.lvl) }), isDeep = m => m.lvl >= DEEP || !!m.deep, shallow = m => !isDeep(m) || S.deep || !RULES.deep;
   // House rule "A shorter dungeon": 28 door cards (20 monsters, 8 rooms and traps; TUNE.deck 33 is the larger trial deck) and no reshuffle. When a player goes to open a
   // door and none is left, the Meeting Below begins. Size chosen from the recorded games (simulation-records.md, record 3).
   const meetOn = () => RULES.meeting && RULES.packorder;
@@ -1750,7 +1750,7 @@
   }
   function openDeep() {
     if (S.deep || !RULES.deep || !S.players.some(q => q.level >= CROWN_LEVEL)) return;
-    const big = build(MONSTERS.filter(m => m.lvl >= DEEP && inPack(m)), meetOn() && !S.meeting ? 'nm' : 'n');
+    const big = build(MONSTERS.filter(m => isDeep(m) && inPack(m)), meetOn() && !S.meeting ? 'nm' : 'n');
     S.deep = true;
     if (!big.length) return;
     for (const m of big) S.doors.splice(rnd(S.doors.length + 1), 0, asDoor(m));
