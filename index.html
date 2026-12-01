@@ -896,11 +896,9 @@
     ['brass', 'Brass and Candlelight', 'Pirinç ve Mum Işığı', 'The Golem, the torch, the compass and square, the ring, and the shorter dungeon with what waits at its end.', 'Golem, meşale, pergel ile gönye, yüzük ve sonunda bekleyenle birlikte kısa zindan.', ['packorder', 'meeting']],
     ['more', 'More Cards', 'Daha Çok Kart', 'Petty Mischief and Heirlooms: eight extra cards.', 'Ufak Tefek Muziplikler ve Yadigârlar: sekiz ek kart.', ['packfun', 'packrich']]
   ];
-  let PACK_SET = {};
-  const packOf = k => PACK_SET[k] || { on: true, hide: true };   // as shipped: every package on, and none of its rules for players to switch
   const RULE_DEFS = [
-    { k: 'crown', g: 'win', needs: 'duels', on: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
-    { k: 'goals', g: 'win', on: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
+    { k: 'crown', g: 'win', needs: 'duels', on: true, hide0: true, name: 'The Crown', text: 'A second way to win. Off: there is no Crown in the game.' },
+    { k: 'goals', g: 'win', on: true, hide0: true, name: 'Secret goals', text: 'A third way to win. Off: nobody gets goals.' },
     { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
     { k: 'duels', g: 'duel', on: true, hide0: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
     { k: 'duelPower', g: 'duel', needs: 'duels', on: true, hide0: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
@@ -915,14 +913,14 @@
     { k: 'trade', g: 'gold', on: false, hide0: true, name: 'Trading', text: 'Once per turn you may offer gold or gear for an item in a rival\'s backpack.' },
     { k: 'deep', g: 'dungeon', on: true, hide0: true, name: 'Deep dungeon', text: 'The biggest monsters, and with them the Golem and the Dungeon Manager, join the door deck only once someone reaches level 4. Off: they are in from the start.' },
     { k: 'match', g: 'dungeon', on: true, hide0: true, name: 'Monster matchups', text: 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.' },
-    { k: 'matchAll', g: 'dungeon', needs: 'match', on: false, name: 'A matchup for every monster', text: 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.' },
+    { k: 'matchAll', g: 'dungeon', needs: 'match', on: false, hide0: true, name: 'A matchup for every monster', text: 'Every monster has a matchup line. Off: only the six clearest ones keep theirs; the other monsters are the same for everyone.' },
     { k: 'hexGear', g: 'dungeon', on: true, hide0: true, name: 'Disarming hexes', text: 'Hexes that knock a rival\'s best item back into their hand are in the decks. Off: they are taken out.' },
     { k: 'haunt', g: 'dungeon', on: true, hide0: true, name: 'Haunting ghosts', text: 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.' },
     { k: 'oneSkill', g: 'who', on: false, hide0: true, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
-    { k: 'packfun', g: 'packs', on: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
-    { k: 'packorder', g: 'packs', on: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
-    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck is short and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
-    { k: 'packrich', g: 'packs', on: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
+    { k: 'packfun', g: 'packs', on: true, hide0: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
+    { k: 'packorder', g: 'packs', on: true, hide0: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
+    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, hide0: true, name: 'A shorter dungeon', text: 'The door deck is short and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
+    { k: 'packrich', g: 'packs', on: true, hide0: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
   ];
   RULE_DEFS.forEach(r => { r.on0 = r.on; r.hide = !!r.hide0; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
   const RULES = {};
@@ -941,7 +939,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 68;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 69;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -4338,10 +4336,11 @@
     if (!S && !NET.role) applyTweaks(cfg);   // never in the middle of a game
     const r = cfg.rules || {};
     for (const d of RULE_DEFS) { const c = r[d.k]; d.on = d.onA = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = d.hideA = c ? !!c.hide : !!d.hide0; }   // onA, hideA: as set per rule, before the packages
-    PACK_SET = {};
-    for (const [k, , , , , list] of PACKS) {
-      const c = (cfg.packs || {})[k] || {}; PACK_SET[k] = { on: c.on !== false, hide: c.hide == null ? true : !!c.hide };
-      for (const d of RULE_DEFS) if (list.includes(d.k)) { if (!PACK_SET[k].on) d.on = false; if (PACK_SET[k].hide) d.hide = true; }
+    // Until version 68 a package was a second switch laid over its rules, which hid a rule even when the rule itself was set to show.
+    // Settings saved then are folded into the rules here. Since version 69 a package only sets all its rules at once.
+    if (cfg.packs) for (const [k, , , , , list] of PACKS) {
+      const c = cfg.packs[k] || {};
+      for (const d of RULE_DEFS) if (list.includes(d.k)) { if (c.on === false) d.on = d.onA = false; if (c.hide == null || c.hide) d.hide = d.hideA = true; }
     }
     DANGER_START = [0, 1, 2].includes(cfg.danger) ? cfg.danger : 1;
     if (!S && !NET.role) resetRules();
@@ -4359,8 +4358,7 @@
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
-    const d = { v: 2, danger: DANGER_START, rules: {}, opts: { n: CFG.n, pace: CFG.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {}, packs: {} };
-    for (const [k] of PACKS) d.packs[k] = Object.assign({}, packOf(k));
+    const d = { v: 3, danger: DANGER_START, rules: {}, opts: { n: CFG.n, pace: CFG.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
     for (const f of HIDE_KEYS) if (OPT_HIDE[f]) d.hideOpts[f] = true;
     for (const r of RULE_DEFS) d.rules[r.k] = { on: r.onA == null ? r.on : r.onA, hide: r.hideA == null ? !!r.hide : r.hideA };
     for (const f of OPT_KEYS) d.opts[f] = CFG[f];
@@ -4388,10 +4386,12 @@
     const d = ADM.draft; ADM.msg = '';
     if (x === 'on') d.rules[y].on = !d.rules[y].on;
     else if (x === 'hide') d.rules[y].hide = !d.rules[y].hide;
-    else if (x === 'pon') d.packs[y].on = !d.packs[y].on;
-    else if (x === 'phide') d.packs[y].hide = !d.packs[y].hide;
+    else if (x === 'pon' || x === 'phide') {   // a package sets all its rules at once: off or hidden if any of them is not yet, otherwise on or shown
+      const list = PACKS.find(q => q[0] === y)[5], f = x === 'pon' ? 'on' : 'hide', v = x === 'pon' ? !list.every(k => d.rules[k].on) : !list.every(k => d.rules[k].hide);
+      for (const k of list) d.rules[k][f] = v;
+    }
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = Object.assign({}, HIDE0); d.cards = {}; d.skills = {}; for (const [k] of PACKS) d.packs[k] = { on: true, hide: true }; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = Object.assign({}, HIDE0); d.cards = {}; d.skills = {}; }
     else if (x === 'opt') { const o = d.opts; if (y === 'n') o.n = o.n >= 6 ? 2 : o.n + 1; else if (y === 'pace') o.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[o.pace]; else if (y === 'lang') o.lang = o.lang === 'tr' ? 'en' : 'tr'; else if (y === 'danger') d.danger = (d.danger + 1) % DANGER.length; else o[y] = !o[y]; }
     else if (x === 'tab') ADM.tab = y;
     else if (x === 'kind') { ADM.kind = Number(y); ADM.q = ''; }
@@ -4448,11 +4448,11 @@
     const optBody = `<p>${A('For each option: what a device starts with, and whether players may change it. An option players cannot change is hidden from them and keeps its starting setting.', 'Her seçenek için: cihaz hangi ayarla başlasın ve oyuncular değiştirebilsin mi? Oyuncunun değiştiremediği seçenek ondan gizlenir ve başlangıç ayarında kalır.')}</p><div class="rules">` +
       ADM_OPTS.map(([k, name, text]) => rowOf(name, text, optCh(k), pair('adm:opt:' + k, optVal(k), typeof o[k] === 'boolean' ? o[k] : true, 'adm:show:' + k, d.hideOpts[k]))).join('') + '</div>';
     // house rules
-    const ruleCh = r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0, packCh = k => !d.packs[k].on || !d.packs[k].hide;
+    const ruleCh = r => d.rules[r.k].on !== r.on0 || d.rules[r.k].hide !== !!r.hide0;
     const ruleRow = r => { const c = d.rules[r.k], par = r.needs && RULE_DEFS.find(q => q.k === r.needs); return rowOf(tx(r.name), tx(r.text), ruleCh(r), pair('adm:on:' + r.k, c.on ? tx('On') : tx('Off'), c.on, 'adm:hide:' + r.k, c.hide), par && par.g === r.g ? ' sub' : ''); };
     const ruleBody = `<p>${A('For each rule: does it start on or off, and may players switch it on the start screen? A rule players cannot switch is hidden there and always has its starting setting.', 'Her kural için: açık mı kapalı mı başlasın, oyuncular başlangıç ekranında değiştirebilsin mi? Oyuncunun değiştiremediği kural orada gizlenir ve hep başlangıç ayarında kalır.')}</p><div class="rules">` +
-      `<h4>${A('Packages', 'Paketler')}</h4><p>${A('A package is one switch over several rules. Off: all its rules start off, whatever is set below. Hidden: players cannot switch any of its rules.', 'Paket, birkaç kuralın üstündeki tek anahtardır. Kapalıyken aşağıda ne ayarlı olursa olsun bütün kuralları kapalı başlar. Gizliyken oyuncular kurallarının hiçbirini değiştiremez.')}</p>` +
-      PACKS.map(([k, en, tr, ten, ttr, list]) => rowOf(A(en, tr), A(ten, ttr) + ' <i>' + list.map(q => tx(RULE_DEFS.find(r => r.k === q).name)).join(', ') + '</i>', packCh(k), pair('adm:pon:' + k, d.packs[k].on ? tx('On') : tx('Off'), d.packs[k].on, 'adm:phide:' + k, d.packs[k].hide))).join('') +
+      `<h4>${A('Packages', 'Paketler')}</h4><p>${A('A package is a shortcut: its two buttons set all its rules at once. What counts is the row of each rule below, so you can still change one rule of a package by itself.', 'Paket bir kısayoldur: iki düğmesi bütün kurallarını birden ayarlar. Geçerli olan, her kuralın aşağıdaki kendi satırıdır; yani bir paketin tek bir kuralını ayrıca değiştirebilirsin.')}</p>` +
+      PACKS.map(([k, en, tr, ten, ttr, list]) => rowOf(A(en, tr), A(ten, ttr) + ' <i>' + list.map(q => tx(RULE_DEFS.find(r => r.k === q).name)).join(', ') + '</i>', false, (() => { const on = list.filter(q => d.rules[q].on).length, hid = list.filter(q => d.rules[q].hide).length, mix = A('Mixed', 'Karışık'); return btn('adm:pon:' + k, A('Starts: ', 'Başlangıç: ') + (on === list.length ? tx('On') : on ? mix : tx('Off')), on === list.length ? '' : 'ghost') + btn('adm:phide:' + k, A('Players can change it: ', 'Oyuncu değiştirebilir: ') + (hid === list.length ? no : hid ? mix : yes), hid ? 'ghost' : ''); })())).join('') +
       RULE_GROUPS.map(([g, title]) => `<h4>${tx(title)}</h4>` + RULE_DEFS.filter(r => r.g === g).map(ruleRow).join('')).join('') + '</div>';
     // cards
     const FL = { n: A('In the deck', 'Destede'), nm: A('Secret boss deck', 'Gizli patron destesi'), lvl: A('Strength', 'Güç'), bonus: A('Bonus', 'Bonus'), gold: A('Sells for', 'Satış') };
@@ -4473,7 +4473,7 @@
     const skVal = (k, f) => d.skills[k] && Number.isFinite(d.skills[k][f]) ? d.skills[k][f] : SK0[k][f];
     const skillBody = `<p>${A('Every profession has two skills. Here you set what each skill costs in energy: the number in the yellow circle. 0 makes a skill free.', 'Her mesleğin iki becerisi var. Burada her becerinin enerji bedelini belirlersin: sarı dairedeki sayı. 0 olursa beceri bedavadır.')}</p>` +
       Object.keys(PROFS).map(k => { const p = PROFS[k]; return `<h4>${p.name}</h4><div class="rules">` + [['skill', 'cost', 'stext'], ['skill2', 'cost2', 'stext2']].map(([sn, cf, tf]) => rowOf(p[sn], p[tf], skVal(k, cf) !== SK0[k][cf], step(A('Energy', 'Enerji'), skVal(k, cf), `adm:skill:${k}.${cf}`))).join('') + '</div>'; }).join('');
-    const counts = { opts: ADM_OPTS.filter(([k]) => optCh(k)).length, rules: RULE_DEFS.filter(ruleCh).length + PACKS.filter(([k]) => packCh(k)).length, cards: Object.keys(d.cards).length, skills: Object.keys(d.skills).length };
+    const counts = { opts: ADM_OPTS.filter(([k]) => optCh(k)).length, rules: RULE_DEFS.filter(ruleCh).length, cards: Object.keys(d.cards).length, skills: Object.keys(d.skills).length };
     const tabs = [['opts', tx('Options'), optBody], ['rules', tx('House rules'), ruleBody], ['cards', A('Cards', 'Kartlar'), cardBody], ['skills', A('Skills', 'Beceriler'), skillBody]];
     const dirty = JSON.stringify(d) !== JSON.stringify(admDraft());
     return `<div class="panel adm">${head}<p>${A('Pick a section. The number on a section says how many things in it differ from the original game. Nothing changes for anyone until you save.', 'Bir bölüm seç. Bölümün üstündeki sayı, içinde özgün oyundan farklı kaç şey olduğunu söyler. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
