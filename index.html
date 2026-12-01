@@ -672,7 +672,7 @@
   // Numbers the balance simulation may try. What stands here is the rule.
   const lightOk = p => TUNE.light === 'hand' || (TUNE.light === 'pack' ? !p.pack.length : TUNE.light === 'sold0' ? !p.sold : p.level >= Number(TUNE.light));   // the extra condition on "Travelling Light"
   const canSteal = (p, q) => q.hand.length > 0 && (TUNE.steal === 'more' ? q.hand.length > p.hand.length : TUNE.steal === 'atleast' ? q.hand.length >= p.hand.length : TUNE.steal === 'floor3' ? q.hand.length >= 3 : true);
-  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0', shake: 'jackpot', shakeOff: 200, shakeAt: 600, matchSet: null, deck: 33 };   // meeting: a trial for the simulation only (null = off; 'deck' or a round number), computer players only
+  const TUNE = { crownAll: true, crownTurns: 10, steal: 'more', fence: 2, pickRun: 1, seat: [0, 100, 200, 300], sale: 4, pockets: 900, light: 'sold0', shake: 'jackpot', shakeOff: 200, shakeAt: 600, matchSet: null, deck: 28 };   // meeting: a trial for the simulation only (null = off; 'deck' or a round number), computer players only
   // The Crown is the same at every table size: it counts every turn played at the table (the wearer's own included) that it
   // stays on one head, and with 10 of them it wins at the start of its wearer's turn. (It used to be a number of rounds that
   // changed with the number of players.) Simulated 2 to 6 players, 29 Nov 2026: the Crown decides 23 to 40% of games at every size.
@@ -783,7 +783,7 @@
     { k: 'oneSkill', g: 'who', on: false, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
     { k: 'packfun', g: 'packs', on: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
     { k: 'packorder', g: 'packs', on: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
-    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck has 33 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
+    { k: 'meeting', g: 'packs', needs: 'packorder', on: true, name: 'A shorter dungeon', text: 'The door deck has 28 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
     { k: 'packrich', g: 'packs', on: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
   ];
   RULE_DEFS.forEach(r => { r.on0 = r.on; r.hide = !!r.hide0; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
@@ -803,7 +803,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 59;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 60;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1132,7 +1132,7 @@
     'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
     'Market dice': 'Pazar zarı', 'The {} was not beaten: it grows by 1 for good and stomps off into the dark.': '{0} yenilmedi: kalıcı olarak 1 büyüdü ve karanlığa doğru yürüyüp gitti.', 'The plain game': 'Yalın oyun', 'Pack 1: Crown and Duels': 'Paket 1: Taç ve Düellolar', 'Pack 2: Secret Goals': 'Paket 2: Gizli Hedefler', 'Pack 3: Know Your Monster': 'Paket 3: Canavarını Tanı',
     'Pack 4: Brass and Candlelight': 'Paket 4: Pirinç ve Mum Işığı', 'Pack 5: More Cards': 'Paket 5: Daha Çok Kart', 'A shorter dungeon': 'Daha kısa bir zindan',
-    'The door deck has 33 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.': 'Kapı destesinde 33 kart vardır ve yeniden karılmaz. Son kapı açıldığında ne olacağını kendin göreceksin. Kapalıyken deste tamdır ve bittikçe yeniden karılır.',
+    'The door deck has 28 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.': 'Kapı destesinde 28 kart vardır ve yeniden karılmaz. Son kapı açıldığında ne olacağını kendin göreceksin. Kapalıyken deste tamdır ve bittikçe yeniden karılır.',
     'There is no door left to open. Behind where it should be: a long table, a great many chairs, and at the head of it the Brass Chairman. The meeting is called to order.': 'Açılacak kapı kalmadı. Olması gereken yerde uzun bir masa, pek çok sandalye ve masanın başında Pirinç Başkan var. Toplantı açılmıştır.',
     'He asks two things of everyone. What do you bring? And whom do you find unworthy?': 'Herkese iki şey soruyor. Ne getirdin? Peki kimi layık görmüyorsun?',
     '{} brings {}: worth {} gold.': '{0} şunu getirdi: {1}. Değeri {2} altın.', 'their gold': 'altını', 'their gold and their whole hand': 'altını ve bütün eli', 'their gold, their hand, their backpack and an item they wore': 'altını, eli, çantası ve kuşandığı bir eşya',
@@ -1520,7 +1520,7 @@
   const matchMod = (m, p) => { const x = matchOf(m); return x ? x.f(p) : 0; };
   // the deep dungeon: the biggest monsters (printed level 12 and up) stay out of the door deck until someone reaches level 4 (the moment the Crown appears)
   const DEEP = 12, asDoor = m => Object.assign({ kind: 'monster', dmg: dmgOf(m.lvl) }, m, { lvl: m.lvl + danger().lvl(m.lvl) }), shallow = m => m.lvl < DEEP || S.deep || !RULES.deep;
-  // House rule "A shorter dungeon": 33 door cards (23 monsters, 10 rooms and traps) and no reshuffle. When a player goes to open a
+  // House rule "A shorter dungeon": 28 door cards (20 monsters, 8 rooms and traps; TUNE.deck 33 is the larger trial deck) and no reshuffle. When a player goes to open a
   // door and none is left, the Meeting Below begins. Size chosen from the recorded games (simulation-records.md, record 3).
   const meetOn = () => RULES.meeting && RULES.packorder;
   function refillDoors() {
