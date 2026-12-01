@@ -97,6 +97,28 @@
   .optlist .seg { flex: none; display: inline-flex; border: 2px solid #121314; border-radius: 8px; overflow: hidden; background: #2a2c2e; }
   .optlist .seg button { min-width: 0; padding: 5px 12px; border: 0; border-radius: 0; background: transparent; color: #d8d2bf; font-size: 0.84rem; font-weight: 800; box-shadow: none; }
   .optlist .seg button.on { background: var(--mustard); color: var(--ink); text-shadow: none; }
+  /* the same sheet as a brass-bound walnut field box, once its nine pictures (rascals-art/web/ui/opts-*) have loaded */
+  .optsart dialog#sheet.dungeon { width: min(376px, calc(100% - 16px)); border: 3px solid #9f7934; border-radius: 18px; background: #3a2616 url(rascals-art/web/ui/opts-bg.webp) 0 0 / 256px 256px; box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65); }
+  .optsart dialog#sheet.dungeon .sheethead { padding: 18px 22px 6px; border: 0; box-shadow: none; background: #3a2616 url(rascals-art/web/ui/opts-bg.webp) 0 0 / 256px 256px; }
+  .optsart dialog#sheet.dungeon .sheethead h2 { position: relative; z-index: 1; text-shadow: 0 2px 0 #121816; }
+  .optsart dialog#sheet.dungeon .sheethead::before, .optsart dialog#sheet.dungeon .sheethead::after, .optsart .optlist::before, .optsart .optlist::after { content: ''; position: absolute; width: 42px; height: 42px; background: url(rascals-art/web/ui/opts-corner.webp) center / contain no-repeat; pointer-events: none; }
+  .optsart dialog#sheet.dungeon .sheethead::before { top: 3px; left: 3px; }
+  .optsart dialog#sheet.dungeon .sheethead::after { top: 3px; right: 3px; transform: scaleX(-1); }
+  .optsart .optlist::before { bottom: 3px; left: 3px; transform: scaleY(-1); }
+  .optsart .optlist::after { bottom: 3px; right: 3px; transform: scale(-1, -1); }
+  .optsart dialog#sheet.dungeon .sheethead button { position: relative; z-index: 1; flex: none; width: 40px; min-width: 0; height: 40px; padding: 0; border: 0; box-shadow: none; font-size: 0; color: transparent; background: url(rascals-art/web/ui/opts-close.webp) center / contain no-repeat; }
+  .optsart .optlist { position: relative; max-width: none; padding: 24px 16px 30px; background: url(rascals-art/web/ui/opts-divider.webp) top 2px center / calc(100% - 32px) 16px no-repeat; }
+  .optsart .optlist h4 { display: block; margin: 4px 0 0; padding: 24px 8px 5px; background: url(rascals-art/web/ui/opts-divider.webp) top 4px center / 100% 16px no-repeat; font-size: 0.72rem; letter-spacing: 0.11em; color: #d6b87c; text-shadow: none; }
+  .optsart .optlist h4::before, .optsart .optlist h4::after, .optsart .optrow::before, .optsart .optrow::after { content: none; }
+  .optsart .optrow { min-height: 50px; margin: 0 0 7px; padding: 6px 14px; border: 0; border-radius: 0; box-shadow: none; background: url(rascals-art/web/ui/opts-row.webp) center / 100% 100% no-repeat; color: var(--paper); font-size: 0.94rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+  .optsart .optlist .sw, .optsart .optlist .sw.on { width: 68px; height: 34px; border: 0; border-radius: 0; box-shadow: none; background: url(rascals-art/web/ui/opts-switch-off.webp) center / contain no-repeat; }
+  .optsart .optlist .sw.on { background-image: url(rascals-art/web/ui/opts-switch-on.webp); }
+  .optsart .optlist .sw i { display: none; }
+  .optsart .optlist .seg.two { display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 104px; height: 36px; border: 0; border-radius: 0; overflow: visible; background: url(rascals-art/web/ui/opts-choice-right.webp) center / 100% 100% no-repeat; }
+  .optsart .optlist .seg.two.l { background-image: url(rascals-art/web/ui/opts-choice-left.webp); }
+  .optsart .optlist .seg.two button, .optsart .optlist .seg.two button.on { height: 100%; padding: 0; background: none; color: var(--muted); font-size: 0.82rem; text-shadow: none; }
+  .optsart .optlist .seg.two button.on { color: var(--ink); }
+  .optsart .optlist p { margin: 8px 8px 0; color: var(--muted); text-align: center; text-shadow: none; line-height: 1.35; }
   #seatroll { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px 16px; background: radial-gradient(circle at 50% 35%, #2b4a42, #14241f 75%); color: var(--paper); text-align: center; overflow: auto; }
   #seatroll h2, #seatroll p { margin: 0; }
   #seatroll p { color: #cfd8c8; max-width: 420px; }
@@ -899,7 +921,7 @@
     { k: 'oneSkill', g: 'who', on: false, hide0: true, name: 'One skill per profession', text: 'Every profession has only its first skill. Off: two skills each, one per turn.' },
     { k: 'packfun', g: 'packs', on: true, name: 'Pack: Petty Mischief', text: 'Five one-shot cards, among them The Other Sock, Receipt and Strongly Worded Letter. Off: they are taken out of the loot deck.' },
     { k: 'packorder', g: 'packs', on: true, name: 'Pack: Brass and Candlelight', text: 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.' },
-    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck has 30 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
+    { k: 'meeting', g: 'packs', needs: 'packorder', on: false, name: 'A shorter dungeon', text: 'The door deck is short and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.' },
     { k: 'packrich', g: 'packs', on: true, name: 'Pack: Heirlooms', text: 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.' }
   ];
   RULE_DEFS.forEach(r => { r.on0 = r.on; r.hide = !!r.hide0; });   // the setting the game ships with; the owner's settings (further down) may change "on" and hide a switch
@@ -919,7 +941,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 64;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 65;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -935,7 +957,7 @@
   // the gear market sells an item for its sale price plus a markup; the market dice cost a little gold a roll
   // (STALL is an object so the balance simulation can try other numbers; the rule texts say 200)
   const SWAP_GOLD = 300, STALL = { markup: 200, fair: 350 }, SHAKE_GOLD = 100, stallPrice = c => c.gold + STALL.markup, priceFor = (p, c) => Math.max(0, stallPrice(c) - (p.shakeOff || 0)), swapCost = p => Math.max(0, SWAP_GOLD - (p.swapOff || 0));
-  const SHOP_GOLD = 200, BRIBE_GOLD = 200, TAX_BUY = 400, MERCHANT_GOLD = 500, START_HAND = 3, DUELIST = 1, OFFERS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // every 100 gold, so any item's sale price can be matched
+  const SHOP_GOLD = 200, WELL_GOLD = 100, BRIBE_GOLD = 200, TAX_BUY = 400, MERCHANT_GOLD = 500, START_HAND = 3, DUELIST = 1, OFFERS = [100, 200, 300, 400, 500, 600, 700, 800, 900, 1000];   // every 100 gold, so any item's sale price can be matched
   // classes and races live in their own origins deck (2 of each); they are never in the loot deck and never sold
   const T = (slot, key, name, text) => ({ kind: 'trait', slot, key, name, text, n: 2 });
   const TRAITS = [
@@ -983,14 +1005,20 @@
     { kind: 'trap', name: 'Wet Floor, No Sign', text: 'You slide a remarkable distance.', bad: { lv: 1 }, n: 2 },
     { kind: 'trap', name: 'Rust Sneeze', text: 'Something in the dark has a cold.', bad: { gear: 'random' }, n: 2 },
     { kind: 'trap', name: 'Pickpocket Pixies', text: 'Tiny hands. Enormous ambition.', bad: { gold: true }, n: 1 },
-    { kind: 'trap', name: 'Cursed Paperwork', text: 'Sign here. And here. And here.', bad: { cards: 2 }, n: 1 },
+    { kind: 'trap', name: 'Cursed Paperwork', text: 'Sign here. And here. And here.', bad: { cards: 2 }, n: 1, nm: 0 },
     { kind: 'quiet', name: 'Broom Closet', text: 'Nobody home. Somebody left their things.', n: 2, n2: 2 },
     { kind: 'quiet', shop: true, name: 'Unattended Gift Shop', text: 'The till is open and the goblin is on break.', n: 2 },
     { kind: 'quiet', name: 'Suspiciously Empty Hall', text: 'It really is just empty. There is a chest.', n: 2 },
     { kind: 'quiet', heal: 2, name: 'Snack Nook', text: 'Crumbs, a kettle and an unguarded sack.', n: 1 },
     { kind: 'shrine', name: 'Shrine of Small Mercies', text: 'A kindly statue pats you on the head.', n: 1 },
-    { kind: 'fork', pack: 'fun', name: 'Fork in the Corridor', text: 'Look at the next two doors and open one of them. The other goes to the bottom of the deck.', n: 1 }
+    { kind: 'fork', pack: 'fun', name: 'Fork in the Corridor', text: 'Look at the next two doors and open one of them. The other goes to the bottom of the deck.', n: 1 },
+    { kind: 'staff', name: 'Staff Room', text: 'A kettle, mismatched mugs, and somebody\'s lunch with a name on it. Rest here and get all your hearts back, or go through the cupboards for a loot card.', n: 0, nm: 0 },
+    { kind: 'well', name: 'Wishing Well', text: 'Throw in a coin and roll the die: 1 or 2, nothing; 3, 4 or 5, a loot card; 6, a level. Or just drink and get 1 heart back.', n: 0, nm: 0 }
   ];
+  // Every door card has two counts, both set in the owner's page: n, copies in the ordinary door deck (reshuffled whenever it runs out), and
+  // nm, copies in the deck of "A shorter dungeon" (never reshuffled; the secret boss waits behind its last door). As shipped that deck is one
+  // of each card less one trap: 30 cards. The Staff Room and the Wishing Well start in neither deck.
+  for (const c of MONSTERS.concat(ROOMS)) if (c.nm == null) c.nm = 1;
   // gear may carry: only (wearable only by these), not (never by these), fav (extra bonus for these).
   // The keys are profession, class or race keys.
   const G = (name, slot, hands, bonus, gold, text, n, x) => Object.assign({ kind: 'gear', name, slot, hands, bonus, gold, text, cost: 1, n: n || 1 }, x);
@@ -1127,6 +1155,8 @@
     'Suspiciously Empty Hall': ['Şüpheli Derecede Boş Salon', 'Gerçekten bomboş. Bir de sandık var.'],
     'Snack Nook': ['Atıştırma Köşesi', 'Kırıntılar, bir çaydanlık ve başında kimse olmayan bir çuval.'],
     'Shrine of Small Mercies': ['Küçük Lütuflar Türbesi', 'Sevecen bir heykel başını okşuyor.'],
+    'Staff Room': ['Personel Odası', 'Bir çaydanlık, takımı bozuk kupalar ve üstünde isim yazan bir öğle yemeği. Burada dinlenip bütün kalplerini geri al ya da dolapları karıştırıp bir ganimet kartı bul.'],
+    'Wishing Well': ['Dilek Kuyusu', 'Bir para at ve zar at: 1 ya da 2 gelirse hiçbir şey; 3, 4 ya da 5 gelirse bir ganimet kartı; 6 gelirse bir seviye. Ya da yalnızca su iç ve 1 kalp geri al.'],
     'Colander of Insight': ['Sezgi Süzgeci', 'Düşünceler içeride kalır. Makarna suyu süzülür.'],
     'Helm of Loud Confidence': ['Gürültülü Özgüven Miğferi', 'Sorgucu var. Sorgucunun da sorgucu var.'],
     'Helmet with Horns': ['Boynuzlu Miğfer', 'Boynuzlar taşıyıcı.'],
@@ -1276,7 +1306,7 @@
     'Sat on It': 'Üstüne Oturdu', 'gold still in their pocket: {}': 'cebinde kalan altın: {}', 'Frequent Faller': 'Sık Düşen Yolcu', 'times knocked out or dead: {}': 'bayıldığı ya da öldüğü sefer: {}',
     'Glove Slapper': 'Eldiven Fırlatan', 'duels started: {}': 'başlattığı düello: {}', 'Sensible Footwear': 'Makul Ayakkabı', 'finished the game in Socks with Sandals': 'oyunu Çorap Üstü Sandaletle bitirdi', 'The {} was not beaten: it grows by 1 for good and stomps off into the dark.': '{0} yenilmedi: kalıcı olarak 1 büyüdü ve karanlığa doğru yürüyüp gitti.', 'The plain game': 'Yalın oyun', 'Pack 1: Crown and Duels': 'Paket 1: Taç ve Düellolar', 'Pack 2: Secret Goals': 'Paket 2: Gizli Hedefler', 'Pack 3: Know Your Monster': 'Paket 3: Canavarını Tanı',
     'Pack 4: Brass and Candlelight': 'Paket 4: Pirinç ve Mum Işığı', 'Pack 5: More Cards': 'Paket 5: Daha Çok Kart', 'A shorter dungeon': 'Daha kısa bir zindan',
-    'The door deck has 30 cards and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.': 'Kapı destesinde 30 kart vardır ve yeniden karılmaz. Son kapı açıldığında ne olacağını kendin göreceksin. Kapalıyken deste tamdır ve bittikçe yeniden karılır.',
+    'The door deck is short and is not reshuffled. What happens when the last door has been opened is for you to find out. Off: the full door deck, reshuffled whenever it runs out.': 'Kapı destesi kısadır ve yeniden karılmaz. Son kapı açıldığında ne olacağını kendin göreceksin. Kapalıyken deste tamdır ve bittikçe yeniden karılır.',
     'There is no door left to open. Behind where it should be: a long table, a great many chairs, and at the head of it the Brass Chairman. The meeting is called to order.': 'Açılacak kapı kalmadı. Olması gereken yerde uzun bir masa, pek çok sandalye ve masanın başında Pirinç Başkan var. Toplantı açılmıştır.',
     'He asks two things of everyone. What do you bring? And whom do you find unworthy?': 'Herkese iki şey soruyor. Ne getirdin? Peki kimi layık görmüyorsun?',
     '{} brings {}: worth {} gold.': '{0} şunu getirdi: {1}. Değeri {2} altın.', 'their gold': 'altını', 'their gold and their whole hand': 'altını ve bütün eli', 'their gold, their hand, their backpack and an item they wore': 'altını, eli, çantası ve kuşandığı bir eşya',
@@ -1296,6 +1326,16 @@
     'Pack: Brass and Candlelight': 'Paket: Pirinç ve Mum Işığı', 'One monster and three items: the Golem of the Unfinished Blueprint, a torch, a compass and square, and a ring. Off: they are taken out of the decks.': 'Bir canavar ve üç eşya: Bitmemiş Planın Golemi, bir meşale, bir pergel ile gönye ve bir yüzük. Kapalıyken destelerden çıkarılırlar.',
     'Pack: Heirlooms': 'Paket: Yadigârlar', 'Three items that are weak in a fight and worth a lot of gold: Solid Gold Trowel, Ceremonial Sash and Founder\'s Portrait. Off: they are taken out of the loot deck.': 'Dövüşte zayıf ama çok altın eden üç eşya: Som Altın Mala, Tören Kuşağı ve Kurucunun Portresi. Kapalıyken ganimet destesinden çıkarılırlar.',
     'Buy a level, {} gold': 'Seviye al, {0} altın', 'The dice decide who goes first: {}.': 'İlk kimin oynayacağına zar karar verdi: {0}.', 'Who goes first?': 'İlk kim oynayacak?',
+    '{} finds the {}, puts the kettle on and rests: fully healed.': '{0} bir yer buldu: {1}. Çayı koyup dinlendi: tamamen iyileşti.',
+    '{} finds the {} and goes through the cupboards: {}.': '{0} bir yer buldu: {1}. Dolapları karıştırdı: {2}.',
+    '{} finds the {} and drinks from the bucket: 1 heart back.': '{0} bir yer buldu: {1}. Kovadan su içti: 1 kalp geri geldi.',
+    '{} throws {} gold into the {} and rolls a {}. Plop. Nothing happens.': '{0} şuraya {1} altın attı: {2}. Zar {3} geldi. Cup. Hiçbir şey olmadı.',
+    '{} throws {} gold into the {} and rolls a {}: the bucket comes up with a loot card.': '{0} şuraya {1} altın attı: {2}. Zar {3} geldi: kova bir ganimet kartıyla çıktı.',
+    '{} throws {} gold into the {} and rolls a 6: the wish comes true. Up 1 level.': '{0} şuraya {1} altın attı: {2}. Zar 6 geldi: dilek tuttu. 1 seviye atladı.',
+    'Rest: all hearts back': 'Dinlen: bütün kalpler geri gelir', 'Search: {}': 'Ara: {0}', 'Throw in {} gold and roll': '{0} altın at ve zar at', 'Just drink: 1 heart back': 'Yalnızca su iç: 1 kalp geri gelir',
+    'Heal fully, or take 1 loot card': 'Tamamen iyileş ya da 1 ganimet kartı al', 'Pay {} gold and roll, or heal 1 heart': '{0} altın öde ve zar at ya da 1 kalp iyileş',
+    '<h2>{}, the staff room is empty</h2><p>Rest and get all your hearts back, or search the cupboards for loot. Not both. You have <b>{}</b>.</p>{}': '<h2>{0}, personel odası boş</h2><p>Dinlenip bütün kalplerini geri al ya da dolaplarda ganimet ara. İkisi birden olmaz. Şu an <b>{1}</b> var.</p>{2}',
+    '<h2>{}, make a wish?</h2><p>Throw in {} gold and roll the die: 1 or 2, nothing; 3, 4 or 5, a loot card; 6, a level. Or just drink. You have <b>{} gold</b>.</p>{}': '<h2>{0}, dilek tutacak mısın?</h2><p>{1} altın at ve zar at: 1 ya da 2 gelirse hiçbir şey; 3, 4 ya da 5 gelirse bir ganimet kartı; 6 gelirse bir seviye. Ya da yalnızca su iç. <b>{2} altının</b> var.</p>{3}',
     'Everyone rolls a die. The highest roll goes first; ties roll again.': 'Herkes bir zar atar. En yüksek atan ilk oynar; eşit atanlar yeniden atar.', 'Into the dungeon': 'Zindana',
     'Find the other sock': 'Çorabın tekini bul', '{} plays {} and takes the {} off {}\'s feet{}.': '{0}, {1} oynadı ve {3:gen} ayağından {2} kartını aldı{4}.',
     '{} plays {} and pulls the {} out of the loot deck{}.': '{0}, {1} oynadı ve ganimet destesinden {2} kartını çekti{3}.', '{} plays {}, but the socks are nowhere to be found: a loot card instead{}.': '{0}, {1} oynadı ama çoraplar ortada yok: onun yerine bir ganimet kartı{2}.',
@@ -1631,7 +1671,7 @@
     $('#cardlist').innerHTML = cardListHTML();
   }
 
-  const build = (list, short) => { const d = []; for (const c of list) for (let i = 0; i < (short === 1 ? 1 : short ? c.n2 || 1 : c.n == null ? 1 : c.n); i++) d.push(c); return shuffle(d); };   // short: the 33-card door deck, one of each card and two of the four easiest
+  const build = (list, f) => { const d = []; for (const c of list) for (let i = 0; i < (c[f || 'n'] == null ? 1 : c[f || 'n']); i++) d.push(c); return shuffle(d); };   // short: the 33-card door deck, one of each card and two of the four easiest
   const dmgOf = lvl => (lvl <= 3 ? 1 : lvl <= 8 ? 2 : 3) + danger().dmg;   // lvl is the printed level; the difficulty adds to the damage
   // Matchups (house rule "match"): one line per monster, stronger or weaker against some professions, classes, races or gear.
   // f gives the change to the monster's level for the player fighting it; the two texts are what the card says.
@@ -1671,8 +1711,7 @@
     if (S.doors.length) return;
     if (meetOn() && S.doorsBuilt && !S.meeting) return;   // the last door has been opened: nothing more until the meeting
     const first = !S.doorsBuilt;
-    S.doorsBuilt = true; S.doors = build(MONSTERS.filter(m => shallow(m) && inPack(m)).map(asDoor).concat(ROOMS.filter(inPack)), meetOn() && first ? (TUNE.deck === 28 ? 1 : 2) : 0); S.doors.forEach(grow);
-    if (meetOn() && first && TUNE.deck === 28) S.doors.splice(S.doors.findIndex(c => c.kind === 'trap'), 1);   // 28: one of each card, less one trap
+    S.doorsBuilt = true; S.doors = build(MONSTERS.filter(m => shallow(m) && inPack(m)).map(asDoor).concat(ROOMS.filter(inPack)), meetOn() && first ? 'nm' : 'n'); S.doors.forEach(grow);
   }
   // The Brass Chairman asks two things of everyone: what do you bring, and whom do you find unworthy? What is brought is lost.
   // The offering of whoever is named most counts half. The biggest offering rises 2 levels, the smallest drops 1 (never to the
@@ -1711,8 +1750,9 @@
   }
   function openDeep() {
     if (S.deep || !RULES.deep || !S.players.some(q => q.level >= CROWN_LEVEL)) return;
-    const big = MONSTERS.filter(m => m.lvl >= DEEP);
+    const big = build(MONSTERS.filter(m => m.lvl >= DEEP && inPack(m)), meetOn() && !S.meeting ? 'nm' : 'n');
     S.deep = true;
+    if (!big.length) return;
     for (const m of big) S.doors.splice(rnd(S.doors.length + 1), 0, asDoor(m));
     say(tl`The deep dungeon opens: the ${big.length} biggest monsters are shuffled into the door deck.`); scene('deep-wakes');
   }
@@ -2182,6 +2222,8 @@
     }
     if (kind === 'helpAccept') { add('accept', tx('Deal')); add('decline', tx('No deal'), null, 'ghost'); return o; }
     if (kind === 'recap') { add('ok', tx('Next turn')); return o; }
+    if (kind === 'staff') { add('rest', tx('Rest: all hearts back')); add('search', tl`Search: ${plural(1 + (trait(p, 'mole') ? 1 : 0), 'loot card')}`); return o; }
+    if (kind === 'well') { add('throw', tl`Throw in ${WELL_GOLD} gold and roll`); add('drink', tx('Just drink: 1 heart back'), null, 'ghost'); return o; }
     if (kind === 'shop') { add('buy', tl`Buy a second loot card, ${SHOP_GOLD} gold`); add('no', tx('No thanks'), null, 'ghost'); return o; }
     if (kind === 'reactRun') {
       const me = i === F.who;   // the runner may only load the die in their own favour
@@ -2550,6 +2592,20 @@
         S.drawn = (S.drawn || 0) + 1; await door(i, two[k]);
       }
     }
+    else if (c.kind === 'staff') {   // Staff Room: rest, or search
+      if ((await ask(i, 'staff')) === 'rest') { heal(p, 99); say(tl`${p.name} finds the ${c.name}, puts the kettle on and rests: fully healed.`); }
+      else { const n = 1 + (trait(p, 'mole') ? 1 : 0); give(p, n); say(tl`${p.name} finds the ${c.name} and goes through the cupboards: ${plural(n, 'loot card')}.`); bark(i, 'lootFind', false, 0.3); }
+    }
+    else if (c.kind === 'well') {   // Wishing Well: a coin and a die, or a drink
+      if (p.gold < WELL_GOLD || (await ask(i, 'well')) === 'drink') { heal(p, 1); say(tl`${p.name} finds the ${c.name} and drinks from the bucket: 1 heart back.`); }
+      else {
+        const roll = 1 + rnd(6); p.gold -= WELL_GOLD;
+        fx('dice', { roll, shown: String(roll), ok: roll > 2, plain: true, by: i });
+        if (roll <= 2) say(tl`${p.name} throws ${WELL_GOLD} gold into the ${c.name} and rolls a ${roll}. Plop. Nothing happens.`);
+        else if (roll < 6 || p.level >= TOP() - 1) { give(p, 1); say(tl`${p.name} throws ${WELL_GOLD} gold into the ${c.name} and rolls a ${roll}: the bucket comes up with a loot card.`); }
+        else { p.level++; say(tl`${p.name} throws ${WELL_GOLD} gold into the ${c.name} and rolls a 6: the wish comes true. Up 1 level.`); }
+      }
+    }
     else if (c.kind === 'trap') {
       const safe = p.gear.some(g => g.notrap);   // Just a Ladder: you climb over it
       say(safe ? tl`${p.name} kicks open the door. Trap! ${c.name}: no heart lost on a ladder, ${applyBad(p, c.bad)}.` : tl`${p.name} kicks open the door. Trap! ${c.name}: 1 heart lost, ${applyBad(p, c.bad)}.`);
@@ -2863,7 +2919,7 @@
     if (kind === 'offer') { const top = Math.max(...S.players.map(q => q.level)); return 'offer:' + Math.max(0, (p.level < top ? 2 : 1) - (rnd(5) === 0 ? 1 : 0)); }   // whoever is behind brings everything
     if (kind === 'unworthy') return 'name:' + after(i).slice().sort((a, b) => P(b).level - P(a).level || power(P(b)) - power(P(a)))[0];
     if (kind === 'fork') {   // a room first, then a monster it can beat, then a trap, then anything else
-      const score = c => c.kind === 'quiet' || c.kind === 'shrine' ? 5 : c.kind === 'fork' ? 4 : c.kind === 'monster' ? (c.lvl + matchMod(c, p) <= power(p, 'monster') - (c.nolevel ? p.level : 0) ? 6 + c.up : 0) : 1;
+      const score = c => c.kind === 'quiet' || c.kind === 'shrine' || c.kind === 'staff' || c.kind === 'well' ? 5 : c.kind === 'fork' ? 4 : c.kind === 'monster' ? (c.lvl + matchMod(c, p) <= power(p, 'monster') - (c.nolevel ? p.level : 0) ? 6 + c.up : 0) : 1;
       return 'pick:' + (score(ctx.cards[1]) > score(ctx.cards[0]) ? 1 : 0);
     }
     if (kind === 'passcard') return 'give:' + p.hand.slice().sort((a, b) => keepValue(p, a) - keepValue(p, b))[0].id;
@@ -2881,6 +2937,8 @@
     if (kind === 'discard' || kind === 'lose') return (kind === 'lose' ? 'discard:' : 'sell:') + p.hand.slice().sort((a, b) => keepValue(p, a) - keepValue(p, b))[0].id;
     if (kind === 'helpAccept') return 'accept';
     if (kind === 'shop') return p.gold >= 2 * SHOP_GOLD ? 'buy' : 'no';
+    if (kind === 'staff') return p.hearts <= maxHearts(p) - 2 ? 'rest' : 'search';
+    if (kind === 'well') return p.hearts >= maxHearts(p) || p.gold >= 3 * WELL_GOLD ? 'throw' : 'drink';
     if (kind === 'reactRun') {
       const A = P(F.who), mod = runMod(A) + F.trip;   // the roll needs 5 or more after this
       if (i === F.who) return mod < 4 && (o = find('die:')) ? o.a : 'pass';
@@ -3252,7 +3310,7 @@
   const look = p => ({ prof: p.prof, cls: p.cls && p.cls.key, race: p.race && p.race.key });
   /* painted pictures: rascals-art/web/<group>/<id>.webp, named after the card's English name.
      Only the groups below are loaded; a picture that is missing falls back to the code drawing. */
-  const PIC_KINDS = { monster: 'monster', gear: 'gear', boost: 'oneshot', trap: 'room', quiet: 'room', shrine: 'room' };   // card kind -> picture folder
+  const PIC_KINDS = { monster: 'monster', gear: 'gear', boost: 'oneshot', trap: 'room', quiet: 'room', shrine: 'room', fork: 'room', staff: 'room', well: 'room' };   // card kind -> picture folder
   const PIC_LOOT = new Set(['nope', 'flip', 'hex', 'level', 'smoke', 'heal', 'spark', 'trip']);
   const picGroup = c => c.ud ? 'underdog' : c.kind === 'trait' ? (c.slot === 'cls' ? 'class' : 'race') : PIC_KINDS[c.kind] || (TRICKS.has(c.kind) ? 'trick' : PIC_LOOT.has(c.kind) ? 'loot' : null);
   const PIC_SKIP = new Set([]);   // '<group>/<id>' of any picture to hold back, e.g. while it is being redrawn
@@ -3316,7 +3374,7 @@
   for (const id of TOKEN_IDS) { const im = new Image(); im.onerror = () => { UI_ART.delete('token/' + id); tokArt(); }; im.src = `rascals-art/web/token/${id}.webp`; PIC_KEEP.push(im); }
   tokArt();
   /* card type markers: rascals-art/web/type/<id>.webp, a small picture on a paper chip at the left of a card's band */
-  const TYPE_OF = { monster: 'monster', trap: 'trap', quiet: 'quiet-room', shrine: 'lucky-find', fork: 'quiet-room', boost: 'one-shot', nope: 'reaction', trip: 'reaction', flip: 'reaction', stage: 'reaction', die: 'reaction', hex: 'hex', level: 'level-up', heal: 'healing', spark: 'energy', smoke: 'escape' };
+  const TYPE_OF = { monster: 'monster', trap: 'trap', quiet: 'quiet-room', shrine: 'lucky-find', fork: 'quiet-room', staff: 'quiet-room', well: 'lucky-find', boost: 'one-shot', nope: 'reaction', trip: 'reaction', flip: 'reaction', stage: 'reaction', die: 'reaction', hex: 'hex', level: 'level-up', heal: 'healing', spark: 'energy', smoke: 'escape' };
   for (const id of TYPE_IDS) { const im = new Image(); im.onerror = () => UI_ART.delete('type/' + id); im.src = `rascals-art/web/type/${id}.webp`; PIC_KEEP.push(im); }
   function typeMark(c) {
     const id = c.ud ? 'underdog' : c.kind === 'gear' ? (c.slot === 'hand' ? (c.hands === 2 ? 'gear-two-hands' : 'gear-one-hand') : 'gear-' + c.slot) : c.kind === 'trait' ? (c.slot === 'cls' ? 'class' : 'race') : TYPE_OF[c.kind] || (TRICKS.has(c.kind) ? 'trick' : null);
@@ -3331,6 +3389,7 @@
      which is set only while every one of them has loaded; ui() gives a single piece as a picture, or nothing. */
   const UI_KEYS = ['logo', 'corner', 'divider', 'ribbon', 'speech-bubble', 'deck-slot', 'seat-ready', 'trophy', 'empty-hand', 'thinking', 'backdrop-start', 'backdrop-win', 'btn-settings', 'btn-sound-on', 'btn-sound-off', 'btn-pause', 'btn-play', 'btn-rematch'].map(t => 'ui/' + t).concat(['felt', 'paper', 'wood', 'panel'].map(t => 'texture/' + t));
   const uiArt = () => document.documentElement.classList.toggle('uiart', UI_KEYS.every(k => UI_ART.has(k)));
+  { let left = 9; for (const t of ['bg', 'row', 'corner', 'divider', 'close', 'switch-on', 'switch-off', 'choice-left', 'choice-right']) { const im = new Image(); im.onload = () => { if (!--left) document.documentElement.classList.add('optsart'); }; im.src = `rascals-art/web/ui/opts-${t}.webp`; PIC_KEEP.push(im); } }   // the Options sheet's own nine pieces
   const ui = (id, cls) => UI_ART.has('ui/' + id) ? `<img class="${cls || id}" src="rascals-art/web/ui/${id}.webp" alt="" decoding="sync" draggable="false">` : '';
   const TITLE = document.querySelector('h1'), TITLE_TEXT = TITLE.textContent;
   const showLogo = () => { const on = UI_ART.has('ui/logo'); TITLE.classList.toggle('logo', on); if (on) TITLE.innerHTML = `<img src="rascals-art/web/ui/logo.webp" alt="Rascals &amp; Relics" draggable="false"><span>Table Brawl</span>`; else TITLE.textContent = TITLE_TEXT; };
@@ -3677,10 +3736,10 @@
 
   // ---------- rendering ----------
   const btn = (a, label, cls) => `<button type="button" data-act="${a}"${cls ? ` class="${cls}"` : ''}>${label}</button>`;
-  const KIND = { trap: 'Trap', quiet: 'Quiet room', shrine: 'Lucky find', boost: 'One-shot, any fight', nope: 'Reaction', trip: 'Reaction', hex: 'Hex', level: 'Level up', smoke: 'Escape', heal: 'Healing', spark: 'Energy', draw: 'Windfall', flip: 'Reaction', armor: 'Protection',
+  const KIND = { trap: 'Trap', quiet: 'Quiet room', shrine: 'Lucky find', fork: 'Quiet room', staff: 'Quiet room', well: 'Lucky find', boost: 'One-shot, any fight', nope: 'Reaction', trip: 'Reaction', hex: 'Hex', level: 'Level up', smoke: 'Escape', heal: 'Healing', spark: 'Energy', draw: 'Windfall', flip: 'Reaction', armor: 'Protection',
     swap: 'One-shot, your fight', double: 'One-shot, monster fight', mirror: 'One-shot, any fight', butter: 'One-shot, any fight', stage: 'Reaction, helped fight', die: 'Reaction, any escape', decoy: 'One-shot, monster fight', bribe: 'One-shot, your fight', group: 'One-shot, any fight', snatch: 'Theft, your turn' };
   const SLOT = { head: 'Head', body: 'Body', feet: 'Feet' };
-  const KIND_TR = { trap: 'Tuzak', quiet: 'Sakin oda', shrine: 'Şanslı buluş', boost: 'Tek kullanımlık, her dövüş', nope: 'Tepki', trip: 'Tepki', hex: 'Lanet', level: 'Seviye atlama', smoke: 'Kaçış', heal: 'İyileşme', spark: 'Enerji', draw: 'Beklenmedik kazanç', flip: 'Tepki', armor: 'Koruma',
+  const KIND_TR = { trap: 'Tuzak', quiet: 'Sakin oda', shrine: 'Şanslı buluş', fork: 'Sakin oda', staff: 'Sakin oda', well: 'Şanslı buluş', boost: 'Tek kullanımlık, her dövüş', nope: 'Tepki', trip: 'Tepki', hex: 'Lanet', level: 'Seviye atlama', smoke: 'Kaçış', heal: 'İyileşme', spark: 'Enerji', draw: 'Beklenmedik kazanç', flip: 'Tepki', armor: 'Koruma',
     swap: 'Tek kullanımlık, kendi dövüşün', double: 'Tek kullanımlık, canavar dövüşü', mirror: 'Tek kullanımlık, her dövüş', butter: 'Tek kullanımlık, her dövüş', stage: 'Tepki, yardımlı dövüş', die: 'Tepki, her kaçış', decoy: 'Tek kullanımlık, canavar dövüşü', bribe: 'Tek kullanımlık, kendi dövüşün', group: 'Tek kullanımlık, her dövüş', snatch: 'Hırsızlık, kendi turun' };
   const SLOT_TR = { head: 'Baş', body: 'Gövde', feet: 'Ayak' };
   const kindName = k => (LANG === 'tr' ? KIND_TR : KIND)[k] || '', slotName = k => (LANG === 'tr' ? SLOT_TR : SLOT)[k];
@@ -3696,6 +3755,8 @@
     } else if (c.kind === 'trap') foot = tl`Lose 1 heart, ${badText(c.bad)}`;
     else if (c.kind === 'quiet') foot = tl`Take 1 loot card, heal ${plural(c.heal || 1, 'heart')}`;
     else if (c.kind === 'shrine') foot = tx('Go up 1 level, heal fully');
+    else if (c.kind === 'staff') foot = tx('Heal fully, or take 1 loot card');
+    else if (c.kind === 'well') foot = tl`Pay ${WELL_GOLD} gold and roll, or heal 1 heart`;
     else {
       if (c.kind === 'gear') {
         band = c.slot === 'hand' ? (c.hands === 2 ? tx('Two hands') : tx('One hand')) : slotName(c.slot);
@@ -3820,6 +3881,8 @@
       case 'helpOffer': return tl`<h2>${P(F.who).name} asks ${p.name} for help</h2>${fightHTML(F)}<p>Your power of <b>${power(p, 'monster')}</b> would be added to their side. They would gain ${plural(F.m.up, 'level')} and ${plural(F.m.tr, 'loot card')}. Your price comes out of that loot, and they keep the rest. Name your price.</p>${row}`;
       case 'helpAccept': return tl`<h2>${P(pr.ctx.t).name} will help ${PRICE(pr.ctx.price)}</h2>${fightHTML(F)}<p>${p.name}, their power of <b>${power(P(pr.ctx.t), 'monster')}</b> joins your side if you agree.</p>${row}`;
       case 'takeGear': return tl`<h2>${p.name} wins the duel</h2><p>Take one piece of gear from ${P(pr.ctx.from).name}. It goes to your hand.</p>${row}`;
+      case 'staff': return tl`<h2>${p.name}, the staff room is empty</h2><p>Rest and get all your hearts back, or search the cupboards for loot. Not both. You have <b>${plural(p.hearts, 'heart')}</b>.</p>${row}`;
+      case 'well': return tl`<h2>${p.name}, make a wish?</h2><p>Throw in ${WELL_GOLD} gold and roll the die: 1 or 2, nothing; 3, 4 or 5, a loot card; 6, a level. Or just drink. You have <b>${p.gold} gold</b>.</p>${row}`;
       case 'shop': return tl`<h2>${p.name}, the till is open</h2><p>Nobody is watching the gift shop. Leave ${SHOP_GOLD} gold and take a second loot card? You have <b>${p.gold} gold</b>.</p>${row}`;
       case 'offer': return tl`<h2>${p.name}, what do you bring?</h2><p>The Brass Chairman waits. Whatever you bring is gone for good. The biggest offering rises 2 levels and the smallest drops 1, and nobody sees yours until everyone has chosen.</p>${row}`;
       case 'unworthy': return tl`<h2>${p.name}, whom do you find unworthy?</h2><p>Name one rival. The offering of whoever is named most counts only half.</p>${row}`;
@@ -3955,8 +4018,8 @@
   const FOLD_OPEN = {};   // display only: which sections are open, kept so a section does not fold shut each time something in it is switched
   document.querySelector('#setup').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.fold; if (k) FOLD_OPEN[k] = e.target.open; }, true);
   function cardListHTML() {
-    const total = l => l.reduce((s, c) => s + (c.n || 1), 0);
-    const grid = (title, list) => `<h3>${title} (${plural(total(list), 'card')})</h3><div class="hand">${list.map(c => cardHTML(c, `<span class="note">${tl`${c.n || 1} in the deck`}</span>`)).join('')}</div>`;
+    const cnt = c => { const f = c.nm != null && meetOn() ? 'nm' : 'n'; return c[f] == null ? 1 : c[f]; }, total = l => l.reduce((s, c) => s + cnt(c), 0);
+    const grid = (title, list0) => { const list = list0.filter(c => cnt(c) > 0); return `<h3>${title} (${plural(total(list), 'card')})</h3><div class="hand">${list.map(c => cardHTML(c, `<span class="note">${tl`${cnt(c)} in the deck`}</span>`)).join('')}</div>`; };
     const kinds = (list, ...k) => list.filter(c => k.includes(c.kind) && inPack(c));
     return grid(tx('Door deck: monsters'), MONSTERS.filter(inPack).map(asDoor)) +   // shown as the chosen difficulty makes them
       grid(tx('Door deck: traps and rooms'), ROOMS.filter(inPack)) +
@@ -3989,7 +4052,7 @@
     if ($('#sheet').open && !$('#pane-opts').hidden) $('#sheettitle').innerHTML = tx('Options');   // the language may just have changed
     const langOk = !S || !NET.role;   // in an online game the texts are shared with other devices, so the language stays until it is over
     $('#optsbox').innerHTML = '<div class="optlist">' +
-      (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
+      (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'voice']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
       sec(tx('Screen'), rows(['fx', 'scenes', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
@@ -4184,6 +4247,7 @@
       if (m.game !== NET.game) { GEN++; fxReset(); if (SHEET) sheet(''); }   // a new game on the same room
       NET.game = m.game; NET.seq = m.seq; NET.lobby = NET.lobby || { seats: [] };
       S = s;
+      if (s.seatRoll && NET.rollSeen !== m.game) { NET.rollSeen = m.game; seatShow(s.seatRoll, GEN).catch(() => { /* a new game began */ }); }
       const pr = s.prompt;
       if (other && pr && pr.i === s.viewer) {
         try { const by = {}; for (const o of legal(pr.i, pr.kind, pr.ctx)) by[o.a] = o.label; for (const o of pr.opts) if (by[o.a] != null) o.label = by[o.a]; } catch (e) { /* keep the host's wording */ }
@@ -4248,7 +4312,7 @@
   // Beyond the rules, the owner may set: the options a device starts with and which folds players see, how many copies of
   // each card are in the decks (0 takes a card out), a monster's level, an item's bonus and sale price, and what each skill
   // costs in energy. Only numbers the cards show from their own fields are offered, so no card text can go out of date.
-  const ADM_LISTS = { M: MONSTERS, R: ROOMS, L: LOOT, U: UNDERDOG }, ADM_FIELDS = { n: [0, 6, 1], lvl: [1, 20, 1], bonus: [0, 9, 1], gold: [0, 900, 100] };
+  const ADM_LISTS = { M: MONSTERS, R: ROOMS, L: LOOT, U: UNDERDOG }, ADM_FIELDS = { n: [0, 12, 1], nm: [0, 12, 1], lvl: [1, 20, 1], bonus: [0, 9, 1], gold: [0, 900, 100] };
   const ORIG = new Map(), cardKey = c => c.en ? c.en[0] : c.name, clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
@@ -4332,7 +4396,8 @@
     else if (x === 'card') {
       const [lk, idx, f, by] = y.split('.'), c = ADM_LISTS[lk][Number(idx)], z = ORIG.get(c), [lo, hi, step] = ADM_FIELDS[f];
       const v = clampN(admVal(d, c, f) + Number(by) * step, lo, hi), g = admGroups.find(q => q[0] === lk && q[2](c));
-      if (f === 'n' && v === 0 && ADM_LISTS[lk].filter(q => g[2](q) && q !== c && admVal(d, q, 'n') > 0).length < g[3]) ADM.msg = A('At least ' + g[3] + ' cards of this kind must stay in the game.', 'Bu türden en az ' + g[3] + ' kart oyunda kalmalı.');
+      if (f === 'nm' && Number(by) < 0 && MONSTERS.concat(ROOMS).reduce((n, q) => n + (q === c ? v : admVal(d, q, 'nm')), 0) < 8) ADM.msg = A('The secret boss deck needs at least 8 cards.', 'Gizli patron destesinde en az 8 kart olmalı.');
+      else if (f === 'n' && v === 0 && ADM_LISTS[lk].filter(q => g[2](q) && q !== c && admVal(d, q, 'n') > 0).length < g[3]) ADM.msg = A('At least ' + g[3] + ' cards of this kind must stay in the game.', 'Bu türden en az ' + g[3] + ' kart oyunda kalmalı.');
       else { const k = cardKey(c), t = d.cards[k] = d.cards[k] || {}; if (v === z[f]) delete t[f]; else t[f] = v; if (!Object.keys(t).length) delete d.cards[k]; }
     }
     else if (x === 'skill') {
@@ -4386,13 +4451,16 @@
       PACKS.map(([k, en, tr, ten, ttr, list]) => rowOf(A(en, tr), A(ten, ttr) + ' <i>' + list.map(q => tx(RULE_DEFS.find(r => r.k === q).name)).join(', ') + '</i>', packCh(k), pair('adm:pon:' + k, d.packs[k].on ? tx('On') : tx('Off'), d.packs[k].on, 'adm:phide:' + k, d.packs[k].hide))).join('') +
       RULE_GROUPS.map(([g, title]) => `<h4>${tx(title)}</h4>` + RULE_DEFS.filter(r => r.g === g).map(ruleRow).join('')).join('') + '</div>';
     // cards
-    const FL = { n: A('In the deck', 'Destede'), lvl: A('Strength', 'Güç'), bonus: A('Bonus', 'Bonus'), gold: A('Sells for', 'Satış') };
+    const FL = { n: A('In the deck', 'Destede'), nm: A('Secret boss deck', 'Gizli patron destesi'), lvl: A('Strength', 'Güç'), bonus: A('Bonus', 'Bonus'), gold: A('Sells for', 'Satış') };
     const GT = { 'Monsters': 'Canavarlar', 'Traps and rooms': 'Tuzaklar ve odalar', 'Gear': 'Eşyalar', 'One-shots and other loot': 'Tek kullanımlıklar ve diğer ganimet', 'Underdog cards': 'Mazlum kartları' };
-    const dz = DANGER[d.danger];
+    const dz = DANGER[d.danger], doorN = f => MONSTERS.concat(ROOMS).reduce((n, c) => n + admVal(d, c, f), 0);
     const cardRow = (lk, c) => { const z = ORIG.get(c), idx = ADM_LISTS[lk].indexOf(c), off = admVal(d, c, 'n') === 0, lv = z.lvl != null ? admVal(d, c, 'lvl') : null;
-      const note = off ? A('Out of the game.', 'Oyun dışı.') : lv != null && dz.lvl(lv) ? A('In a fight on ' + tx(dz.name) + ': ' + (lv + dz.lvl(lv)) + '.', tx(dz.name) + ' zorlukta dövüşte: ' + (lv + dz.lvl(lv)) + '.') : '';
-      return rowOf(c.name, (note ? `<b>${note}</b> ` : '') + (c.text || ''), !!d.cards[cardKey(c)], Object.keys(z).map(f => step(FL[f], (f === 'bonus' ? '+' : '') + admVal(d, c, f), `adm:card:${lk}.${idx}.${f}`)).join(''), off ? ' na' : '', String(c.name).toLocaleLowerCase(LANG)); };
+      const door = z.nm != null, both = door && off && admVal(d, c, 'nm') === 0;
+      const note = both || (off && !door) ? A('Out of the game.', 'Oyun dışı.') : lv != null && dz.lvl(lv) ? A('In a fight on ' + tx(dz.name) + ': ' + (lv + dz.lvl(lv)) + '.', tx(dz.name) + ' zorlukta dövüşte: ' + (lv + dz.lvl(lv)) + '.') : '';
+      return rowOf(c.name, (note ? `<b>${note}</b> ` : '') + (c.text || ''), !!d.cards[cardKey(c)], Object.keys(z).map(f => step(f === 'n' && door ? A('Normal deck', 'Normal deste') : FL[f], (f === 'bonus' ? '+' : '') + admVal(d, c, f), `adm:card:${lk}.${idx}.${f}`)).join(''), (door ? both : off) ? ' na' : '', String(c.name).toLocaleLowerCase(LANG)); };
     const cardBody = `<p>${A('Pick a kind, or type a name to search all cards. "In the deck" 0 takes a card out of the game. A monster\'s strength is the number a player\'s power must beat; the difficulty adds to it. Changes here were not balance-tested.', 'Bir tür seç ya da bütün kartlarda aramak için bir ad yaz. "Destede" 0 olursa kart oyundan çıkar. Canavarın gücü, oyuncunun gücünün geçmesi gereken sayıdır; zorluk buna ekleme yapar. Buradaki değişikliklerin dengesi sınanmadı.')}</p>` +
+      `<p>${A('Monsters, traps and rooms have two numbers. <b>Normal deck</b>: copies in the ordinary door deck, which is reshuffled whenever it runs out. <b>Secret boss deck</b>: copies in the deck of "A shorter dungeon", which is never reshuffled; the boss waits behind its last door. Set a number to 0 to leave a card out of that deck, or raise it to repeat the card.', 'Canavarların, tuzakların ve odaların iki sayısı vardır. <b>Normal deste</b>: bittikçe yeniden karılan olağan kapı destesindeki kopya sayısı. <b>Gizli patron destesi</b>: "Daha kısa bir zindan" destesindeki kopya sayısı; bu deste yeniden karılmaz ve patron son kapının ardında bekler. Kartı o desteden çıkarmak için sayıyı 0 yap, tekrarlamak için artır.')}</p>` +
+      `<p><b>${A('Door cards now: normal deck ' + doorN('n') + ', secret boss deck ' + doorN('nm') + '.', 'Şu anki kapı kartı sayısı: normal deste ' + doorN('n') + ', gizli patron destesi ' + doorN('nm') + '.')}</b> ${A('Counted with every card pack on.', 'Bütün kart paketleri açıkken sayılmıştır.')}</p>` +
       `<div class="row"><input type="search" id="admq" value="${esc(ADM.q || '')}" placeholder="${A('Search a card by name', 'Kart adıyla ara')}" aria-label="${A('Search a card by name', 'Kart adıyla ara')}"></div>` +
       `<div class="row" id="admkinds">${admGroups.map(([lk, title, test], gi) => { const n = ADM_LISTS[lk].filter(test).filter(c => d.cards[cardKey(c)]).length; return btn('adm:kind:' + gi, A(title, GT[title]) + (n ? ` <i class="tag">${n}</i>` : ''), gi === (ADM.kind || 0) ? '' : 'ghost'); }).join('')}</div>` +
       admGroups.map(([lk, title, test], gi) => `<div class="agroup" data-g="${gi}"><h4>${A(title, GT[title])}</h4><div class="rules">${ADM_LISTS[lk].filter(test).map(c => cardRow(lk, c)).join('')}</div></div>`).join('') +
@@ -4479,12 +4547,13 @@
   function start(seats) {
     GEN++; pending = null; VIEW = null; PAUSED = false; fxReset(); dropSave();
     const g = GEN;
-    let seatRoll = null;   // house rule "Roll for seats": not online, where every device is tied to its seat
-    if (RULES.seatRoll && !NET.role && seats.length > 1) { seatRoll = rollSeats(seats.length); seatRoll.names = seats.map(q => esc(q.name.trim() || tx('Nameless'))); seats = seatRoll.order.map(k => seats[k]); }
+    let seatRoll = null;   // house rule "Roll for seats". Online a device finds its player by its own id, so the seats may be moved there too.
+    if (RULES.seatRoll && seats.length > 1) { seatRoll = rollSeats(seats.length); seatRoll.names = seats.map(q => esc(q.name.trim() || tx('Nameless'))); seats = seatRoll.order.map(k => seats[k]); }
     S = {
       players: seats.map(s => ({ name: esc(s.name.trim() || tx('Nameless')), human: !!s.human, ai: s.ai != null ? s.ai : CFG.ai, net: s.net || null, guest: !!s.guest, prof: null, cls: null, race: null, level: 1, hearts: 6, energy: 0, turns: 0, hand: [], gear: [], pack: [], gold: 0, goals: [], done: [], state: 'ok', skip: false, resting: false, shaken: false, skillUsed: false, smithUsed: false, duelUsed: false, hauntUsed: false, opened: false, tradeUsed: false, marketUsed: false, bought: false, stallUsed: false, shook: false, sold: 0, crownTurns: 0 })),
       doors: [], loot: [], under: [], origins: [], market: [], stall: [], stats: {}, track: { first5: null, last5: [], crowned: [] }, goals: RULES.goals ? shuffle(GOALS.filter(g => (crownOn() || g.on !== 'crownStart') && (RULES.duels || g.on !== 'winDuel'))) : [], turn: 0, round: 1, fight: null, card: null, log: [], winner: null, winHow: null, crown: null, crownAwake: false, said: 0, negEnergy: false, prompt: null, viewer: 0, humans: 0, asks: 0, t0: Date.now(), story: []
     };
+    if (NET.role === 'host') { NET.seat = Math.max(0, seats.findIndex(q => q.net === NET.id)); if (seatRoll && !window.__fast) S.seatRoll = seatRoll; }   // the guests are shown the same dice
     S.origins = build(TRAITS.filter(t => RULES.duels || t.key !== 'duelist')).map(c => Object.assign({}, c, { id: nextId++ }));
     refillDoors();   // so the door pile on the table shows its real size from the start
     if (RULES.underdog && !S.under.length) S.under = build(deckOf(UNDERDOG));   // the same for the underdog pile, which would otherwise look empty
@@ -4500,7 +4569,7 @@
     if (changed.length) say(tl`House rules: ${changed.map(r => tl`${tx(r.name)} ${RULES[r.k] ? tx('on') : tx('off')}`).join(', ')}.`);
     return (async () => {
       try {
-        if (seatRoll && S.humans && !window.__fast) await seatShow(seatRoll, g);
+        if (seatRoll && S.humans && !window.__fast) { netPublish(); await seatShow(seatRoll, g); delete S.seatRoll; }
         for (let i = 0; i < S.players.length; i++) { const a = await ask(i, 'prof'); P(i).prof = a.split(':')[1]; P(i).hearts = maxHearts(P(i)); }
         say(tl`Professions chosen: ${S.players.map(p => tl`${p.name} the ${PROFS[p.prof].name}`).join(', ')}.`);
         // origins: everyone is shown two classes and keeps one, then two races and keeps one
