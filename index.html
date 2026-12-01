@@ -78,10 +78,19 @@
   .menu .ib { padding: 3px 7px; line-height: 1; font-size: 1.05rem; min-width: 38px; }
   .menu .ib img { width: 26px; height: 26px; display: block; margin: auto; }
   .menu .ib.live { border-color: var(--mustard); background: rgba(0,0,0,0.25); }
-  .optlist { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
-  .optlist section { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; max-width: 340px; }
-  .optlist h4 { margin: 0 0 2px; }
-  .optlist p { margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; max-width: 340px; }
+  .optlist { max-width: 430px; margin: 4px auto 8px; padding: 12px 16px 14px; border-radius: 12px; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); display: flex; flex-direction: column; }
+  .uiart .optlist { background-image: url(rascals-art/web/texture/paper.webp); background-size: 320px; }
+  .optlist h4 { display: flex; align-items: center; gap: 10px; margin: 14px 0 2px; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: #7a5a1c; }
+  .optlist h4::before, .optlist h4::after { content: ''; flex: 1; height: 2px; background: currentColor; opacity: 0.35; }
+  .optrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed rgba(0, 0, 0, 0.22); font-weight: 700; }
+  .optlist p { margin: 6px 0 0; color: #5b5340; font-size: 0.8rem; }
+  .optlist .sw { flex: none; position: relative; width: 54px; min-width: 0; height: 30px; padding: 0; border-radius: 999px; border: 2px solid var(--ink); background: #b9b196; box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.18); }
+  .optlist .sw i { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); transition: left 0.15s; }
+  .optlist .sw.on { background: var(--mustard); }
+  .optlist .sw.on i { left: 26px; }
+  .optlist .seg { flex: none; display: inline-flex; border: 2px solid var(--ink); border-radius: 9px; overflow: hidden; }
+  .optlist .seg button { min-width: 0; padding: 5px 12px; border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: 0.84rem; font-weight: 800; }
+  .optlist .seg button.on { background: var(--mustard); }
   button img.bi { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
   dialog#sheet { width: min(960px, calc(100% - 16px)); max-width: none; max-height: calc(100% - 24px); margin: auto; padding: 0; border: 3px solid var(--felt-line); border-radius: 14px; background: var(--felt); color: var(--paper); overflow: auto; }
   dialog#sheet::backdrop { background: rgba(8, 16, 14, 0.74); }
@@ -755,7 +764,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 55;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 56;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1057,7 +1066,7 @@
     'Bounty on the leader': 'Lidere ödül', "Gold for spoiling the leader's fight or for beating them in a duel.": 'Liderin dövüşünü bozana ya da onu düelloda yenene altın verilir.',
     'Trading': 'Takas', "Once per turn you may offer gold or gear for an item in a rival's backpack.": 'Her tur bir kez, bir rakibin çantasındaki eşya için altın ya da eşya teklif edebilirsin.',
     'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
-    'Market dice': 'Pazar zarı', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
+    'Market dice': 'Pazar zarı', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar turundan sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
     '{} cannot wear this': '{0} bunu kuşanamaz', 'Buy for {} gold': '{0} altına satın al', 'Roll the die, {} gold': 'Zar at, {0} altın', 'You can buy now': 'Şimdi satın alabilirsin', 'The gear market opens with {}.': 'Eşya pazarı şu kartlarla açıldı: {0}.',
     '{} buys the {} at the gear market for {} gold. The {} takes its place.': '{0} eşya pazarından {2} altına şunu aldı: {1}. Yerine gelen: {3}.',
     '{} pays {} gold and rolls a {}, but the deck has nothing new: the {} stays.': '{0} {1} altın ödeyip {2} attı ama destede yeni bir şey yok: {3} yerinde kaldı.',
@@ -1347,6 +1356,17 @@
     const t = LANG === 'tr' ? CARDS_TR[c.en[0]] : c.en;
     if (!t) MISS.add('card: ' + c.en[0]);
     c.name = (t || c.en)[0]; c.text = (t || c.en)[1] + (LANG === 'tr' && t && EXTRA[c.en[0]] ? ' ' + EXTRA[c.en[0]][1] : '');
+  }
+  // a change of language in the middle of a game: every card on the table, in the decks and in the hands is written again,
+  // and the buttons that are waiting get their new words. What the log already says stays as it was said.
+  function relocGame() {
+    if (!S) return;
+    const seen = new Set(), go = c => { if (c && typeof c === 'object' && Array.isArray(c.en) && !seen.has(c)) { seen.add(c); locCard(c); } };
+    for (const p of S.players) { for (const l of [p.hand, p.gear, p.pack, p.goals, p.done]) (l || []).forEach(go); go(p.cls); go(p.race); }
+    for (const l of [S.doors, S.loot, S.under, S.origins, S.market, S.stall, S.goals]) (l || []).forEach(go);
+    go(S.card); if (S.fight) Object.values(S.fight).forEach(go);
+    const pr = S.prompt;
+    if (pr) { if (pr.ctx) Object.values(pr.ctx).forEach(go); try { const fresh = legal(pr.i, pr.kind, pr.ctx); for (const o of pr.opts) { const f = fresh.find(q => q.a === o.a); if (f) o.label = f.label; } } catch (e) { /* the old words stay until the next choice */ } }
   }
   function setLang(l) {
     const untouched = CFG.seats.map((s, k) => s.name === seatName(k, true) || s.name === seatName(k, false));   // names nobody has typed over
@@ -3350,7 +3370,7 @@
     // told plainly on the start screen, with its own switch: finished games are saved where the relay lives
     const recNote = () => ONLINE.supabaseUrl ? `<div class="row">${btn('cfg:rec:0', tl`Save finished games: ${onOffRec(CFG.rec)}`, 'ghost')}</div><p>${tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')}</p>` : '';
     const aiFold = fold('ai', tx('Computer players'), tx(AI[CFG.ai].name), `<div class="row">${AI.map((a, k) => btn('cfg:ai:' + k, tx(a.name), k === CFG.ai ? '' : 'ghost')).join('')}</div><p>${tx(AI[CFG.ai].text)}</p>`);
-    const dangerFold = fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
+    const dangerFold = OPT_HIDE.danger && !NET.role ? '' : `<div class="row">${btn('cfg:dangernext:0', tl`Monster difficulty: ${tx(danger().name)}`, 'ghost')}</div><p class="empty">${tx(danger().text)}</p>`;
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
       $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` +
         (NET.role === 'host' ? aiFold + dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
@@ -3361,8 +3381,7 @@
       (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
       (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium or Hard.')}</p>` : '') +
-      `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
-      (OPT_HIDE.danger ? '' : dangerFold) +
+      dangerFold + `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
         `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
         (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) +
@@ -3396,14 +3415,20 @@
     if (!canPause) PAUSED = false;
     $('#pausebtn').hidden = !canPause; set('#pausebtn', PAUSED ? 'btn-play' : 'btn-pause', PAUSED ? '▶' : 'Ⅱ', PAUSED ? tx('Paused. Tap to go on.') : tx('Pause the computer players'), PAUSED);
     set('#optsbtn', 'btn-settings', '⚙', tx('Options'));
-    // the options, as a game menu: one section under the other, everything in the middle
-    const sec = (title, body, note) => body ? `<section><h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}</section>` : '';
+    // the options, as a game menu on parchment: a name on the left, its switch on the right
+    const sw = (k, on, act) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${tx(k)}" data-act="${act}"><i></i></button>`;
+    const orow = (k, ctl) => `<div class="optrow"><span>${tx(k)}</span>${ctl}</div>`;
+    const NAMES = { sound: 'Sound', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn' };
+    const rows = keys => keys.filter(k => !OPT_HIDE[k]).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
+    const sec = (title, body, note) => body ? `<h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}` : '';
+    if ($('#sheet').open && !$('#pane-opts').hidden) $('#sheettitle').innerHTML = tx('Options');   // the language may just have changed
+    const langOk = !S || !NET.role;   // in an online game the texts are shared with other devices, so the language stays until it is over
     $('#optsbox').innerHTML = '<div class="optlist">' +
-      (OPT_HIDE.lang ? '' : sec('Dil · Language', S ? '' + btn('ui:none', LANG === 'tr' ? 'Türkçe' : 'English', 'ghost') : btn('ui:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost') + btn('ui:lang:en', 'English', LANG === 'en' ? '' : 'ghost'), S ? tx('The language can be changed before a game starts, not in the middle of one.') : '')) +
-      sec(tx('Sound'), optBtns(['sound', 'voice']) || btn('ui:mute', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')) +
-      sec(tx('Screen'), optBtns(['fx', 'pace'])) +
-      sec(tx('Computer players'), optBtns(['talk', 'recap'])) +
-      (ONLINE.supabaseUrl ? sec(tx('Saved games'), btn('ui:rec', tl`Save finished games: ${onOff(CFG.rec)}`, 'ghost'), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
+      (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
+      sec(tx('Sound'), rows(['sound', 'voice']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
+      sec(tx('Screen'), rows(['fx', 'pace'])) +
+      sec(tx('Computer players'), rows(['talk', 'recap'])) +
+      (ONLINE.supabaseUrl ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
   }
   function render() {
@@ -3765,7 +3790,7 @@
     const ADM_OPTS = [
       ['lang', A('Language', 'Dil'), A('The language the game opens in.', 'Oyunun açıldığı dil.')],
       ['n', A('Number of players', 'Oyuncu sayısı'), A('How many seats the start screen shows at first.', 'Başlangıç ekranının ilk gösterdiği koltuk sayısı.')],
-      ['danger', tx('Difficulty'), A('How strong monsters are and how hard they hit.', 'Canavarların ne kadar güçlü olduğu ve ne kadar sert vurduğu.')],
+      ['danger', A('Monster difficulty', 'Canavar zorluğu'), A('How strong monsters are and how hard they hit.', 'Canavarların ne kadar güçlü olduğu ve ne kadar sert vurduğu.')],
       ['pace', A('Speed', 'Hız'), A('How long computer turns and animations stay on screen.', 'Bilgisayar turlarının ve animasyonların ekranda kalma süresi.')],
       ['fx', A('Animations', 'Animasyonlar'), A('Dice, stamps and flying cards.', 'Zarlar, damgalar ve uçan kartlar.')],
       ['sound', A('Sound', 'Ses'), A('All sound: effects and voices. The mute button in the menu always stays.', 'Bütün sesler: efektler ve seslendirme. Menüdeki sessize alma düğmesi her zaman kalır.')],
@@ -3982,7 +4007,7 @@
     if (name === 'ui') {   // this device only, so a guest in an online room may use them too
       if (x === 'mute') { CFG.sound = !CFG.sound; hush(); if (CFG.sound) wakeSound(); }
       else if (x === 'pause') PAUSED = !PAUSED;
-      else if (x === 'lang' && !S && !OPT_HIDE.lang) { LANG_PICKED = true; setLang(y); }
+      else if (x === 'lang' && (!S || !NET.role) && !OPT_HIDE.lang) { LANG_PICKED = true; setLang(y); relocGame(); }
       else if (x === 'rec') CFG.rec = !CFG.rec;
       else if (x === 'opt' && !OPT_HIDE[y]) { if (y === 'pace') CFG.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[CFG.pace]; else if (OPT_KEYS.includes(y)) { CFG[y] = !CFG[y]; if (y === 'sound' || y === 'voice') hush(); } }
       render(); return;
@@ -4004,6 +4029,7 @@
       else if (x === 'lang') { LANG_PICKED = true; setLang(y); }
       else if (x === 'ai') CFG.ai = Number(y);
       else if (x === 'lvl') { const s = CFG.seats[Number(y)]; s.ai = ((s.ai == null ? 1 : s.ai) + 1) % AI.length; }   // each computer seat has its own level; a tap moves it on
+      else if (x === 'dangernext') { RULES.danger = (RULES.danger + 1) % DANGER.length; $('#cardlist').innerHTML = cardListHTML(); }
       else if (x === 'danger') { RULES.danger = Number(y); $('#cardlist').innerHTML = cardListHTML(); }   // the card list shows the monsters at this difficulty
       else if (x === 'rule') { const d = RULES.danger; if (y === 'reset') { resetRules(); RULES.danger = d; } else RULES[y] = !RULES[y]; $('#cardlist').innerHTML = cardListHTML(); }   // difficulty has its own section, so resetting the house rules leaves it alone
       else { const s = CFG.seats[Number(y)]; s.human = !s.human; s.name = seatName(Number(y), s.human); }
