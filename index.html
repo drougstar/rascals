@@ -78,6 +78,10 @@
   .menu .ib { padding: 3px 7px; line-height: 1; font-size: 1.05rem; min-width: 38px; }
   .menu .ib img { width: 26px; height: 26px; display: block; margin: auto; }
   .menu .ib.live { border-color: var(--mustard); background: rgba(0,0,0,0.25); }
+  .optlist { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+  .optlist section { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: 100%; max-width: 340px; }
+  .optlist h4 { margin: 0 0 2px; }
+  .optlist p { margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; max-width: 340px; }
   button img.bi { width: 22px; height: 22px; vertical-align: -5px; margin-right: 6px; }
   dialog#sheet { width: min(960px, calc(100% - 16px)); max-width: none; max-height: calc(100% - 24px); margin: auto; padding: 0; border: 3px solid var(--felt-line); border-radius: 14px; background: var(--felt); color: var(--paper); overflow: auto; }
   dialog#sheet::backdrop { background: rgba(8, 16, 14, 0.74); }
@@ -751,7 +755,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 54;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 55;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -1053,7 +1057,7 @@
     'Bounty on the leader': 'Lidere ödül', "Gold for spoiling the leader's fight or for beating them in a duel.": 'Liderin dövüşünü bozana ya da onu düelloda yenene altın verilir.',
     'Trading': 'Takas', "Once per turn you may offer gold or gear for an item in a rival's backpack.": 'Her tur bir kez, bir rakibin çantasındaki eşya için altın ya da eşya teklif edebilirsin.',
     'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
-    'Market dice': 'Pazar zarı', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
+    'Market dice': 'Pazar zarı', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
     '{} cannot wear this': '{0} bunu kuşanamaz', 'Buy for {} gold': '{0} altına satın al', 'Roll the die, {} gold': 'Zar at, {0} altın', 'You can buy now': 'Şimdi satın alabilirsin', 'The gear market opens with {}.': 'Eşya pazarı şu kartlarla açıldı: {0}.',
     '{} buys the {} at the gear market for {} gold. The {} takes its place.': '{0} eşya pazarından {2} altına şunu aldı: {1}. Yerine gelen: {3}.',
     '{} pays {} gold and rolls a {}, but the deck has nothing new: the {} stays.': '{0} {1} altın ödeyip {2} attı ama destede yeni bir şey yok: {3} yerinde kaldı.',
@@ -3348,7 +3352,7 @@
     const aiFold = fold('ai', tx('Computer players'), tx(AI[CFG.ai].name), `<div class="row">${AI.map((a, k) => btn('cfg:ai:' + k, tx(a.name), k === CFG.ai ? '' : 'ghost')).join('')}</div><p>${tx(AI[CFG.ai].text)}</p>`);
     const dangerFold = fold('danger', tx('Difficulty'), tx(danger().name), `<div class="row">${DANGER.map((d, k) => btn('cfg:danger:' + k, tx(d.name), k === RULES.danger ? '' : 'ghost')).join('')}</div><p>${tx(danger().text)}</p>`);
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
-      $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` + fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, optsRow + recNote()) +
+      $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` +
         (NET.role === 'host' ? aiFold + dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
       return;
     }
@@ -3358,8 +3362,6 @@
       `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
       (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap a computer player\'s level to change it: Beginner, Medium or Hard.')}</p>` : '') +
       `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
-      (optBtns(['recap', 'pace', 'fx', 'sound', 'voice', 'talk']) || recNote() ? fold('opts', tx('Options'), tl`Speed: ${tx(PACE_NAME[CFG.pace])}`, `<div class="row">${optBtns(['recap', 'pace', 'fx', 'sound', 'voice', 'talk'])}</div>` + recNote()) : '') +
-      (OPT_HIDE.lang ? '' : fold('lang', 'Dil · Language', LANG === 'tr' ? 'Türkçe' : 'English', `<div class="row">${btn('cfg:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost')}${btn('cfg:lang:en', 'English', LANG === 'en' ? '' : 'ghost')}</div>`)) +
       (OPT_HIDE.danger ? '' : dangerFold) +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
         `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
@@ -3394,7 +3396,15 @@
     if (!canPause) PAUSED = false;
     $('#pausebtn').hidden = !canPause; set('#pausebtn', PAUSED ? 'btn-play' : 'btn-pause', PAUSED ? '▶' : 'Ⅱ', PAUSED ? tx('Paused. Tap to go on.') : tx('Pause the computer players'), PAUSED);
     set('#optsbtn', 'btn-settings', '⚙', tx('Options'));
-    $('#optsbox').innerHTML = `<div class="row">${optBtns(['sound', 'voice', 'fx', 'pace', 'talk', 'recap']) || btn('ui:mute', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')}</div><p>${tx('These are for this device only. They change nothing in the rules.')}</p>`;
+    // the options, as a game menu: one section under the other, everything in the middle
+    const sec = (title, body, note) => body ? `<section><h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}</section>` : '';
+    $('#optsbox').innerHTML = '<div class="optlist">' +
+      (OPT_HIDE.lang ? '' : sec('Dil · Language', S ? '' + btn('ui:none', LANG === 'tr' ? 'Türkçe' : 'English', 'ghost') : btn('ui:lang:tr', 'Türkçe', LANG === 'tr' ? '' : 'ghost') + btn('ui:lang:en', 'English', LANG === 'en' ? '' : 'ghost'), S ? tx('The language can be changed before a game starts, not in the middle of one.') : '')) +
+      sec(tx('Sound'), optBtns(['sound', 'voice']) || btn('ui:mute', tl`Sound: ${onOff(CFG.sound)}`, 'ghost')) +
+      sec(tx('Screen'), optBtns(['fx', 'pace'])) +
+      sec(tx('Computer players'), optBtns(['talk', 'recap'])) +
+      (ONLINE.supabaseUrl ? sec(tx('Saved games'), btn('ui:rec', tl`Save finished games: ${onOff(CFG.rec)}`, 'ghost'), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
+      `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
   }
   function render() {
     navIcons();
@@ -3972,6 +3982,8 @@
     if (name === 'ui') {   // this device only, so a guest in an online room may use them too
       if (x === 'mute') { CFG.sound = !CFG.sound; hush(); if (CFG.sound) wakeSound(); }
       else if (x === 'pause') PAUSED = !PAUSED;
+      else if (x === 'lang' && !S && !OPT_HIDE.lang) { LANG_PICKED = true; setLang(y); }
+      else if (x === 'rec') CFG.rec = !CFG.rec;
       else if (x === 'opt' && !OPT_HIDE[y]) { if (y === 'pace') CFG.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[CFG.pace]; else if (OPT_KEYS.includes(y)) { CFG[y] = !CFG[y]; if (y === 'sound' || y === 'voice') hush(); } }
       render(); return;
     }
