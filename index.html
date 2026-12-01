@@ -941,7 +941,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 67;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 68;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -3999,7 +3999,7 @@
     const optsRow = `<div class="row">${optBtns(['pace', 'fx', 'sound', 'voice', 'talk'])}</div>`;
     const onOffRec = on => on ? tx('On') : tx('Off');
     // told plainly on the start screen, with its own switch: finished games are saved where the relay lives
-    const recNote = () => ONLINE.supabaseUrl ? `<div class="row">${btn('cfg:rec:0', tl`Save finished games: ${onOffRec(CFG.rec)}`, 'ghost')}</div><p>${tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')}</p>` : '';
+    const recNote = () => ONLINE.supabaseUrl && !OPT_HIDE.rec ? `<div class="row">${btn('cfg:rec:0', tl`Save finished games: ${onOffRec(CFG.rec)}`, 'ghost')}</div><p>${tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')}</p>` : '';
     const aiFold = fold('ai', tx('Computer players'), tx(AI[CFG.ai].name), `<div class="row">${AI.map((a, k) => btn('cfg:ai:' + k, tx(a.name), k === CFG.ai ? '' : 'ghost')).join('')}</div><p>${tx(AI[CFG.ai].text)}</p>`);
     const dangerFold = OPT_HIDE.danger && !NET.role ? '' : `<div class="row">${btn('cfg:dangernext:0', tl`Monster difficulty: ${tx(danger().name)}`, 'ghost')}</div><p class="empty">${tx(danger().text)}</p>`;
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
@@ -4059,7 +4059,7 @@
       sec(tx('Sound'), rows(['sound', 'voice']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
       sec(tx('Screen'), rows(['fx', 'scenes', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
-      (ONLINE.supabaseUrl ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
+      (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
   }
   function render() {
@@ -4320,7 +4320,7 @@
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
   const HIDE0 = { fx: true, pace: true, talk: true };   // options hidden from players as shipped
-  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT_KEYS = ['fx', 'sound', 'voice', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
     const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || HIDE0;
@@ -4441,7 +4441,8 @@
       ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur'), A('Remarks from computer players in speech bubbles.', 'Bilgisayar oyuncularının konuşma balonundaki lafları.')],
       ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')],
       ['scenes', A('Scene pictures', 'Sahne resimleri'), A('A short moving picture in the middle of the screen at big moments. Off with Animations, too.', 'Büyük anlarda ekranın ortasında kısa, hareketli bir resim. Animasyonlar kapalıyken de kapalıdır.')],
-      ['hints', A('Hints', 'İpuçları'), A('One-line tips for new players, each shown once on a device.', 'Yeni oyuncular için tek satırlık ipuçları; her biri bir cihazda bir kez gösterilir.')]];
+      ['hints', A('Hints', 'İpuçları'), A('One-line tips for new players, each shown once on a device.', 'Yeni oyuncular için tek satırlık ipuçları; her biri bir cihazda bir kez gösterilir.')],
+      ['rec', A('Save finished games', 'Biten oyunları kaydet'), A('A finished game with a person in it is saved for later study. Off: nothing is saved from a device, unless its player switches it on.', 'İçinde insan olan biten oyun, sonradan incelemek için kaydedilir. Kapalıyken, oyuncu kendisi açmadıkça o cihazdan hiçbir şey kaydedilmez.')]];
     const optVal = k => k === 'lang' ? (o.lang === 'tr' ? 'Türkçe' : 'English') : k === 'n' ? o.n : k === 'danger' ? tx(DANGER[d.danger].name) : k === 'pace' ? tx(PACE_NAME[o.pace]) : o[k] ? tx('On') : tx('Off');
     const optCh = k => (k === 'danger' ? d.danger !== 1 : o[k] !== OPT0[k]) || !!d.hideOpts[k] !== !!HIDE0[k];
     const optBody = `<p>${A('For each option: what a device starts with, and whether players may change it. An option players cannot change is hidden from them and keeps its starting setting.', 'Her seçenek için: cihaz hangi ayarla başlasın ve oyuncular değiştirebilsin mi? Oyuncunun değiştiremediği seçenek ondan gizlenir ve başlangıç ayarında kalır.')}</p><div class="rules">` +
