@@ -269,7 +269,8 @@
           "accent": "#eab23c",
           "glow": "#e68e32",
           "glow-climax": "#d44626"
-        }
+        },
+        "edge": "rascals-art/web/atmo/fiddler/edge.webp"
       }
     },
     {
@@ -291,7 +292,8 @@
           "accent": "#e4ad3c",
           "glow": "#c96a48",
           "glow-climax": "#d12d3b"
-        }
+        },
+        "edge": "rascals-art/web/atmo/long-table/edge.webp"
       }
     },
     {
@@ -313,7 +315,8 @@
           "accent": "#e4ad38",
           "glow": "#d6a03b",
           "glow-climax": "#c93b42"
-        }
+        },
+        "edge": "rascals-art/web/atmo/brass/edge.webp"
       }
     },
     {
@@ -335,7 +338,8 @@
           "accent": "#e3b43c",
           "glow": "#d8a84a",
           "glow-climax": "#c8462c"
-        }
+        },
+        "edge": "rascals-art/web/atmo/staff/edge.webp"
       }
     },
     {
@@ -357,7 +361,8 @@
           "accent": "#d9a94e",
           "glow": "#6a95b5",
           "glow-climax": "#b84438"
-        }
+        },
+        "edge": "rascals-art/web/atmo/cellar/edge.webp"
       }
     },
     {

@@ -760,6 +760,15 @@
   .pickbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: var(--paper); color: var(--ink); font-size: 0.86rem; font-weight: 800; }
   .pickbar button.ghost { margin-left: auto; flex: none; padding: 5px 10px; font-size: 0.8rem; color: var(--ink); border-color: var(--ink); }
   .rv.hit, .me.hit { animation: shake 0.4s; }
+  .rv.up { animation: glowup 0.8s ease-out; }
+  .rv-bn { position: absolute; left: -10px; bottom: -5px; width: 19px; height: 19px; display: block; }
+  .rv-bn img { width: 100%; height: 100%; display: block; margin: 0; }
+  .rv-gl { font-size: 0.6rem; color: var(--mustard); white-space: nowrap; margin-top: 1px; }
+  .rv-max { display: none; font-size: 0.86em; font-weight: 700; opacity: 0.8; }
+  #players.few .rv-max { display: inline; }
+  .me-hand.over { color: var(--rust); }
+  body.tbl #fx .pop { font-size: 0.95rem; padding: 4px 9px; }
+  #view .tags { margin: 0 0 6px; }
   .rv-ava { position: relative; display: block; width: 40px; height: 40px; flex: none; }
   .rv-ava > img:first-child, .rv-ava > svg:first-child { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--paper); border: 2px solid var(--ink); display: block; box-sizing: border-box; }
   .rv-lv { position: absolute; right: -9px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); font-family: var(--font-display); font-style: normal; font-weight: 400; font-size: 0.72rem; line-height: 1; }
@@ -814,6 +823,14 @@
   body.tbl #table > .panel .side > b { font-size: 1.6rem; line-height: 1.05; }
   body.tbl #table > .panel .side > small { flex: 1 1 0; min-width: 0; }
   body.tbl #table > .panel .stack { margin: 0; font-size: 0.78rem; }
+  body.tbl #game.choosing #mine { display: none; }
+  body.tbl #table .profs { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  body.tbl #table .prof { display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 10px; row-gap: 2px; padding: 8px 10px; align-items: start; }
+  body.tbl #table .prof .ava.big, body.tbl #table .prof .ava.big:has(> .face) { width: 52px; grid-row: 1 / span 4; }
+  body.tbl #table .prof .ava.big > .face { border-radius: 9px; }
+  body.tbl #table .prof strong { font-size: 0.95rem; }
+  body.tbl #table .prof span { font-size: 0.76rem; line-height: 1.3; }
+  body.tbl #table .prof button { grid-column: 1 / -1; margin-top: 4px; align-self: auto; justify-self: stretch; padding: 7px 10px; }
   /* the buttons of the decision */
   #tblacts { grid-row: 4; grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 6px 10px; max-height: 31dvh; overflow-y: auto; overscroll-behavior: contain; }
   #tblacts .row { gap: 6px; }
@@ -828,7 +845,8 @@
   .me-txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
   .me-nm { font-weight: 800; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .me-nm small { font-weight: 700; margin-left: 5px; color: var(--mustard); }
-  .me-st { display: flex; align-items: center; gap: 3px; font-size: 0.8rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .me-st { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 0.8rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .me-s { display: inline-flex; align-items: center; gap: 3px; }
   .me-st img, .me-st svg { width: 16px; height: 16px; margin: 0; }
   .me-st i { width: 5px; }
   .me-btns { flex: none; display: flex; gap: 4px; }
@@ -1131,7 +1149,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 76;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 77;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, room: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -3697,14 +3715,18 @@
     if (!calm()) { FXQ.push(Object.assign({ type }, d)); if (FXQ.length > 8) FXQ.shift(); }
   };
   function fxReset() { FXQ.length = 0; SNAP = null; SEEN = new Set(); lastSaid = 0; lastTurn = -1; lastSides = []; fateShown = ''; $('#fx').innerHTML = ''; }
-  const rectOf = who => { const e = who === 'table' ? $('#table .panel') : who === 'card' ? $('#table > .card') : typeof who === 'string' && who.startsWith('deck:') ? document.querySelector(`#table .deck[data-deck="${who.slice(5)}"] .pile`) : document.querySelector(`#game [data-view="${who}"]`); return e ? e.getBoundingClientRect() : null; };
+  const rectOf = who => { const e = who === 'table' ? $('#table .panel') : who === 'card' ? $('#table > .card') : typeof who === 'string' && who.startsWith('deck:') ? document.querySelector(`#table .deck[data-deck="${who.slice(5)}"] .pile`) : document.querySelector(`#game [data-view="${who}"]`); if (!e) return null;
+    const r = e.getBoundingClientRect(); if (r.width || r.height) return r;
+    const t = $('#table').getBoundingClientRect(), x = t.left + t.width / 2;   // not on screen right now (the decks during a fight on the fixed table): what leaves it comes from the top of the table, not from the corner of the screen
+    return { left: x - 20, right: x + 20, top: t.top + 6, bottom: t.top + 62, width: 40, height: 56 }; };
   const at = (x, y, rest) => `translate(${x}px, ${y}px) translate(-50%, -50%) ${rest || ''}`;
   const spawn = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; $('#fx').appendChild(e); return e; };
   const anim = (e, frames, ms, ease) => { ms *= pace(); e.animate(frames, { duration: ms, easing: ease || 'ease-out', fill: 'both' }); setTimeout(() => e.remove(), ms + 60); };
   function pop(who, html, cls, k) {   // a label that pops up over a player's panel and floats away
     const r = rectOf(who); if (!r) return;
     const e = spawn('pop ' + (cls || ''), html);
-    e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.top + 14 + (k || 0) * 34) + 'px'; e.style.animationDelay = (k || 0) * 130 + 'ms';
+    const half = e.offsetWidth / 2 + 4, W = document.documentElement.clientWidth;   // never over the edge of the screen, however narrow the player's place is
+    e.style.left = Math.min(Math.max(r.left + r.width / 2, half), Math.max(half, W - half)) + 'px'; e.style.top = (r.top + 14 + (k || 0) * 34) + 'px'; e.style.animationDelay = (k || 0) * 130 + 'ms';
     e.style.animationDuration = 1.5 * pace() + 's';
     setTimeout(() => e.remove(), 1700 * pace() + (k || 0) * 130);
   }
@@ -3751,10 +3773,11 @@
     const heard = speak(clip, d.by);   // seconds the recording runs, or 0 when nothing is played
     const e = spawn('bark', text), a = document.querySelector(`#game [data-view="${d.by}"] .ava, #game [data-view="${d.by}"] .rv-ava`), q = a ? a.getBoundingClientRect() : null;
     const left = Math.max(8, q ? q.left + q.width / 2 - 14 : r.left + 12);
-    e.style.maxWidth = Math.max(116, Math.min(230, r.right - 4 - left, document.documentElement.clientWidth - 8 - left)) + 'px';
+    e.style.maxWidth = (tableOn() ? 170 : Math.max(116, Math.min(230, r.right - 4 - left, document.documentElement.clientWidth - 8 - left))) + 'px';
     let top = q ? q.top + q.height * 0.62 : r.top + 30;
     if (q) top -= Math.max(0, Math.min(top + e.offsetHeight - r.bottom, q.height * 0.36));   // a long remark moves up the face a little before it would leave the panel
     e.style.left = left + 'px'; e.style.top = top + 'px';
+    const W = document.documentElement.clientWidth; if (left + e.offsetWidth > W - 6) e.style.left = Math.max(6, W - 6 - e.offsetWidth) + 'px';   // a rascal at the right edge of the fixed table: the bubble stays on the screen
     const secs = Math.max(3.2 * Math.min(pace(), 1.7), heard ? heard + 0.6 : 0);   // the bubble stays for as long as the voice speaks
     e.style.animationDuration = secs + 's';
     setTimeout(() => e.remove(), secs * 1000 + 100);
@@ -4008,7 +4031,7 @@
   }
   function atmTick() {   // called with music(), when a pop-up opens or closes, and once a second: sets what should be heard right now
     const a = atmNow();
-    if (!a || !CFG.sound || window.__fast || document.visibilityState !== 'visible' || !AC || AC.state !== 'running') { if (ATM.stage) atmStop(); return; }
+    if (!a || !CFG.sound || window.__fast || document.visibilityState !== 'visible' || !AC || AC.state !== 'running' || (NET.role === 'guest' && NET.solo)) { if (ATM.stage) atmStop(); return; }
     const n = atmNodes(), now = AC.currentTime, st = atmStage(), G = atmGen(), sc = atmStageCfg(a, st), room = atmRoomCfg(sc.room), listen = !!ATM.force, gno = S ? GEN : -1;
     if (ATM.game !== gno) { ATM.game = gno; ATM.used.clear(); ATM.bards = 0; }   // a new game, or back at the start screen: everything may be said again
     const fresh = !ATM.stage || a.id !== ATM.aid, moved = !fresh && st !== ATM.stage, singing = now < ATM.busyUntil && ATM.phase === 'rest';   // singing: the bard is in the middle of a song, which nothing cuts off or plays over
@@ -4165,7 +4188,7 @@
     setTimeout(() => { const e = spawn('stamp', html); e.style.width = e.style.height = (o.size || 120) + 'px'; anim(e, frames, o.ms || 950); }, (o.wait || 0) * pace());
     return true;
   }
-  const stampOn = (i, id, move, n) => stamp(id, i, { move, size: innerWidth <= 640 ? 84 : 104, dx: (n % 2 ? 1 : -1) * 30 * Math.ceil(n / 2), wait: n * 160 });   // over a player's panel; several at once fan out
+  const stampOn = (i, id, move, n) => stamp(id, i, { move, size: tableOn() ? 60 : innerWidth <= 640 ? 84 : 104, dx: (n % 2 ? 1 : -1) * (tableOn() ? 18 : 30) * Math.ceil(n / 2), wait: n * 160 });   // over a player's panel; several at once fan out
   function crownShine(i) {   // the Crown lands on a new head: the rays turn, the crown sits in their empty middle
     const a = document.querySelector(`#game [data-view="${i}"] .ava, #game [data-view="${i}"] .rv-ava`), html = fxImg('crown-shine'); if (!a || !html) return;
     const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 6, e = spawn('stamp shine', html + tok('crown'));
@@ -4173,7 +4196,7 @@
     anim(e, [{ transform: at(x, y, 'scale(.3)'), opacity: 0 }, { transform: at(x, y, 'scale(1.1)'), opacity: 1, offset: 0.2 }, { transform: at(x, y, 'scale(1)'), opacity: 1, offset: 0.8 }, { transform: at(x, y, 'scale(1.25)'), opacity: 0 }], 1500);
   }
   function burst(who, color, id) {
-    if (stamp(id || 'impact-burst', who, { size: 150, ms: 620 })) return;   // the painted burst; the drawn star below is the fallback
+    if (stamp(id || 'impact-burst', who, { size: typeof who === 'number' && tableOn() ? 96 : 150, ms: 620 })) return;   // the painted burst; the drawn star below is the fallback
     const r = rectOf(who); if (!r) return;
     const x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 110);
     const e = spawn('burst', `<svg viewBox="-6 -6 112 112"><path d="${STAR}" fill="${color || SUN}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`);
@@ -4464,21 +4487,25 @@
     }
     return '';
   }
-  function playerHTML(p, i) {
-    const mh = maxHearts(p), me = Math.max(5 + (trait(p, 'wizard') ? 1 : 0), p.energy);
-    let h = '', e = '';
-    for (let k = 0; k < mh; k++) h += `<i${k < p.hearts ? ' class="on"' : ''}></i>`;
-    for (let k = 0; k < me; k++) e += `<i${k < p.energy ? ' class="on"' : ''}></i>`;
+  function tagsOf(p, i) {   // what everyone may know about a player beyond the numbers: the Crown's count, the bounty, protection, knocked out or ghost, goals done
     const tags = [];
     if (S.crown === i) tags.push(`<span class="tag crown">${tok('crown')}${tx('Crown')} ${p.crownTurns}/${crownNeed()}</span>`);
     if (RULES.bounty && leader() === i) tags.push(`<span class="tag bounty">${tok('bounty')}${tx('Bounty')}</span>`);
     if (p.armor) tags.push(`<span class="tag">${p.armor}</span>`);
     if (p.state === 'ko') tags.push(`<span class="tag bad">${tok('knocked-out')}${tx('Knocked out')}</span>`);
     if (p.state === 'ghost') tags.push(`<span class="tag bad">${tok('ghost')}${tx('Ghost')}</span>`);
+    if (p.done.length) tags.push(`<span class="tag">${tx('Goals')} ${p.done.length}/3</span>`);
+    return tags;
+  }
+  function playerHTML(p, i) {
+    const mh = maxHearts(p), me = Math.max(5 + (trait(p, 'wizard') ? 1 : 0), p.energy);
+    let h = '', e = '';
+    for (let k = 0; k < mh; k++) h += `<i${k < p.hearts ? ' class="on"' : ''}></i>`;
+    for (let k = 0; k < me; k++) e += `<i${k < p.energy ? ' class="on"' : ''}></i>`;
+    const tags = tagsOf(p, i);
     const myTurn = S.turn === i && S.winner == null, pin = p.state === 'ko' ? tok('knocked-out') : p.state === 'ghost' ? tok('ghost') : '';
     const cardsGold = `${plural(p.hand.length, 'card')} · ${tl`${p.gold} gold`}`;
     const meta = UI_ART.has('token/card') && UI_ART.has('token/gold') ? `<span role="img" aria-label="${cardsGold}">${tok('card')} ${p.hand.length} <span class="gap"></span>${tok('gold')} ${p.gold}</span>` : cardsGold;
-    if (p.done.length) tags.push(`<span class="tag">${tx('Goals')} ${p.done.length}/3</span>`);
     const who = [p.prof && PROFS[p.prof].name, p.cls && p.cls.name, p.race && p.race.name].filter(Boolean).join(' · ') || (p.human ? tx('Human') : tx('Computer'));
     return `<div class="player${myTurn ? ' active' : ''}${p.state !== 'ok' ? ' out' : ''}${VIEW === i ? ' viewing' : ''}" data-view="${i}" role="button" tabindex="0" aria-expanded="${VIEW === i}">${myTurn && tok('turn') ? `<span class="turnpin">${tok('turn')}</span>` : ''}${S.winner == null && i < S.turn && ui('seat-ready') ? `<span class="donepin" title="${tx('Turn done this round')}">${ui('seat-ready', 'seal')}</span>` : ''}<div class="head"><div class="ava">${avatar(look(p))}${S.crown === i ? `<span class="crownpin">${ICON.crown}</span>` : ''}${pin ? `<span class="statepin ${p.state}">${pin}</span>` : ''}${p.prof && (p.cls || p.race) && faceImg(avaKey({ prof: p.prof })) ? `<span class="profpin" title="${PROFS[p.prof].name}">${faceImg(avaKey({ prof: p.prof }))}</span>` : ''}</div><div><div class="name">${p.name}</div><div class="who">${who}</div></div></div>` +
       `<div class="lv">${tok('level-star')}${tl`Lv ${p.level}`}<small>${tl`power ${power(p)}`}</small></div>` +
@@ -4506,7 +4533,7 @@
     const cards = (list, none) => list.length ? `<div class="hand">${list.map(c => cardHTML(c, gb(p, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(p, c)} on ${p.name}`}</span>` : '')).join('')}</div>` : `<p class="empty">${none}</p>`;
     const who = [pf && `<b>${pf.name}</b>: ${pf.passive} ${skillsHTML(pf)}`, p.cls && `<b>${p.cls.name}</b>: ${p.cls.text}`, p.race && `<b>${p.race.name}</b>: ${p.race.text}`].filter(Boolean);
     return `<div class="panel">` +
-      tl`<p>Level <b>${p.level}</b>, power <b>${power(p)}</b>, <b>${p.hearts} of ${maxHearts(p)} hearts</b>, <b>${p.gold} gold</b>, <b>${plural(p.hand.length, 'card')}</b> in hand (kept secret).</p>` +
+      tl`<p>Level <b>${p.level}</b>, power <b>${power(p)}</b>, <b>${p.hearts} of ${maxHearts(p)} hearts</b>, <b>${p.gold} gold</b>, <b>${plural(p.hand.length, 'card')}</b> in hand (kept secret).</p>` + (tagsOf(p, VIEW).length ? `<div class="tags">${tagsOf(p, VIEW).join('')}</div>` : '') +
       `<h3>${tx('Wearing')}</h3>${wornHTML(p, false)}<h3>${tx('Backpack, face up')}</h3>${cards(p.pack, tx('Empty.'))}` +
       (who.length ? `<h3>${tl`Who ${p.name} is`}</h3>${who.map(t => `<p>${t}</p>`).join('')}` : '') + '</div>';
   }
@@ -4570,15 +4597,19 @@
     }
     if (PICK) acts.innerHTML = `<div class="pickbar"><span>${A(GROUPS[PICK][2], GROUPS[PICK][3])}</span><button type="button" class="ghost" data-grp="${PICK}">${tx('Never mind')}</button></div>`;
   }
-  const tableOn = () => !!S && (CFG.table || TABLE_URL);
+  const TALL = window.matchMedia ? matchMedia('(min-height: 520px)') : { matches: true };
+  const tableOn = () => !!S && (CFG.table || TABLE_URL) && TALL.matches;   // a phone on its side has no room for the fixed table: there the long page comes back
+  if (TALL.addEventListener) TALL.addEventListener('change', () => { if (S) render(); });
+  const rvBounty = i => RULES.bounty && leader() === i ? `<span class="rv-bn" title="${tx('Bounty')}">${tok('bounty', '$')}</span>` : '';
   function placeMenu(inSheet) { const nav = $('nav.menu'), home = inSheet ? $('#pane-menu') : $('.wrap > header'); if (nav && home && nav.parentNode !== home) home.appendChild(nav); }
   const rvMark = i => { const p = P(i); return S.crown === i ? `<span class="rv-mark">${ICON.crown}</span><span class="rv-cr">${p.crownTurns}/${crownNeed()}</span>` : p.state === 'ko' ? `<span class="rv-mark">${tok('knocked-out', '✕')}</span>` : p.state === 'ghost' ? `<span class="rv-mark">${tok('ghost', '☁')}</span>` : S.winner == null && i < S.turn && ui('seat-ready') ? `<span class="rv-mark">${ui('seat-ready', 'seal')}</span>` : ''; };
   function rivalsHTML() {
     const n = S.players.length, v = S.viewer, order = S.players.map((_, k) => (v + 1 + k) % n).filter(i => i !== v);   // in seat order, starting with whoever plays after you
     const picks = PICK ? pickOpts(S.prompt, PICK) : [];
     return order.map(i => { const p = P(i), po = picks.find(o => o.a === PICK + ':' + i);
-      return `<button type="button" class="rv${S.turn === i && S.winner == null ? ' turn' : ''}${p.state !== 'ok' ? ' out' : ''}${po ? ' pick' : PICK ? ' dim' : ''}" data-view="${i}"${po ? ` data-pick="${po.a}"` : ''} aria-label="${esc(p.name)}"><span class="rv-ava">${avatar(look(p))}<i class="rv-lv">${p.level}</i>${rvMark(i)}</span>` +
-        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-st a"><b class="rv-pw">${tl`power ${power(p)}`}</b>${ICON.heart}${p.hearts}<i></i>${tok('energy', '⚡')}${p.energy}</span><span class="rv-st">${ICON.card}${p.hand.length}<i></i>${ICON.coin}${p.gold}</span></span></button>`; }).join('');
+      return `<button type="button" class="rv${S.turn === i && S.winner == null ? ' turn' : ''}${p.state !== 'ok' ? ' out' : ''}${po ? ' pick' : PICK ? ' dim' : ''}" data-view="${i}"${po ? ` data-pick="${po.a}"` : ''} aria-label="${esc(p.name)}"><span class="rv-ava">${avatar(look(p))}<i class="rv-lv">${p.level}</i>${rvMark(i)}${rvBounty(i)}</span>` +
+        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-st a"><b class="rv-pw">${tl`power ${power(p)}`}</b>${ICON.heart}${p.hearts}<small class="rv-max">/${maxHearts(p)}</small><i></i>${tok('energy', '⚡')}${p.energy}</span><span class="rv-st">${ICON.card}${p.hand.length}<i></i>${ICON.coin}${p.gold}</span>` +
+        `${RULES.goals && p.done.length ? `<span class="rv-st rv-gl">${tx('Goals')} ${p.done.length}/3</span>` : ''}</span></button>`; }).join('');   // three goals done win the game, so everyone sees how far a rival is
   }
   function tableMineHTML() {
     const m = mineHTML(true), box = (id, h) => { $(id).innerHTML = h; };
@@ -4593,8 +4624,8 @@
     const b = (sh, n, label, live) => `<button type="button" class="ghost${live ? ' live' : ''}" data-sheet="${sh}"><b>${n}</b>${label}</button>`;
     const shop = S.market.length || (RULES.stall && S.stall && S.stall.length);
     const btns = b('gear', v.gear.length, A('Gear', 'Eşya')) + b('pack', v.pack.length, tx('Backpack'), v.pack.some(c => of(c).length)) + (RULES.goals ? b('goals', v.done.length + '/3', tx('Goals')) : '') + (shop ? b('shop', ICON.coin, A('Market', 'Pazar'), m.swap || m.buy) : '');
-    const me = `<div class="me${S.turn === i && S.winner == null ? ' turn' : ''}" data-view="${i}" role="button" tabindex="0" aria-label="${esc(v.name)}"><span class="rv-ava">${avatar(look(v))}<i class="rv-lv">${v.level}</i>${rvMark(i)}</span>` +
-      `<div class="me-txt"><span class="me-nm">${v.name}<small>${tl`power ${power(v)}`}</small></span><span class="me-st">${ICON.heart}${v.hearts}/${maxHearts(v)}<i></i>${tok('energy', '⚡')}${v.energy}<i></i>${ICON.coin}${v.gold}</span></div><div class="me-btns">${btns}</div></div>`;
+    const me = `<div class="me${S.turn === i && S.winner == null ? ' turn' : ''}" data-view="${i}" role="button" tabindex="0" aria-label="${esc(v.name)}"><span class="rv-ava">${avatar(look(v))}<i class="rv-lv">${v.level}</i>${rvMark(i)}${rvBounty(i)}</span>` +
+      `<div class="me-txt"><span class="me-nm">${v.name}<small>${tl`power ${power(v)}`}</small></span><span class="me-st"><span class="me-s">${ICON.heart}${v.hearts}/${maxHearts(v)}</span><span class="me-s">${tok('energy', '⚡')}${v.energy}</span><span class="me-s">${ICON.coin}${v.gold}</span><span class="me-s me-hand${v.hand.length > handLimit(v) ? ' over' : ''}" title="${tl`${v.name}'s hand (${v.hand.length} of ${handLimit(v)})`}">${ICON.card}${v.hand.length}/${handLimit(v)}</span></span></div><div class="me-btns">${btns}</div></div>`;
     const tag = pickAny ? A('choose', 'seç') : A('playable', 'oynanır');
     const hand = v.hand.length ? v.hand.map(c => `<button type="button" class="hc${can(c) ? ' can' : ''}" data-hc="${c.id}" aria-label="${esc(c.name)}">${can(c) ? `<span class="tagp">${tag}</span>` : ''}${cardHTML(c)}</button>`).join('') : tx('<p class="empty">No cards. Go and find some.</p>');
     return me + `<div class="mhand">${hand}</div>`;
@@ -4680,7 +4711,8 @@
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music', 'room']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
-      (ATM.d && !OPT_HIDE.atmo ? sec(A('Atmosphere', 'Atmosfer'), `<div class="optrow"><span>${A('Place', 'Mekân')}</span><button type="button" class="atmbtn" data-sheet="atmo">${crestHTML(atmId())}${esc(atmName(atmId()))} ›</button></div>`, A('The music, the room around the table and its voices, for this device.', 'Bu cihaz için müzik, masanın çevresindeki ortam ve oradaki sesler.')) : '') +
+      (ATM.d && !OPT_HIDE.atmo ? sec(A('Atmosphere', 'Atmosfer'), `<div class="optrow"><span>${A('Place', 'Mekân')}</span><button type="button" class="atmbtn" data-sheet="atmo">${crestHTML(atmId())}${esc(atmName(atmId()))} ›</button></div>`, A('The music, the room around the table and its voices, for this device.', 'Bu cihaz için müzik, masanın çevresindeki ortam ve oradaki sesler.') + (NET.role === 'guest' && NET.solo ? ' <b>' + A('In this room the host\'s device plays them for the whole table, so here they are quiet.', 'Bu odada onları bütün masa için kurucunun cihazı çalıyor; burada sessizler.') + '</b>' : '')) : '') +
+      (ATM.d && NET.role === 'host' ? orow(A('Music and room only on this device', 'Müzik ve ortam yalnızca bu cihazda'), sw(A('Music and room only on this device', 'Müzik ve ortam yalnızca bu cihazda'), soloPref(), 'net:solo')) : '') +
       sec(tx('Screen'), rows(['fx', 'scenes', 'table', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
@@ -4700,6 +4732,7 @@
     if (!T && ['menu', 'card', 'gear', 'pack', 'goals', 'shop'].includes(SHEET)) { sheet(''); return; }   // the layout was switched off while one of its pop-ups was open
     $('#setup').hidden = true; $('#game').hidden = false;
     $('#tblmenu').hidden = $('#tblopts').hidden = !T; if (T) $('#tblopts').innerHTML = ui('btn-settings', 'ic') || '⚙';
+    $('#game').classList.toggle('choosing', T && !!S.prompt && S.prompt.i === S.viewer && (S.prompt.kind === 'prof' || S.prompt.kind === 'origin'));   // before the game has begun there is no hand to play: the choice has the whole screen
     const pr = S.prompt, prKey = pr ? pr.i + ':' + pr.kind + ':' + S.asks : '';   // a guest gets the question as a fresh copy with every picture of the game, so it is told apart by what it asks, not by which copy it is
     if (PICK && (!T || prKey !== lastStage || pickOpts(pr, PICK).length < 2)) PICK = null;   // a new question, or nothing left to choose from
     $('#players').innerHTML = T ? rivalsHTML() : S.players.map(playerHTML).join(''); $('#players').classList.toggle('many', !T && S.players.length > 4); $('#players').classList.toggle('few', T && S.players.length <= 3);
@@ -4755,7 +4788,8 @@
   }
   const netName = () => (NET.name || '').trim().slice(0, 18) || CFG.seats[0].name;
   const netSeats = () => [{ name: netName(), human: true, net: NET.id }].concat(NET.guests.map(g => ({ name: g.name, human: true, net: g.id, guest: true })), (LANG === 'tr' ? BOTS_TR : BOTS).slice(1, 1 + NET.bots).map(n => ({ name: n, human: false })));
-  const netLobby = () => ({ t: 'lobby', code: NET.code, lang: LANG, seats: netSeats().map(s => ({ name: s.name, kind: s.net === NET.id ? 'host' : s.human ? 'guest' : 'bot', id: s.net || null })) });
+  const soloPref = () => { try { return localStorage.getItem('rrSolo') === '1'; } catch (e) { return false; } };   // the host's choice "the atmosphere's sound on my device only", kept for the next room
+  const netLobby = () => ({ t: 'lobby', code: NET.code, lang: LANG, solo: soloPref(), seats: netSeats().map(s => ({ name: s.name, kind: s.net === NET.id ? 'host' : s.human ? 'guest' : 'bot', id: s.net || null })) });
   // The last room this device joined as a guest is remembered for a few hours, so a player whose phone restarted, or who moves to
   // another browser, gets one button to come back. The host gives a returning player their seat back by name.
   const netRemember = v => { try { if (v) localStorage.rrRoom = JSON.stringify(v); else localStorage.removeItem('rrRoom'); } catch (e) { /* no storage here: nothing is remembered */ } };
@@ -4854,7 +4888,7 @@
       return v instanceof Set ? { $set: [...v] } : v;
     });
   }
-  function netSend(to) { NET.link.send({ t: 'state', to: to || null, game: GEN, seq: ++NET.seq, lang: LANG, rules: Object.assign({}, RULES), fx: to ? [] : NET.fxOut.splice(0), snap: netSnap() }); }
+  function netSend(to) { NET.link.send({ t: 'state', to: to || null, game: GEN, seq: ++NET.seq, lang: LANG, solo: soloPref(), rules: Object.assign({}, RULES), fx: to ? [] : NET.fxOut.splice(0), snap: netSnap() }); }
   function netPublish() {   // several steps in one breath are sent as one picture
     if (SIM || NET.role !== 'host' || !S || NET.queued) return;
     NET.queued = true;
@@ -4867,6 +4901,7 @@
   function guestMsg(m) {
     if (!m || NET.role !== 'guest' || (m.to && m.to !== NET.id) || ['here', 'hello', 'pick', 'bye'].includes(m.t)) return;   // the last four are other guests talking to the host
     NET.heard = Date.now(); NET.stale = false;
+    if (m.t === 'lobby' || m.t === 'state') NET.solo = !!m.solo;   // the host plays the atmosphere for the whole table: this device keeps its music and room quiet
     if ((m.t === 'lobby' || m.t === 'state') && !NET.saved) { NET.saved = true; netRemember({ code: NET.code, name: netName(), t: Date.now() }); }
     if (m.t === 'lobby') { NET.lobby = m; if (S) { S = null; GEN++; } render(); }
     else if (m.t === 'full') { netLeave(true); netRemember(null); NET.note = m.taken ? tx('That name is playing on another device right now. If it is you, close the game there and join again in half a minute.') : tx('That game has already begun.'); render(); }
@@ -4934,8 +4969,9 @@
     const head = tl`<h2>Room ${NET.code}</h2>`;
     if (NET.role === 'host') return head + `<p>${tx('Share this code with your friends. They open this page, type the code and join.')}</p><p>${tx('The game runs on this device: keep this page open until the game is over. The screen stays awake while the room is open.')}</p>${list}` +
       `<div class="row">${seats.length < 6 ? btn('net:bot:1', tx('Add a computer player'), 'ghost') : ''}${NET.bots > 0 ? btn('net:bot:-1', tx('Remove a computer player'), 'ghost') : ''}</div>` +
+      (ATM.d ? `<div class="row">${btn('net:solo', A('Music and room: ', 'Müzik ve ortam: ') + (soloPref() ? A('only on this device', 'yalnızca bu cihazda') : A('on every device', 'her cihazda')), 'ghost')}</div><p>${A('Sitting at one table with a phone each? Let only this device play the music and the room, so they are not heard six times. Every device keeps its own effects, voices and look.', 'Herkes elinde telefonla aynı masada mı? Müziği ve ortamı yalnızca bu cihaz çalsın; altı kez duyulmasın. Her cihaz kendi efektlerini, seslendirmesini ve görünümünü korur.')}</p>` : '') +
       `<div class="row">${seats.length >= 2 ? btn('net:start', tx('Start the game')) : ''}${btn('net:leave', tx('Close the room'), 'ghost')}</div>`;
-    return head + `<p>${NET.lobby ? tx('Waiting for the host to start the game.') : tx('Connecting…')}</p>${NET.stale ? `<p><b>${tx(STALE)}</b></p>` : ''}${list}<div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
+    return head + `<p>${NET.lobby ? tx('Waiting for the host to start the game.') : tx('Connecting…')}</p>${NET.stale ? `<p><b>${tx(STALE)}</b></p>` : ''}${NET.solo && ATM.d ? `<p>${A('The host\'s device plays the music and the room for the whole table. This one keeps them quiet.', 'Müziği ve ortamı bütün masa için kurucunun cihazı çalıyor. Bu cihaz onları sessiz tutuyor.')}</p>` : ''}${list}<div class="row">${btn('net:leave', tx('Leave the room'), 'ghost')}</div>`;
   }
   const STALE = 'No word from the host for a while. If their phone is asleep, wake it: the game goes on from where it stopped.';
   const onlineHTML = () => { const back = netRecall(); return (back ? `<div class="row">${btn('net:rejoin', tl`Back to room ${esc(String(back.code))} as ${esc(String(back.name))}`)}</div>` : '') + onlineForm(); };
@@ -5492,6 +5528,7 @@
       else if (x === 'bot' && NET.role === 'host') { NET.bots = Math.max(0, Math.min(NET.bots + Number(y), 5 - NET.guests.length)); NET.link.send(netLobby()); render(); }
       else if (x === 'start' && NET.role === 'host') { NET.seq = 0; start(netSeats()); }
       else if (x === 'auto') netAuto();
+      else if (x === 'solo' && NET.role === 'host') { try { localStorage.setItem('rrSolo', soloPref() ? '0' : '1'); } catch (e) { /* for this room only */ } if (S) netSend(); else NET.link.send(netLobby()); render(); }
       return;
     }
     // "New game" during an online game: the host takes everyone back to the room; a guest leaves it
