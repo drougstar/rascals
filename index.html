@@ -771,6 +771,10 @@
   .rv-st img, .rv-st svg { width: 13px; height: 13px; margin: 0; }
   .rv-st i { width: 3px; }
   .rv-st + .rv-st { margin-top: 2px; }
+  .rv-st.a { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
+  .rv-st.a .rv-pw { flex: 1 0 100%; text-align: center; }
+  #players.few .rv-st.a { flex-wrap: nowrap; }
+  #players.few .rv-st.a .rv-pw { flex: none; margin-right: 5px; }
   .rv-pw { color: var(--mustard); font-weight: 800; font-size: 0.7rem; white-space: nowrap; }
   .rv-txt { display: contents; }
   #players.few .rv { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 7px 10px; text-align: left; }
@@ -4274,7 +4278,7 @@
     const picks = PICK ? pickOpts(S.prompt, PICK) : [];
     return order.map(i => { const p = P(i), po = picks.find(o => o.a === PICK + ':' + i);
       return `<button type="button" class="rv${S.turn === i && S.winner == null ? ' turn' : ''}${p.state !== 'ok' ? ' out' : ''}${po ? ' pick' : PICK ? ' dim' : ''}" data-view="${i}"${po ? ` data-pick="${po.a}"` : ''} aria-label="${esc(p.name)}"><span class="rv-ava">${avatar(look(p))}<i class="rv-lv">${p.level}</i>${rvMark(i)}</span>` +
-        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-st"><b class="rv-pw">${tl`power ${power(p)}`}</b><i></i>${ICON.heart}${p.hearts}</span><span class="rv-st">${ICON.card}${p.hand.length}<i></i>${ICON.coin}${p.gold}</span></span></button>`; }).join('');
+        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-st a"><b class="rv-pw">${tl`power ${power(p)}`}</b>${ICON.heart}${p.hearts}<i></i>${tok('energy', '⚡')}${p.energy}</span><span class="rv-st">${ICON.card}${p.hand.length}<i></i>${ICON.coin}${p.gold}</span></span></button>`; }).join('');
   }
   function tableMineHTML() {
     const m = mineHTML(true), box = (id, h) => { $(id).innerHTML = h; };
