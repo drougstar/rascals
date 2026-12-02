@@ -736,6 +736,146 @@
     .table { grid-template-columns: minmax(0, 1fr); }
     .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+
+  /* ---------- the fixed table: one screen that does not scroll (body.tbl) ---------- */
+  body.tbl { overflow: hidden; overscroll-behavior: none; }
+  body.tbl .wrap > header { display: none; }
+  body.tbl #game { position: fixed; inset: 0; z-index: 1; width: 100%; max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+  body.tbl #game button { -webkit-tap-highlight-color: transparent; }
+  #tblmenu, #tblopts { grid-row: 1; align-self: center; width: 36px; height: 34px; padding: 0; display: grid; place-items: center; font-size: 1.1rem; line-height: 1; margin: 6px 0 4px; }
+  #tblmenu[hidden], #tblopts[hidden], #tblacts[hidden] { display: none; }
+  #tblmenu { grid-column: 1; margin-left: 8px; }
+  #tblopts { grid-column: 3; margin-right: 8px; }
+  #tblopts img { width: 24px; height: 24px; display: block; }
+  body.tbl #ticker { grid-row: 1; grid-column: 2; align-self: center; width: auto; min-width: 0; margin: 6px 6px 4px; height: 34px; padding: 0 10px; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 9px; }
+  body.tbl #ticker > span { display: none; }
+  body.tbl #ticker .warn { margin-right: 6px; }
+  body.tbl #players { grid-row: 2; grid-column: 1 / -1; display: flex; gap: 5px; padding: 2px 8px 6px; }
+  .rv { flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 2px 4px; background: var(--felt-deep) url(rascals-art/web/texture/panel.webp); color: var(--paper); border: 2px solid transparent; border-radius: 10px; font: inherit; cursor: pointer; }
+  .rv.turn { border-color: var(--mustard); }
+  .rv.out, .rv.dim { opacity: 0.45; }
+  .rv.pick { border-color: var(--paper); animation: rvpick 0.9s ease-in-out infinite alternate; }
+  @keyframes rvpick { to { transform: translateY(-2px); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); } }
+  @media (prefers-reduced-motion: reduce) { .rv.pick { animation: none; } }
+  .pickbar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: var(--paper); color: var(--ink); font-size: 0.86rem; font-weight: 800; }
+  .pickbar button.ghost { margin-left: auto; flex: none; padding: 5px 10px; font-size: 0.8rem; color: var(--ink); border-color: var(--ink); }
+  .rv.hit, .me.hit { animation: shake 0.4s; }
+  .rv-ava { position: relative; display: block; width: 40px; height: 40px; flex: none; }
+  .rv-ava > img:first-child, .rv-ava > svg:first-child { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--paper); border: 2px solid var(--ink); display: block; box-sizing: border-box; }
+  .rv-lv { position: absolute; right: -9px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); font-family: var(--font-display); font-style: normal; font-weight: 400; font-size: 0.72rem; line-height: 1; }
+  .rv-mark { position: absolute; left: -10px; top: -8px; width: 22px; height: 22px; display: block; }
+  .rv-mark img, .rv-mark svg { width: 100%; height: 100%; display: block; margin: 0; }
+  .rv-cr { position: absolute; right: -14px; top: -7px; padding: 1px 5px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 0.6rem; font-weight: 800; line-height: 1.2; }
+  .rv-nm { max-width: 100%; font-size: 0.66rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .rv-st { display: flex; align-items: center; gap: 2px; font-size: 0.68rem; font-weight: 800; line-height: 1; }
+  .rv-st img, .rv-st svg { width: 13px; height: 13px; margin: 0; }
+  .rv-st i { width: 3px; }
+  .rv-st + .rv-st { margin-top: 2px; }
+  .rv-pw { color: var(--mustard); font-weight: 800; font-size: 0.7rem; white-space: nowrap; }
+  .rv-txt { display: contents; }
+  #players.few .rv { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 7px 10px; text-align: left; }
+  #players.few .rv-ava { width: 48px; height: 48px; }
+  #players.few .rv-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  #players.few .rv-nm { font-size: 0.8rem; margin: 0; }
+  #players.few .rv-st { font-size: 0.76rem; }
+  #players.few .rv-st + .rv-st { margin-top: 0; }
+  #players.few .rv-st img, #players.few .rv-st svg { width: 15px; height: 15px; }
+  #players.few .rv-pw { font-size: 0.84rem; }
+  /* the middle: the only part that may scroll */
+  body.tbl #table { grid-row: 3; grid-column: 1 / -1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 6px 10px; }
+  body.tbl #table > * { flex: none; }
+  body.tbl #table > :first-child { margin-top: auto; }
+  body.tbl #table > :last-child { margin-bottom: auto; }
+  body.tbl #table > .decks { zoom: 0.8; align-self: center; justify-content: center; gap: 14px; margin-left: 0; margin-right: 0; padding: 0; }
+  body.tbl #table:has(> .card.big) > .decks, body.tbl #table:has(> .panel .hand) > .decks, body.tbl #table:has(> .panel .profs) > .decks, body.tbl #table:has(> .panel.won) > .decks { display: none; }
+  body.tbl #table:has(> .panel.won) > .card.big { display: none; }   /* the winner's screen has the middle to itself */
+  body.tbl #table > .card.big { width: auto; margin: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); }
+  body.tbl #table > .card.big .band { grid-column: 1 / -1; }
+  body.tbl #table > .card.big .pic, body.tbl #table > .card.big .pic:has(> .photo) { height: auto; aspect-ratio: auto; max-height: none; min-height: 104px; padding: 0; border-bottom: 0; }
+  body.tbl #table > .card.big .pic img { width: 100%; height: 100%; object-fit: cover; }
+  body.tbl #table > .card.big .body { padding: 9px 11px; gap: 5px; }
+  body.tbl #table > .card.big .title { font-size: 1.08rem; }
+  body.tbl #table > .card.big .txt { font-size: 0.8rem; }
+  body.tbl #table > .card.big .foot { font-size: 0.76rem; }
+  body.tbl #table > .panel { padding: 9px 10px 10px; gap: 7px; background: var(--felt-deep) url(rascals-art/web/texture/panel.webp); }
+  body.tbl #table > .panel { align-self: stretch; width: auto; max-width: none; }
+  body.tbl #table > .panel:has(> .think) { padding-right: 58px; }   /* room for the hourglass */
+  body.tbl #table > .panel > h2 { margin: 0; font-size: 1.08rem; }
+  body.tbl #table > .panel > p { margin: 0; font-size: 0.83rem; line-height: 1.35; }
+  body.tbl #table > .panel .versus { margin: 0; }
+  body.tbl #table > .panel .side { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 0; padding: 6px 10px; }
+  body.tbl #table > .panel .side .lbl { flex: 1 1 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  body.tbl #table > .panel .side .thumb { width: 42px; height: 42px; right: 5px; top: 5px; }
+  body.tbl #table > .panel .side .lbl { padding-right: 46px; }
+  body.tbl #table > .panel .side > b { font-size: 1.6rem; line-height: 1.05; }
+  body.tbl #table > .panel .side > small { flex: 1 1 0; min-width: 0; }
+  body.tbl #table > .panel .stack { margin: 0; font-size: 0.78rem; }
+  /* the buttons of the decision */
+  #tblacts { grid-row: 4; grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; padding: 6px 10px; max-height: 31dvh; overflow-y: auto; overscroll-behavior: contain; }
+  #tblacts .row { gap: 6px; }
+  #tblacts .row > button { flex: 1 1 calc(50% - 6px); min-height: 42px; padding: 6px 8px; font-size: 0.9rem; }
+  /* you */
+  body.tbl #mine { grid-row: 5; grid-column: 1 / -1; display: block; min-width: 0; background: rgba(12, 24, 21, 0.72); border-top: 2px solid var(--felt-line); }
+  body.tbl #mine > .empty { padding: 14px 12px; margin: 0; }
+  .me { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px; }
+  .me.turn .rv-ava > :first-child { border-color: var(--mustard); box-shadow: 0 0 0 2px var(--mustard); }
+  .me { cursor: pointer; }
+  .me .rv-ava { width: 42px; height: 42px; }
+  .me-txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
+  .me-nm { font-weight: 800; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .me-nm small { font-weight: 700; margin-left: 5px; color: var(--mustard); }
+  .me-st { display: flex; align-items: center; gap: 3px; font-size: 0.8rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .me-st img, .me-st svg { width: 16px; height: 16px; margin: 0; }
+  .me-st i { width: 5px; }
+  .me-btns { flex: none; display: flex; gap: 4px; }
+  .me-btns button { padding: 4px 6px; font-size: 0.66rem; line-height: 1.15; min-height: 40px; min-width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .me-btns button.live { border-color: var(--mustard); color: var(--mustard); }
+  .me-btns b { font-family: var(--font-display); font-weight: 400; font-size: 0.88rem; line-height: 1; display: flex; align-items: center; }
+  .me-btns b img, .me-btns b svg { width: 15px; height: 15px; margin: 0; }
+  /* your hand: swiped sideways */
+  .mhand { display: flex; gap: 8px; align-items: flex-end; overflow-x: auto; overscroll-behavior-x: contain; padding: 28px 10px 10px; scrollbar-width: none; }
+  .mhand::-webkit-scrollbar { display: none; }
+  .mhand > .empty { margin: 0; padding: 0 2px 8px; }
+  .mhand .hc { flex: none; position: relative; padding: 0; border: 0; background: none; border-radius: 9px; cursor: pointer; }
+  .mhand .hc .card > * { flex-shrink: 0; }
+  .mhand .hc .card { width: 150px; height: 204px; overflow: hidden; zoom: 0.62; margin: 0; pointer-events: none; }
+  .mhand .hc.can { transform: translateY(-8px); }
+  .mhand .hc.can::after { content: ""; position: absolute; inset: -3px; border: 3px solid var(--mustard); border-radius: 11px; pointer-events: none; }
+  .mhand .hc .tagp { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); z-index: 1; padding: 2px 9px; line-height: 1.25; border-radius: 999px; background: var(--mustard); color: var(--ink); font-size: 0.64rem; font-weight: 800; white-space: nowrap; }
+  /* in the pop-up: the menu, and one hand card at full size */
+  #pane-menu .menu { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
+  #pane-menu .menu button { padding: 10px 14px; font-size: 0.95rem; text-align: left; }
+  #pane-menu .menu .ib { display: flex; align-items: center; gap: 10px; }
+  #pane-menu .menu .ib::after { content: attr(aria-label); font-size: 0.9rem; font-weight: 800; }
+  #pane-menu .menu .ib img { margin: 0; }
+  #pane-menu .menu #optsbtn { display: none; }
+  #gearbox > section:first-child > h3 { display: none; }
+  #cardbox { display: flex; justify-content: center; padding: 4px 0 8px; }
+  #cardbox .card { width: 170px; zoom: 1.35; margin: 0; }
+  @media (max-height: 700px) {
+    body.tbl .rv-ava { width: 28px; height: 28px; }
+    body.tbl .rv { padding: 3px 1px 3px; }
+    body.tbl .rv-nm { margin-top: 1px; }
+    body.tbl .rv-st + .rv-st { margin-top: 1px; }
+    body.tbl #players { padding-bottom: 3px; }
+    body.tbl #players.few .rv-ava { width: 38px; height: 38px; }
+    body.tbl .me .rv-ava { width: 38px; height: 38px; }
+    body.tbl .mhand .hc .card { zoom: 0.54; }
+    body.tbl .mhand { padding-top: 26px; padding-bottom: 6px; }
+    body.tbl #table { padding-top: 2px; padding-bottom: 2px; gap: 6px; }
+    body.tbl #table > .card.big { grid-template-columns: 92px minmax(0, 1fr); }
+    body.tbl #table > .card.big .pic, body.tbl #table > .card.big .pic:has(> .photo) { min-height: 84px; }
+    body.tbl #table > .card.big .body { padding: 6px 9px; gap: 3px; }
+    body.tbl #table > .card.big .title { font-size: 0.98rem; }
+    body.tbl #table > .panel { padding: 6px 8px 7px; gap: 5px; }
+    body.tbl #table > .panel > h2 { font-size: 0.98rem; }
+    body.tbl #table > .panel .side { padding: 5px 9px; }
+    body.tbl #table > .panel .side .thumb { display: none; }
+    body.tbl #table > .panel .side .lbl { padding-right: 0; }
+    #tblacts { padding-top: 4px; padding-bottom: 4px; }
+    #tblacts .row > button { min-height: 40px; }
+    body.tbl .me { padding-top: 4px; padding-bottom: 0; }
+  }
 </style>
 
 <div class="wrap">
@@ -791,15 +931,23 @@
     <div class="pane" id="pane-market" hidden><div id="marketbox"></div></div>
     <div class="pane" id="pane-stall" hidden><div id="stallbox"></div></div>
     <div class="pane" id="pane-opts" hidden><div id="optsbox"></div></div>
+    <div class="pane" id="pane-menu" hidden></div>
+    <div class="pane" id="pane-card" hidden><div id="cardbox"></div></div>
+    <div class="pane" id="pane-gear" hidden><div id="gearbox" class="mine"></div></div>
+    <div class="pane" id="pane-pack" hidden><div id="packbox" class="mine"></div></div>
+    <div class="pane" id="pane-goals" hidden><div id="goalbox" class="mine"></div></div>
   </dialog>
 
   <section id="setup"></section>
 
   <!-- top to bottom: scoreboard, the latest thing that happened, the door and the decision, then the player's own cards with the hand first -->
   <div id="game" hidden>
+    <button class="ghost ib" id="tblmenu" type="button" data-sheet="menu" hidden>☰</button>
     <section class="players" id="players" aria-label="Players"></section>
     <button class="ticker" id="ticker" type="button" data-sheet="log"></button>
+    <button class="ghost ib" id="tblopts" type="button" data-sheet="opts" hidden></button>
     <section class="table" id="table" aria-live="polite"></section>
+    <div id="tblacts" hidden></div>
     <section class="mine" id="mine"></section>
   </div>
 </div>
@@ -942,8 +1090,8 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 72;   // goes into every saved game, so results can be told apart by rules version
-  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
+  const VERSION = 73;   // goes into every saved game, so results can be told apart by rules version
+  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -1351,7 +1499,7 @@
     'Very hard': 'Üstat', 'As Hard, and it thinks a move ahead: it levels up just before its door, not after; it fights first and duels with what is left; and it keeps energy back when the next player could win.': 'Usta gibi oynar, üstüne bir hamle ilerisini düşünür: seviyesini kapısından sonra değil hemen önce yükseltir; önce dövüşür, düelloyu kalan enerjisiyle yapar; sıradaki oyuncu kazanabilecekken enerji saklar.',
     '<h2>{}, pass a card on</h2><p>Group Photo: choose one card from your hand below. It goes to {}.</p>': '<h2>{0}, bir kart devret</h2><p>Toplu Fotoğraf: aşağıdaki elinden bir kart seç. {1:dat} gidecek.</p>',
     '<h2>{}, you have mail</h2><p>{} has sent you a Strongly Worded Letter. Give them one card from your hand below, or lose 1 heart. You cannot lose your last heart this way.</p>{}': '<h2>{0}, mektubun var</h2><p>{1} sana Sert Bir Mektup gönderdi. Ona aşağıdaki elinden bir kart ver ya da 1 kalp kaybet. Son kalbini bu yolla kaybedemezsin.</p>{2}',
-    '<h2>By torchlight</h2><p>{}, this is the next door. You have seen it, so now you have to open it.</p>{}': '<h2>Meşale ışığında</h2><p>{0}, sıradaki kapı bu. Gördüğüne göre artık açmak zorundasın.</p>{1}', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar turundan sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
+    '<h2>By torchlight</h2><p>{}, this is the next door. You have seen it, so now you have to open it.</p>{}': '<h2>Meşale ışığında</h2><p>{0}, sıradaki kapı bu. Gördüğüne göre artık açmak zorundasın.</p>{1}', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Fixed table': 'Sabit masa', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar turundan sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
     '{} cannot wear this': '{0} bunu kuşanamaz', 'Buy for {} gold': '{0} altına satın al', 'Roll the die, {} gold': 'Zar at, {0} altın', 'You can buy now': 'Şimdi satın alabilirsin', 'The gear market opens with {}.': 'Eşya pazarı şu kartlarla açıldı: {0}.',
     '{} buys the {} at the gear market for {} gold. The {} takes its place.': '{0} eşya pazarından {2} altına şunu aldı: {1}. Yerine gelen: {3}.',
     '{} pays {} gold and rolls a {}, but the deck has nothing new: the {} stays.': '{0} {1} altın ödeyip {2} attı ama destede yeni bir şey yok: {3} yerinde kaldı.',
@@ -3508,7 +3656,7 @@
     if (!calm()) { FXQ.push(Object.assign({ type }, d)); if (FXQ.length > 8) FXQ.shift(); }
   };
   function fxReset() { FXQ.length = 0; SNAP = null; SEEN = new Set(); lastSaid = 0; lastTurn = -1; lastSides = []; fateShown = ''; $('#fx').innerHTML = ''; }
-  const rectOf = who => { const e = who === 'table' ? $('#table .panel') : who === 'card' ? $('#table > .card') : typeof who === 'string' && who.startsWith('deck:') ? document.querySelector(`#table .deck[data-deck="${who.slice(5)}"] .pile`) : document.querySelector(`.player[data-view="${who}"]`); return e ? e.getBoundingClientRect() : null; };
+  const rectOf = who => { const e = who === 'table' ? $('#table .panel') : who === 'card' ? $('#table > .card') : typeof who === 'string' && who.startsWith('deck:') ? document.querySelector(`#table .deck[data-deck="${who.slice(5)}"] .pile`) : document.querySelector(`#game [data-view="${who}"]`); return e ? e.getBoundingClientRect() : null; };
   const at = (x, y, rest) => `translate(${x}px, ${y}px) translate(-50%, -50%) ${rest || ''}`;
   const spawn = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; $('#fx').appendChild(e); return e; };
   const anim = (e, frames, ms, ease) => { ms *= pace(); e.animate(frames, { duration: ms, easing: ease || 'ease-out', fill: 'both' }); setTimeout(() => e.remove(), ms + 60); };
@@ -3560,7 +3708,7 @@
     // The bubble hangs from the speaker's own portrait and stays inside the speaker's own panel: its tail starts at the face,
     // and it is never wider than the panel, so it does not cover another player or the "what just happened" line.
     const heard = speak(clip, d.by);   // seconds the recording runs, or 0 when nothing is played
-    const e = spawn('bark', text), a = document.querySelector(`.player[data-view="${d.by}"] .ava`), q = a ? a.getBoundingClientRect() : null;
+    const e = spawn('bark', text), a = document.querySelector(`#game [data-view="${d.by}"] .ava, #game [data-view="${d.by}"] .rv-ava`), q = a ? a.getBoundingClientRect() : null;
     const left = Math.max(8, q ? q.left + q.width / 2 - 14 : r.left + 12);
     e.style.maxWidth = Math.max(116, Math.min(230, r.right - 4 - left, document.documentElement.clientWidth - 8 - left)) + 'px';
     let top = q ? q.top + q.height * 0.62 : r.top + 30;
@@ -3715,7 +3863,7 @@
   }
   const stampOn = (i, id, move, n) => stamp(id, i, { move, size: innerWidth <= 640 ? 84 : 104, dx: (n % 2 ? 1 : -1) * 30 * Math.ceil(n / 2), wait: n * 160 });   // over a player's panel; several at once fan out
   function crownShine(i) {   // the Crown lands on a new head: the rays turn, the crown sits in their empty middle
-    const a = document.querySelector(`.player[data-view="${i}"] .ava`), html = fxImg('crown-shine'); if (!a || !html) return;
+    const a = document.querySelector(`#game [data-view="${i}"] .ava, #game [data-view="${i}"] .rv-ava`), html = fxImg('crown-shine'); if (!a || !html) return;
     const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + 6, e = spawn('stamp shine', html + tok('crown'));
     e.style.width = e.style.height = '104px';
     anim(e, [{ transform: at(x, y, 'scale(.3)'), opacity: 0 }, { transform: at(x, y, 'scale(1.1)'), opacity: 1, offset: 0.2 }, { transform: at(x, y, 'scale(1)'), opacity: 1, offset: 0.8 }, { transform: at(x, y, 'scale(1.25)'), opacity: 0 }], 1500);
@@ -3809,7 +3957,7 @@
   function showChanges() {   // compares each player with the last picture of them and pops up what changed
     const now = S.players.map((p, i) => ({ h: p.hearts, lv: p.level, g: p.gold, n: p.hand.length, st: p.state, cr: S.crown === i }));
     if (SNAP && SNAP.gen === GEN) now.forEach((a, i) => {
-      const b = SNAP.list[i], e = document.querySelector(`.player[data-view="${i}"]`), sign = n => (n > 0 ? '+' : '') + n;
+      const b = SNAP.list[i], e = document.querySelector(`#game [data-view="${i}"]`), sign = n => (n > 0 ? '+' : '') + n;
       let k = 0;
       if (a.lv !== b.lv) pop(i, sign(a.lv - b.lv) + ' ' + ICON.star, a.lv > b.lv ? 'good' : 'bad', k++);
       if (a.h !== b.h) pop(i, sign(a.h - b.h) + ' ' + ICON.heart, a.h > b.h ? 'good' : 'bad', k++);
@@ -4074,9 +4222,9 @@
       S.stall.map((c, k) => cardHTML(c, facesHTML(k) + `<span class="price">${tl`${stallPrice(c)} gold`}</span>` + (!canWear(v, c) ? `<span class="note">${tl`${v.name} cannot wear this`}</span>` : gb(v, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(v, c)} on ${v.name}`}</span>` : '') +
         opts.filter(o => o.card === c.id).map(o => btn(o.a, o.label, o.cls)).join(''))).join('') + '</div>' + shakeHTML(opts, 'stall');
   }
-  function mineHTML() {
+  function mineHTML(parts) {
     const pr = S.prompt, v = P(S.viewer);
-    if (pr && pr.kind === 'curtain') return tx('<p class="empty">Hands are hidden while the screen changes hands.</p>');
+    if (pr && pr.kind === 'curtain') return parts ? null : tx('<p class="empty">Hands are hidden while the screen changes hands.</p>');
     const opts = pr && pr.i === S.viewer ? pr.opts : [];
     const goals = v.goals.map(g => `<div class="goal"><strong>${g.name}</strong><span>${g.text}</span></div>`).join('') + v.done.map(g => `<div class="goal done"><strong>${tl`Done: ${g.name}`}</strong><span>${g.text}</span></div>`).join('');
     const pf = v.prof ? PROFS[v.prof] : null;
@@ -4091,7 +4239,61 @@
     const market = S.market.length ? `<button type="button" class="mkt" data-sheet="market"><span>${tx('Origins market')}</span><span class="minis"><i class="dk">${backArt('origins')}</i>${S.market.map(c => `<i>${artFor(c)}</i>`).join('')}</span><span class="names">${S.market.map(c => c.name).join(' · ')}</span>${swap ? `<b>${tx('You can swap now')}</b>` : ''}</button>` : '';
     const buy = opts.some(o => o.a.startsWith('buygear:'));
     const stall = RULES.stall && S.stall && S.stall.length ? `<button type="button" class="mkt" data-sheet="stall"><span>${tx('Gear market')}</span><span class="minis"><i class="dk">${backArt('loot')}</i>${S.stall.map(c => `<i>${artFor(c)}</i>`).join('')}</span><span class="names">${S.stall.map(c => `${c.name} <small>${stallPrice(c)}</small>`).join(' · ')}</span>${buy ? `<b>${tx('You can buy now')}</b>` : ''}</button>` : '';
+    if (parts) return { v, opts, pack, wearing, goalBox, who, swap, buy };   // the fixed table shows these one at a time
     return hand + pack + market + stall + wearing + goalBox + who;   // the hand first: it is what the player needs next to the decision
+  }
+  // ---------- the fixed table: one screen that does not scroll ----------
+  // The same game and the same questions, laid out for a phone held upright: rivals as small chips at the top, the door card and
+  // the decision in the middle (the only part that may scroll), the buttons of the decision pinned under it, and the player's own
+  // numbers and hand at the bottom. Everything else (gear, backpack, goals, markets, a card read at full size) opens in the pop-up.
+  // The owner switches it on under Options on the owner's page; ?masa or ?table at the end of the address tries it on one device.
+  const TABLE_URL = /[?&](table|masa)\b/.test(location.search);
+  let HCARD = null;   // the hand card that is open at full size
+  // "Ask X for help", once for every rival, would push the fight off the screen. On the fixed table such a set is one button;
+  // pressing it lets the player answer by touching a rival at the top. The answer sent is the same as the old button's.
+  let PICK = null;
+  const GROUPS = { askhelp: ['Ask for help', 'Yardım iste', 'Whom do you ask for help? Touch a rival at the top.', 'Kimden yardım istiyorsun? Yukarıdan bir rakibe dokun.'], duel: ['Challenge to a duel', 'Düelloya davet et', 'Whom do you challenge? Touch a rival at the top.', 'Kime meydan okuyorsun? Yukarıdan bir rakibe dokun.'], skill: ['', '', 'On whom? Touch a rival at the top.', 'Kime? Yukarıdan bir rakibe dokun.'] };
+  const pickOpts = (pr, k) => !pr || pr.i !== S.viewer ? [] : pr.opts.filter(o => o.card == null && o.a.startsWith(k + ':') && /^\d+$/.test(o.a.slice(k.length + 1)) && S.players[Number(o.a.split(':')[1])]);
+  function groupActs(acts, pr) {
+    for (const k in GROUPS) {
+      const bs = pickOpts(pr, k).map(o => acts.querySelector(`[data-act="${o.a}"]`)).filter(Boolean);
+      const heads = bs.map(b => b.textContent.split(':')[0].trim()), same = k !== 'skill' || (bs.every(b => b.textContent.includes(':')) && heads.every(h => h === heads[0]));
+      if (bs.length < 2 || !same) { if (PICK === k) PICK = null; continue; }
+      const one = document.createElement('button'), cost = (bs[0].innerHTML.match(/<i class="e">[^<]*<\/i>/) || [''])[0];
+      one.type = 'button'; one.dataset.grp = k; one.className = bs[0].className;
+      one.innerHTML = (k === 'skill' ? esc(heads[0]) : A(GROUPS[k][0], GROUPS[k][1])) + (cost ? ' ' + cost : '');
+      bs[0].before(one); bs.forEach(b => b.remove());
+    }
+    if (PICK) acts.innerHTML = `<div class="pickbar"><span>${A(GROUPS[PICK][2], GROUPS[PICK][3])}</span><button type="button" class="ghost" data-grp="${PICK}">${tx('Never mind')}</button></div>`;
+  }
+  const tableOn = () => !!S && (CFG.table || TABLE_URL);
+  function placeMenu(inSheet) { const nav = $('nav.menu'), home = inSheet ? $('#pane-menu') : $('.wrap > header'); if (nav && home && nav.parentNode !== home) home.appendChild(nav); }
+  const rvMark = i => { const p = P(i); return S.crown === i ? `<span class="rv-mark">${ICON.crown}</span><span class="rv-cr">${p.crownTurns}/${crownNeed()}</span>` : p.state === 'ko' ? `<span class="rv-mark">${tok('knocked-out', '✕')}</span>` : p.state === 'ghost' ? `<span class="rv-mark">${tok('ghost', '☁')}</span>` : S.winner == null && i < S.turn && ui('seat-ready') ? `<span class="rv-mark">${ui('seat-ready', 'seal')}</span>` : ''; };
+  function rivalsHTML() {
+    const n = S.players.length, v = S.viewer, order = S.players.map((_, k) => (v + 1 + k) % n).filter(i => i !== v);   // in seat order, starting with whoever plays after you
+    const picks = PICK ? pickOpts(S.prompt, PICK) : [];
+    return order.map(i => { const p = P(i), po = picks.find(o => o.a === PICK + ':' + i);
+      return `<button type="button" class="rv${S.turn === i && S.winner == null ? ' turn' : ''}${p.state !== 'ok' ? ' out' : ''}${po ? ' pick' : PICK ? ' dim' : ''}" data-view="${i}"${po ? ` data-pick="${po.a}"` : ''} aria-label="${esc(p.name)}"><span class="rv-ava">${avatar(look(p))}<i class="rv-lv">${p.level}</i>${rvMark(i)}</span>` +
+        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-st"><b class="rv-pw">${tl`power ${power(p)}`}</b><i></i>${ICON.heart}${p.hearts}</span><span class="rv-st">${ICON.card}${p.hand.length}<i></i>${ICON.coin}${p.gold}</span></span></button>`; }).join('');
+  }
+  function tableMineHTML() {
+    const m = mineHTML(true), box = (id, h) => { $(id).innerHTML = h; };
+    if (!m) { for (const id of ['#gearbox', '#packbox', '#goalbox', '#cardbox']) box(id, ''); return tx('<p class="empty">Hands are hidden while the screen changes hands.</p>'); }
+    const v = m.v, i = S.viewer, pr = S.prompt, opts = m.opts, of = c => opts.filter(o => o.card === c.id);
+    const pickAny = !!pr && ['discard', 'lose', 'passcard', 'letter', 'tradeGive'].includes(pr.kind);   // questions answered by choosing a card
+    const can = c => of(c).some(o => pickAny || !/^(sell|stash|skill2?):/.test(o.a));
+    box('#gearbox', m.wearing + m.who); box('#packbox', m.pack); box('#goalbox', m.goalBox);
+    const hc = v.hand.find(c => String(c.id) === String(HCARD));
+    box('#cardbox', hc ? cardHTML(hc, of(hc).map(o => btn(o.a, o.label, o.cls)).join('') || `<span class="note">${A('Nothing to do with this card right now.', 'Bu kartla şu an yapılacak bir şey yok.')}</span>`) : '');
+    if (SHEET === 'card' && !hc) setTimeout(() => { if (SHEET === 'card') sheet(''); }, 0);
+    const b = (sh, n, label, live) => `<button type="button" class="ghost${live ? ' live' : ''}" data-sheet="${sh}"><b>${n}</b>${label}</button>`;
+    const shop = S.market.length || (RULES.stall && S.stall && S.stall.length);
+    const btns = b('gear', v.gear.length, A('Gear', 'Eşya')) + b('pack', v.pack.length, tx('Backpack'), v.pack.some(c => of(c).length)) + (RULES.goals ? b('goals', v.done.length + '/3', tx('Goals')) : '') + (shop ? b('shop', ICON.coin, A('Market', 'Pazar'), m.swap || m.buy) : '');
+    const me = `<div class="me${S.turn === i && S.winner == null ? ' turn' : ''}" data-view="${i}" role="button" tabindex="0" aria-label="${esc(v.name)}"><span class="rv-ava">${avatar(look(v))}<i class="rv-lv">${v.level}</i>${rvMark(i)}</span>` +
+      `<div class="me-txt"><span class="me-nm">${v.name}<small>${tl`power ${power(v)}`}</small></span><span class="me-st">${ICON.heart}${v.hearts}/${maxHearts(v)}<i></i>${tok('energy', '⚡')}${v.energy}<i></i>${ICON.coin}${v.gold}</span></div><div class="me-btns">${btns}</div></div>`;
+    const tag = pickAny ? A('choose', 'seç') : A('playable', 'oynanır');
+    const hand = v.hand.length ? v.hand.map(c => `<button type="button" class="hc${can(c) ? ' can' : ''}" data-hc="${c.id}" aria-label="${esc(c.name)}">${can(c) ? `<span class="tagp">${tag}</span>` : ''}${cardHTML(c)}</button>`).join('') : tx('<p class="empty">No cards. Go and find some.</p>');
+    return me + `<div class="mhand">${hand}</div>`;
   }
   function renderSetup() {
     $('#game').hidden = true; $('#setup').hidden = false;
@@ -4164,7 +4366,7 @@
     // the options, as a game menu on parchment: a name on the left, its switch on the right
     const sw = (k, on, act) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${tx(k)}" data-act="${act}"><i></i></button>`;
     const orow = (k, ctl) => `<div class="optrow"><span>${tx(k)}</span>${ctl}</div>`;
-    const NAMES = { sound: 'Sound', sfx: 'Effects', music: 'Music', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints', scenes: 'Scene pictures' };
+    const NAMES = { sound: 'Sound', sfx: 'Effects', music: 'Music', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints', scenes: 'Scene pictures', table: 'Fixed table' };
     const rows = keys => keys.filter(k => !OPT_HIDE[k] && (k !== 'music' || MUS.length)).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
     const sec = (title, body, note) => body ? `<h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}` : '';
     if ($('#sheet').open && !$('#pane-opts').hidden) $('#sheettitle').innerHTML = tx('Options');   // the language may just have changed
@@ -4172,7 +4374,7 @@
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
-      sec(tx('Screen'), rows(['fx', 'scenes', 'pace', 'hints'])) +
+      sec(tx('Screen'), rows(['fx', 'scenes', 'table', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
@@ -4181,10 +4383,15 @@
     music();
     navIcons();
     $('.wrap').classList.toggle('playing', !!S);   // on a phone the big title makes way for the game
-    if (!S) { if (SHEET === 'view' || SHEET === 'log' || SHEET === 'market' || SHEET === 'stall') sheet(''); renderSetup(); return; }
+    const T = tableOn();
+    document.body.classList.toggle('tbl', T); placeMenu(T);
+    if (!S) { if (['view', 'log', 'market', 'stall', 'menu', 'card', 'gear', 'pack', 'goals', 'shop'].includes(SHEET)) sheet(''); renderSetup(); return; }
+    if (!T && ['menu', 'card', 'gear', 'pack', 'goals', 'shop'].includes(SHEET)) { sheet(''); return; }   // the layout was switched off while one of its pop-ups was open
     $('#setup').hidden = true; $('#game').hidden = false;
+    $('#tblmenu').hidden = $('#tblopts').hidden = !T; if (T) $('#tblopts').innerHTML = ui('btn-settings', 'ic') || '⚙';
     const pr = S.prompt;
-    $('#players').innerHTML = S.players.map(playerHTML).join(''); $('#players').classList.toggle('many', S.players.length > 4);
+    if (PICK && (!T || pr !== lastStage || pickOpts(pr, PICK).length < 2)) PICK = null;   // a new question, or nothing left to choose from
+    $('#players').innerHTML = T ? rivalsHTML() : S.players.map(playerHTML).join(''); $('#players').classList.toggle('many', !T && S.players.length > 4); $('#players').classList.toggle('few', T && S.players.length <= 3);
     $('#view').innerHTML = viewHTML(); $('#marketbox').innerHTML = marketHTML(); $('#stallbox').innerHTML = stallHTML();
     $('#ticker').innerHTML = (PAUSED ? `<b class="warn">${tx('Paused. Tap the play button in the menu to go on.')}</b>` : '') + (NET.role === 'guest' && NET.stale ? `<b class="warn">${tx(STALE)}</b>` : '') + (S.log.length ? `<span>${tx('What just happened')}</span>${S.log[0]}` : '');
     const shown = pr && pr.kind === 'peek' && (!NET.role || pr.i === S.viewer) ? pr.ctx.card : S.card;   // online, only the player who is peeking sees the next door
@@ -4192,10 +4399,16 @@
     const decks = `<div class="decks">${piles.map(([k, name, n]) => `<div class="deck" data-deck="${k}"><span class="pile${n && n <= 12 ? ' few' : ''}${!n && ui('deck-slot') ? ' none' : ''}">${(!n && ui('deck-slot')) || backArt(k)}</span><span class="dl">${tx(name)}</span>${n ? `<b>${n}</b>` : ''}</div>`).join('')}</div>`;
     $('#table').innerHTML = decks + (shown ? cardHTML(shown, '', true) : '') + `<div class="panel${S.winner != null ? ' won' : ''}">${panelHTML()}</div>`;
     $('#log').innerHTML = S.log.map(l => `<li>${l}</li>`).join('');
-    $('#mine').innerHTML = mineHTML();
+    $('#mine').innerHTML = T ? tableMineHTML() : mineHTML();
+    const acts = $('#tblacts'); acts.innerHTML = '';
+    if (T) document.querySelectorAll('#table > .panel > .row').forEach(r => acts.appendChild(r));   // the buttons of the decision stay in reach, under the part that scrolls
+    if (T) groupActs(acts, pr);
+    acts.hidden = !acts.children.length;
+    if (T && pr && lastStage !== pr) $('#table').scrollTop = 0;
+    lastStage = pr;
     // a new decision for a human: bring it into view if it is off screen, so nobody has to hunt for it
     const key = pr && P(pr.i).human && (!NET.role || pr.i === S.viewer) ? pr.i + ':' + pr.kind + ':' + S.asks : '';
-    if (key && key !== lastPrompt && !window.__fast && !SHEET) { const r = $('#table').getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) $('#table').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    if (key && key !== lastPrompt && !window.__fast && !SHEET && !T) { const r = $('#table').getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) $('#table').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     lastPrompt = key;
     afterRender();
   }
@@ -4441,12 +4654,12 @@
   const ORIG = new Map(), cardKey = c => c.en ? c.en[0] : c.name, clampN = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(v)));
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
-  const HIDE0 = { fx: true, pace: true, talk: true, recap: true, rec: true };   // options hidden from players as shipped
-  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  const HIDE0 = { fx: true, pace: true, talk: true, recap: true, rec: true, table: true };   // options hidden from players as shipped
+  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let OPT_NOW = Object.assign({}, OPT0);   // the options as the owner's settings set them, untouched by what this device changed for itself
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
-    const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = cfg.hideOpts || HIDE0;
+    const cards = cfg.cards || {}, sk = cfg.skills || {}, o = cfg.opts || {}, h = !cfg.hideOpts ? HIDE0 : cfg.v >= 4 ? cfg.hideOpts : Object.assign({ table: true }, cfg.hideOpts);   // settings saved before version 73 know nothing of the fixed table: it stays hidden until the owner shows it
     for (const l of Object.values(ADM_LISTS)) for (const c of l) { const t = cards[cardKey(c)] || {}, z = ORIG.get(c); for (const f in z) c[f] = Number.isFinite(t[f]) ? clampN(t[f], ADM_FIELDS[f][0], ADM_FIELDS[f][1]) : z[f]; }
     for (const k in PROFS) for (const f of ['cost', 'cost2']) PROFS[k][f] = sk[k] && Number.isFinite(sk[k][f]) ? clampN(sk[k][f], 0, 6) : SK0[k][f];
     CFG.n = [2, 3, 4, 5, 6].includes(o.n) ? o.n : OPT0.n; CFG.pace = PACE[o.pace] ? o.pace : OPT0.pace;
@@ -4484,7 +4697,7 @@
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
-    const d = { v: 3, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
+    const d = { v: 4, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
     for (const f of HIDE_KEYS) if (OPT_HIDE[f]) d.hideOpts[f] = true;
     for (const r of RULE_DEFS) d.rules[r.k] = { on: r.onA == null ? r.on : r.onA, hide: r.hideA == null ? !!r.hide : r.hideA };
     for (const f of OPT_KEYS) d.opts[f] = OPT_NOW[f];
@@ -4570,6 +4783,7 @@
       ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur'), A('Remarks from computer players in speech bubbles.', 'Bilgisayar oyuncularının konuşma balonundaki lafları.')],
       ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')],
       ['scenes', A('Scene pictures', 'Sahne resimleri'), A('A short moving picture in the middle of the screen at big moments. Off with Animations, too.', 'Büyük anlarda ekranın ortasında kısa, hareketli bir resim. Animasyonlar kapalıyken de kapalıdır.')],
+      ['table', A('Fixed table', 'Sabit masa'), A('The game as one screen that does not scroll: rivals at the top, the fight in the middle, your hand at the bottom. Off: the long page that scrolls. To try it on one device without saving, add ?masa to the address.', 'Oyun, kaymayan tek bir ekran olur: rakipler üstte, dövüş ortada, elin altta. Kapalıyken: aşağı kayan uzun sayfa. Kaydetmeden tek bir cihazda denemek için adresin sonuna ?masa ekle.')],
       ['hints', A('Hints', 'İpuçları'), A('One-line tips for new players, each shown once on a device.', 'Yeni oyuncular için tek satırlık ipuçları; her biri bir cihazda bir kez gösterilir.')],
       ['rec', A('Save finished games', 'Biten oyunları kaydet'), A('A finished game with a person in it is saved for later study. Off: nothing is saved from a device, unless its player switches it on.', 'İçinde insan olan biten oyun, sonradan incelemek için kaydedilir. Kapalıyken, oyuncu kendisi açmadıkça o cihazdan hiçbir şey kaydedilmez.')]];
     const optVal = k => k === 'lang' ? (o.lang === 'tr' ? 'Türkçe' : 'English') : k === 'n' ? o.n : k === 'danger' ? tx(DANGER[d.danger].name) : k === 'pace' ? tx(PACE_NAME[o.pace]) : o[k] ? tx('On') : tx('Off');
@@ -4790,32 +5004,37 @@
   // opening a player's table only redraws; the prompt that is waiting stays exactly as it was
   function toggleView(el) { VIEW = Number(el.dataset.view); render(); sheet('view'); }
   // Pop-ups: the rules, the card list, the full log and a player's table all open in the one dialog. An empty name closes it.
-  let SHEET = null, lastPrompt = '';
+  let SHEET = null, lastPrompt = '', lastStage = null;
   function sheet(name) {
     const d = $('#sheet');
     SHEET = name || null;
     if (!SHEET) { VIEW = null; if (d.open) d.close(); if (S) render(); return; }
     d.classList.toggle('dungeon', SHEET === 'opts');
-    document.querySelectorAll('#sheet .pane').forEach(p => { p.hidden = p.id !== 'pane-' + SHEET; });
-    $('#sheettitle').innerHTML = SHEET === 'view' ? tl`${P(VIEW).name}'s table` : SHEET === 'log' ? tx('What just happened') : SHEET === 'market' ? tx('Origins market') : SHEET === 'stall' ? tx('Gear market') : SHEET === 'opts' ? tx('Options') : $(`.menu [data-sheet="${SHEET}"]`).innerHTML;
+    document.querySelectorAll('#sheet .pane').forEach(p => { p.hidden = !(p.id === 'pane-' + SHEET || (SHEET === 'shop' && (p.id === 'pane-market' || p.id === 'pane-stall'))); });   // on the fixed table both markets open together
+    const hcard = SHEET === 'card' && S ? P(S.viewer).hand.find(c => String(c.id) === String(HCARD)) : null;
+    $('#sheettitle').innerHTML = SHEET === 'menu' ? A('Menu', 'Menü') : SHEET === 'card' ? (hcard ? hcard.name : '') : SHEET === 'gear' ? tl`${P(S.viewer).name} is wearing` : SHEET === 'pack' ? tx('Backpack') : SHEET === 'goals' ? tx('Goals') : SHEET === 'shop' ? A('Markets', 'Pazarlar') : SHEET === 'view' ? tl`${P(VIEW).name}'s table` : SHEET === 'log' ? tx('What just happened') : SHEET === 'market' ? tx('Origins market') : SHEET === 'stall' ? tx('Gear market') : SHEET === 'opts' ? tx('Options') : $(`.menu [data-sheet="${SHEET}"]`).innerHTML;
     if (!d.open) d.showModal();
     d.scrollTop = 0;
   }
   $('#sheet').addEventListener('close', () => { if (SHEET) { SHEET = null; VIEW = null; if (S) render(); } });   // closed with the Escape key
   document.addEventListener('keydown', e => {
-    const v = (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.player[data-view]') ? e.target : null;
+    const v = (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.player[data-view], .me[data-view]') ? e.target : null;
     if (v && S) { e.preventDefault(); toggleView(v); }
   });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, summary, [data-act], [data-sheet], [data-view]')) { wakeSound(); snd('tap', true); music(); } }, true);   // every press is heard
   document.addEventListener('click', e => {
     if (e.target.id === 'sheet') { sheet(''); return; }   // a click on the dark area around the pop-up
+    const gp = e.target.closest && e.target.closest('[data-grp]');
+    if (gp && S) { PICK = PICK === gp.dataset.grp ? null : gp.dataset.grp; render(); return; }   // "Ask for help": now touch a rival, or take it back
+    const hcEl = e.target.closest && e.target.closest('[data-hc]');
+    if (hcEl && S) { HCARD = hcEl.dataset.hc; render(); sheet('card'); return; }   // a hand card on the fixed table: read it at full size, with its buttons
     const sh = e.target.closest && e.target.closest('[data-sheet]');
     if (sh) { sheet(sh.dataset.sheet); return; }
     const v = e.target.closest && e.target.closest('[data-view]');
-    if (v && S) { toggleView(v); return; }
-    const b = e.target.closest && e.target.closest('[data-act]');
+    if (v && S && !v.dataset.pick) { toggleView(v); return; }
+    const b = e.target.closest && e.target.closest('[data-pick], [data-act]');
     if (!b) return;
-    const a = b.dataset.act, [name, x, y] = a.split(':');
+    const a = b.dataset.pick || b.dataset.act, [name, x, y] = a.split(':');
     wakeSound();   // browsers only allow sound after a click
     if (name === 'adm') { admAct(x, y); return; }
     if (name === 'net') {
