@@ -1,0 +1,2253 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-02",
+  "notes": "Complete atmosphere audio manifest with 100% verified CC0 / Public Domain / Original licenses. All 7 worlds have 88-104s beat-locked game loops; TR tables play native Turkish in-world moments and mute EN pop-culture memes; 5 moments exported disabled by default (enabled: false).",
+  "defaults": {
+    "default_atmosphere": "order",
+    "music_volume": 0.38,
+    "ducking": {
+      "voice_scene_music_gain": 0.18,
+      "voice_scene_moment_gain": 0.05,
+      "sfx_moment_gain": 0.35,
+      "quiet_after_fg_s": 1.8
+    },
+    "options_muffle_hz": 820,
+    "music_rest": {
+      "game_play_s": 180,
+      "game_rest_s": 60,
+      "climax_rest": false
+    },
+    "end_stage": {
+      "use_existing_win_fanfare": true,
+      "return_to_menu_loop_after_fanfare": true
+    },
+    "climax_behavior_default": "spectators",
+    "climax_modes": {
+      "spectators": {
+        "room_mul": 0.22,
+        "fire_mul": 0.72,
+        "moment_mul": 0.95,
+        "allow_moments": true,
+        "shelf_add_db": -2.5
+      },
+      "torch": {
+        "room_mul": 0.0,
+        "fire_mul": 0.85,
+        "moment_mul": 0.0,
+        "allow_moments": false,
+        "shelf_add_db": -1.5
+      },
+      "music": {
+        "room_mul": 0.0,
+        "fire_mul": 0.0,
+        "moment_mul": 0.0,
+        "allow_moments": false,
+        "shelf_add_db": 0.0
+      }
+    },
+    "stage_breathing": {
+      "menu": {
+        "room_mul": 1.0,
+        "fire_mul": 1.0,
+        "moment_mul": 1.0,
+        "moment_interval_s": [
+          14,
+          28
+        ],
+        "shelf_add_db": 0.0
+      },
+      "lobby": {
+        "room_mul": 1.1,
+        "fire_mul": 1.05,
+        "moment_mul": 1.05,
+        "moment_interval_s": [
+          14,
+          28
+        ],
+        "shelf_add_db": 0.5
+      },
+      "game": {
+        "room_mul": 0.72,
+        "fire_mul": 0.8,
+        "moment_mul": 0.9,
+        "moment_interval_s": [
+          40,
+          80
+        ],
+        "shelf_add_db": -1.8
+      },
+      "climax": {
+        "room_mul": 0.22,
+        "fire_mul": 0.72,
+        "moment_mul": 0.95,
+        "moment_interval_s": [
+          22,
+          42
+        ],
+        "shelf_add_db": -2.5
+      },
+      "end": {
+        "room_mul": 1.0,
+        "fire_mul": 1.0,
+        "moment_mul": 1.0,
+        "moment_interval_s": [
+          14,
+          28
+        ],
+        "shelf_add_db": 0.0
+      }
+    },
+    "bard": {
+      "enabled_rooms": [
+        "tavern",
+        "guildhall",
+        "staffroom"
+      ],
+      "rest_song_probability": 0.5,
+      "volume": 0.44,
+      "once_per_game": true,
+      "never_in_climax": true,
+      "reactions": {
+        "cheer": "bard/react-cheer.mp3",
+        "table_thump": "bard/react-table-thump.mp3",
+        "groan": "bard/react-groan.mp3",
+        "thanks_en": [
+          "bard/en/react-thanks-1.mp3",
+          "bard/en/react-thanks-2.mp3",
+          "bard/en/react-thanks-3.mp3"
+        ],
+        "thanks_tr": [
+          "bard/tr/react-thanks-1.mp3",
+          "bard/tr/react-thanks-2.mp3",
+          "bard/tr/react-thanks-3.mp3"
+        ]
+      },
+      "songs": [
+        {
+          "id": "bard-soul-hum",
+          "mood": "powerful",
+          "wordless": true,
+          "title_en": "The Hearthside Hum",
+          "title_tr": "Ocak Başı Mırıltısı",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-campfire-whistle",
+          "mood": "powerful",
+          "wordless": true,
+          "title_en": "Wanderer's Whistle & Lute",
+          "title_tr": "Gezginin Islığı ve Ud",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-deep-ballad",
+          "mood": "powerful",
+          "wordless": false,
+          "title_en": "The Ballad of the Deep",
+          "title_tr": "Derinliğin Baladı",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-oath-of-gold",
+          "mood": "powerful",
+          "wordless": false,
+          "title_en": "The Oath of Brass & Gold",
+          "title_tr": "Pirinç ve Altın Yemini",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-candle-vow",
+          "mood": "powerful",
+          "wordless": false,
+          "title_en": "Under the Wax Seal",
+          "title_tr": "Mühürlü Yemin",
+          "rooms": [
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-rubber-chicken",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Ode to the Rubber Chicken",
+          "title_tr": "Plastik Tavuk Destanı",
+          "rooms": [
+            "tavern",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-other-sock",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Ballad of the Missing Sock",
+          "title_tr": "Kayıp Tek Çorap Türküsü",
+          "rooms": [
+            "tavern",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-king-goose",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Beware the Malicious Goose",
+          "title_tr": "Kötücül Kazın Türküsü",
+          "rooms": [
+            "tavern",
+            "staffroom"
+          ]
+        }
+      ]
+    }
+  },
+  "atmospheres": [
+    {
+      "id": "order",
+      "name_en": "The Secret Order",
+      "name_tr": "Gizli Tarikat",
+      "world": "order",
+      "room": "guildhall",
+      "shown": true,
+      "default": true
+    },
+    {
+      "id": "tankard",
+      "name_en": "The Golden Tankard",
+      "name_tr": "Altın Maşrapa",
+      "world": "tankard",
+      "room": "tavern",
+      "shown": true,
+      "default": false
+    },
+    {
+      "id": "fiddler",
+      "name_en": "The Fiddler's Hearth",
+      "name_tr": "Kemancının Ocağı",
+      "world": "fiddler",
+      "room": "tavern",
+      "shown": true,
+      "default": false
+    },
+    {
+      "id": "long-table",
+      "name_en": "The Long Table",
+      "name_tr": "Uzun Masa",
+      "world": "long-table",
+      "room": "tavern",
+      "shown": true,
+      "default": false
+    },
+    {
+      "id": "brass",
+      "name_en": "Brass and Felt",
+      "name_tr": "Pirinç ve Çuha",
+      "world": "brass",
+      "room": "guildhall",
+      "shown": true,
+      "default": false
+    },
+    {
+      "id": "staff",
+      "name_en": "Staff Room",
+      "name_tr": "Personel Odası",
+      "world": "staff",
+      "room": "staffroom",
+      "shown": true,
+      "default": false
+    },
+    {
+      "id": "cellar",
+      "name_en": "Quiet Cellar",
+      "name_tr": "Sessiz Mahzen",
+      "world": "cellar",
+      "room": "cellar",
+      "shown": true,
+      "default": false
+    },
+    {
+      "id": "off",
+      "name_en": "Off",
+      "name_tr": "Kapalı",
+      "world": null,
+      "room": null,
+      "shown": true,
+      "default": false
+    }
+  ],
+  "worlds": {
+    "order": {
+      "menu": "music/order/menu.mp3",
+      "lobby": "music/order/lobby.mp3",
+      "game": "music/order/game.mp3",
+      "climax": "music/order/climax.mp3"
+    },
+    "tankard": {
+      "menu": "music/tankard/menu.mp3",
+      "lobby": "music/tankard/lobby.mp3",
+      "game": "music/tankard/game.mp3",
+      "climax": "music/tankard/climax.mp3"
+    },
+    "fiddler": {
+      "menu": "music/fiddler/menu.mp3",
+      "lobby": "music/fiddler/lobby.mp3",
+      "game": "music/fiddler/game.mp3",
+      "climax": "music/fiddler/climax.mp3"
+    },
+    "long-table": {
+      "menu": "music/long-table/menu.mp3",
+      "lobby": "music/long-table/lobby.mp3",
+      "game": "music/long-table/game.mp3",
+      "climax": "music/long-table/climax.mp3"
+    },
+    "brass": {
+      "menu": "music/brass/menu.mp3",
+      "lobby": "music/brass/lobby.mp3",
+      "game": "music/brass/game.mp3",
+      "climax": "music/brass/climax.mp3"
+    },
+    "staff": {
+      "menu": "music/staff/menu.mp3",
+      "lobby": "music/staff/lobby.mp3",
+      "game": "music/staff/game.mp3",
+      "climax": "music/staff/climax.mp3"
+    },
+    "cellar": {
+      "menu": "music/cellar/menu.mp3",
+      "lobby": null,
+      "game": "music/cellar/game.mp3",
+      "climax": null
+    }
+  },
+  "transitions": {
+    "lobby": "music/transitions/to-lobby.mp3",
+    "game": "music/transitions/to-game.mp3",
+    "climax": "music/transitions/to-climax.mp3",
+    "menu": "music/transitions/to-menu.mp3"
+  },
+  "rooms": {
+    "tavern": {
+      "name_en": "Cozy Hearth Tavern",
+      "name_tr": "Sıcak Ocak Hanı",
+      "bed": "room/tavern.mp3",
+      "fire": "room/fire.mp3",
+      "room_vol": 0.34,
+      "fire_vol": 0.26,
+      "moment_vol": 0.38,
+      "shelf_db": -1.0,
+      "moments": [
+        "door-quiet",
+        "mugs-quiet",
+        "cards-quiet",
+        "hearth-banter",
+        "ale-round",
+        "troll-toast",
+        "pub-cheer",
+        "dice-bet",
+        "door-arrival",
+        "bar-spill",
+        "rubber-chicken",
+        "table-upset",
+        "goblin-receipt",
+        "second-breakfast",
+        "bar-line",
+        "one-simply",
+        "sorting-colander",
+        "arrow-knee",
+        "toss-coin",
+        "shut-up-gold",
+        "high-ground",
+        "oh-no",
+        "wake-up-rascal",
+        "perfectly-balanced"
+      ],
+      "climax_moments": [
+        "pub-cheer",
+        "troll-toast",
+        "mugs-quiet",
+        "dice-bet"
+      ]
+    },
+    "guildhall": {
+      "name_en": "Underground Guildhall",
+      "name_tr": "Yeraltı Lonca Salonu",
+      "bed": "room/guildhall.mp3",
+      "fire": "room/fire.mp3",
+      "room_vol": 0.3,
+      "fire_vol": 0.32,
+      "moment_vol": 0.36,
+      "shelf_db": -2.2,
+      "moments": [
+        "door-quiet",
+        "mugs-quiet",
+        "cards-quiet",
+        "ale-round",
+        "secret-toast",
+        "dice-bet",
+        "secret-knock",
+        "founders-owl",
+        "goblin-receipt",
+        "strongly-worded",
+        "goose-rumor",
+        "bar-line",
+        "one-simply",
+        "wand-mishap",
+        "toss-coin",
+        "wake-up-rascal",
+        "perfectly-balanced"
+      ],
+      "climax_moments": [
+        "pub-cheer",
+        "secret-toast",
+        "mugs-quiet",
+        "dice-bet"
+      ]
+    },
+    "staffroom": {
+      "name_en": "Monster Staff Break Room",
+      "name_tr": "Canavar Personel Odası",
+      "bed": "room/staffroom.mp3",
+      "fire": "room/fire.mp3",
+      "room_vol": 0.36,
+      "fire_vol": 0.16,
+      "moment_vol": 0.42,
+      "shelf_db": -0.5,
+      "moments": [
+        "door-quiet",
+        "mugs-quiet",
+        "cards-quiet",
+        "troll-toast",
+        "pub-cheer",
+        "boss-hush",
+        "rubber-chicken",
+        "borrowed-colander",
+        "left-sock",
+        "duct-tape",
+        "strongly-worded",
+        "table-upset",
+        "goose-rumor",
+        "second-breakfast",
+        "wand-mishap",
+        "sorting-colander",
+        "arrow-knee",
+        "shut-up-gold",
+        "high-ground",
+        "oh-no"
+      ],
+      "climax_moments": [
+        "pub-cheer",
+        "troll-toast",
+        "rubber-chicken"
+      ]
+    },
+    "cellar": {
+      "name_en": "Quiet Stone Cellar",
+      "name_tr": "Sessiz Taş Mahzen",
+      "bed": "room/cellar.mp3",
+      "fire": null,
+      "room_vol": 0.35,
+      "fire_vol": 0.0,
+      "moment_vol": 0.0,
+      "shelf_db": -2.0,
+      "moments": [],
+      "climax_moments": []
+    },
+    "slot5": {
+      "name_en": "Custom Room 5",
+      "name_tr": "Özel Oda 5",
+      "bed": null,
+      "fire": null,
+      "room_vol": 0.35,
+      "fire_vol": 0.25,
+      "moment_vol": 0.38,
+      "shelf_db": -1.0,
+      "moments": [],
+      "climax_moments": []
+    },
+    "slot6": {
+      "name_en": "Custom Room 6",
+      "name_tr": "Özel Oda 6",
+      "bed": null,
+      "fire": null,
+      "room_vol": 0.35,
+      "fire_vol": 0.25,
+      "moment_vol": 0.38,
+      "shelf_db": -1.0,
+      "moments": [],
+      "climax_moments": []
+    },
+    "slot7": {
+      "name_en": "Custom Room 7",
+      "name_tr": "Özel Oda 7",
+      "bed": null,
+      "fire": null,
+      "room_vol": 0.35,
+      "fire_vol": 0.25,
+      "moment_vol": 0.38,
+      "shelf_db": -1.0,
+      "moments": [],
+      "climax_moments": []
+    }
+  },
+  "moments": {
+    "door-quiet": {
+      "wordless": true,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 5,
+      "cooldown_s": 30,
+      "tier": "common",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Heavy oak door opening & closing + soft footsteps (no dialogue)"
+    },
+    "mugs-quiet": {
+      "wordless": true,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 5,
+      "cooldown_s": 28,
+      "tier": "common",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Mugs clinking & setting on timber + soft coins (no dialogue)"
+    },
+    "cards-quiet": {
+      "wordless": true,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 5,
+      "cooldown_s": 28,
+      "tier": "common",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Nearby booth shuffling cards, dealing & stool creak (no dialogue)"
+    },
+    "hearth-banter": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 3,
+      "cooldown_s": 55,
+      "tier": "common",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Cozy fireside Molefolk chuckle & cup clink"
+    },
+    "ale-round": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 3,
+      "cooldown_s": 55,
+      "tier": "common",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Fresh ale round, coins & warm patron appreciation"
+    },
+    "troll-toast": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 2,
+      "cooldown_s": 80,
+      "tier": "uncommon",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Mugs clashing + happy Troll & Goblin toast"
+    },
+    "pub-cheer": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 2,
+      "cooldown_s": 75,
+      "tier": "uncommon",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Heavy oak tankard slams + booming Giant & patron cheer"
+    },
+    "dice-bet": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 2,
+      "cooldown_s": 85,
+      "tier": "uncommon",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Bone dice roll + delighted Goblin cackle + coin payout"
+    },
+    "door-arrival": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 2,
+      "cooldown_s": 95,
+      "tier": "uncommon",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Heavy oak door + warm distant greeting & chair pull"
+    },
+    "secret-toast": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 2,
+      "cooldown_s": 85,
+      "tier": "uncommon",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Ledger turn + pewter clink + Skeleton & Giant hushed toast to the Chairman"
+    },
+    "bar-spill": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 2,
+      "cooldown_s": 95,
+      "tier": "uncommon",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": false,
+      "desc": "Tankard spill on oak + guilty Troll 'Wasn't me!' + laugh"
+    },
+    "rubber-chicken": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 145,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Real squeaky rubber chicken + Goblin & Troll cracking up"
+    },
+    "table-upset": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 145,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Card slap + Gnome groaning over Rubber Chicken + Fairy laugh"
+    },
+    "borrowed-colander": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Metal colander clank + indignant Gnome + cheeky Goblin"
+    },
+    "left-sock": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Deadpan Skeleton marveling someone found the Other Sock + Molefolk giggle"
+    },
+    "goblin-receipt": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Paper crinkle + adventurer questioning chicken doodle on Receipt + Goblin"
+    },
+    "secret-knock": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "3-2 secret door knock + Skeleton asking password + loud-whisper Troll"
+    },
+    "founders-owl": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Owl hoot + Molefolk asking if Founder's Portrait blinked + calm Skeleton"
+    },
+    "duct-tape": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Tape rip + Gnome fixing sword with Duct Tape of Destiny + Giant 'Won't hold.'"
+    },
+    "strongly-worded": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Fairy reading HR Strongly Worded Letter + Goblin 'Frame it!'"
+    },
+    "boss-hush": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 150,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Fairy shushing break room as Dungeon Manager footsteps pass"
+    },
+    "goose-rumor": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Echoing distant goose honk + baffled Gnome chuckle"
+    },
+    "second-breakfast": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": false,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Troll asking about Second Breakfast + Gnome 'Put that ring down!' -> ring drop"
+    },
+    "bar-line": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Staff thumps + Giant 'You shall NOT cut in line for the ale barrel!'"
+    },
+    "one-simply": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Goblin 'One does not simply walk up to the bar without tipping!' + coins"
+    },
+    "wand-mishap": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Fairy 'Swish and flick!' + Troll turning mug into frog"
+    },
+    "sorting-colander": {
+      "wordless": false,
+      "langs": [
+        "en",
+        "tr"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Skeleton sorting 'Basement Brawler!' + Goblin 'Ten points to the Goblins!'"
+    },
+    "arrow-knee": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Skeleton 'took a rubber chicken to the knee' + squeak + Troll laugh"
+    },
+    "toss-coin": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Lute + Goblin 'Toss a coin to your Goblin!' + Giant deadpan 'No.'"
+    },
+    "shut-up-gold": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Coin pouch + manic Goblin 'Shut up and take my gold! Give me that ale!'"
+    },
+    "high-ground": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Gnome 'I have the high ground!' + Goblin 'You're standing on a barstool!'"
+    },
+    "oh-no": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Dice crash + Fairy escalating 'Oh no, oh no, oh no no no!'"
+    },
+    "wake-up-rascal": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Mug slam + Giant 'Wake the hell up, Rascal... we have a dungeon to loot!' + Troll '5 more min'"
+    },
+    "perfectly-balanced": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": true,
+      "once_per_game": true,
+      "desc": "Glass click + Giant 'Hmm... perfectly balanced, as all things should be.'"
+    },
+    "press-f": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": false,
+      "once_per_game": true,
+      "desc": "Disabled by default: Skeleton 'Tap the table to pay respects'"
+    },
+    "this-is-fine": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": false,
+      "once_per_game": true,
+      "desc": "Disabled by default: Goblin 'Hallway is on fire!' -> Skeleton 'This is fine.'"
+    },
+    "leroy-charge": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": false,
+      "once_per_game": true,
+      "desc": "Disabled by default: Goblin Leroy charge"
+    },
+    "cake-is-lie": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": false,
+      "once_per_game": true,
+      "desc": "Disabled by default: Break room cake is a lie"
+    },
+    "nat-one": {
+      "wordless": false,
+      "langs": [
+        "en"
+      ],
+      "weight": 1,
+      "cooldown_s": 180,
+      "tier": "rare",
+      "pop_culture": true,
+      "enabled": false,
+      "once_per_game": true,
+      "desc": "Disabled by default: Rolled a natural one"
+    }
+  },
+  "options_sfx": {
+    "open": "sfx/opts-open.mp3",
+    "on": "sfx/opts-on.mp3",
+    "off": "sfx/opts-off.mp3"
+  },
+  "files": {
+    "music/brass/climax.mp3": {
+      "path": "music/brass/climax.mp3",
+      "duration_s": 38.45,
+      "bytes": 307617,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "brass",
+      "stage": "climax",
+      "loop_score": 0.909
+    },
+    "music/brass/game.mp3": {
+      "path": "music/brass/game.mp3",
+      "duration_s": 104.39,
+      "bytes": 835082,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "brass",
+      "stage": "game",
+      "loop_score": 0.925
+    },
+    "music/brass/lobby.mp3": {
+      "path": "music/brass/lobby.mp3",
+      "duration_s": 41.2,
+      "bytes": 329560,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "brass",
+      "stage": "lobby",
+      "loop_score": 0.965
+    },
+    "music/brass/menu.mp3": {
+      "path": "music/brass/menu.mp3",
+      "duration_s": 45.79,
+      "bytes": 366341,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "brass",
+      "stage": "menu",
+      "loop_score": 0.854
+    },
+    "music/cellar/game.mp3": {
+      "path": "music/cellar/game.mp3",
+      "duration_s": 89.03,
+      "bytes": 712202,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "cellar",
+      "stage": "game",
+      "loop_score": 0.86
+    },
+    "music/cellar/menu.mp3": {
+      "path": "music/cellar/menu.mp3",
+      "duration_s": 36.96,
+      "bytes": 295706,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "cellar",
+      "stage": "menu",
+      "loop_score": 0.832
+    },
+    "music/fiddler/climax.mp3": {
+      "path": "music/fiddler/climax.mp3",
+      "duration_s": 40.65,
+      "bytes": 325172,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "fiddler",
+      "stage": "climax",
+      "loop_score": 0.896
+    },
+    "music/fiddler/game.mp3": {
+      "path": "music/fiddler/game.mp3",
+      "duration_s": 103.86,
+      "bytes": 830902,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "fiddler",
+      "stage": "game",
+      "loop_score": 0.9
+    },
+    "music/fiddler/lobby.mp3": {
+      "path": "music/fiddler/lobby.mp3",
+      "duration_s": 27.48,
+      "bytes": 219846,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "fiddler",
+      "stage": "lobby",
+      "loop_score": 0.831
+    },
+    "music/fiddler/menu.mp3": {
+      "path": "music/fiddler/menu.mp3",
+      "duration_s": 34.93,
+      "bytes": 279405,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "fiddler",
+      "stage": "menu",
+      "loop_score": 0.865
+    },
+    "music/long-table/climax.mp3": {
+      "path": "music/long-table/climax.mp3",
+      "duration_s": 38.48,
+      "bytes": 307826,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "long-table",
+      "stage": "climax",
+      "loop_score": 0.899
+    },
+    "music/long-table/game.mp3": {
+      "path": "music/long-table/game.mp3",
+      "duration_s": 92.03,
+      "bytes": 736235,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "long-table",
+      "stage": "game",
+      "loop_score": 0.945
+    },
+    "music/long-table/lobby.mp3": {
+      "path": "music/long-table/lobby.mp3",
+      "duration_s": 34.95,
+      "bytes": 279614,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "long-table",
+      "stage": "lobby",
+      "loop_score": 0.932
+    },
+    "music/long-table/menu.mp3": {
+      "path": "music/long-table/menu.mp3",
+      "duration_s": 34.95,
+      "bytes": 279614,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "long-table",
+      "stage": "menu",
+      "loop_score": 0.887
+    },
+    "music/order/climax.mp3": {
+      "path": "music/order/climax.mp3",
+      "duration_s": 32.05,
+      "bytes": 256417,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "order",
+      "stage": "climax",
+      "loop_score": 0.837
+    },
+    "music/order/game.mp3": {
+      "path": "music/order/game.mp3",
+      "duration_s": 92.97,
+      "bytes": 743758,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "order",
+      "stage": "game",
+      "loop_score": 0.945
+    },
+    "music/order/lobby.mp3": {
+      "path": "music/order/lobby.mp3",
+      "duration_s": 50.81,
+      "bytes": 406465,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "order",
+      "stage": "lobby",
+      "loop_score": 0.785
+    },
+    "music/order/menu.mp3": {
+      "path": "music/order/menu.mp3",
+      "duration_s": 34.3,
+      "bytes": 274390,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "order",
+      "stage": "menu",
+      "loop_score": 0.866
+    },
+    "music/staff/climax.mp3": {
+      "path": "music/staff/climax.mp3",
+      "duration_s": 32.0,
+      "bytes": 256000,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "staff",
+      "stage": "climax",
+      "loop_score": 0.873
+    },
+    "music/staff/game.mp3": {
+      "path": "music/staff/game.mp3",
+      "duration_s": 88.03,
+      "bytes": 704261,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "staff",
+      "stage": "game",
+      "loop_score": 0.905
+    },
+    "music/staff/lobby.mp3": {
+      "path": "music/staff/lobby.mp3",
+      "duration_s": 36.94,
+      "bytes": 295497,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "staff",
+      "stage": "lobby",
+      "loop_score": 0.879
+    },
+    "music/staff/menu.mp3": {
+      "path": "music/staff/menu.mp3",
+      "duration_s": 27.45,
+      "bytes": 219637,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "staff",
+      "stage": "menu",
+      "loop_score": 0.89
+    },
+    "music/tankard/climax.mp3": {
+      "path": "music/tankard/climax.mp3",
+      "duration_s": 38.45,
+      "bytes": 307617,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "tankard",
+      "stage": "climax",
+      "loop_score": 0.894
+    },
+    "music/tankard/game.mp3": {
+      "path": "music/tankard/game.mp3",
+      "duration_s": 92.03,
+      "bytes": 736235,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "tankard",
+      "stage": "game",
+      "loop_score": 0.922
+    },
+    "music/tankard/lobby.mp3": {
+      "path": "music/tankard/lobby.mp3",
+      "duration_s": 34.93,
+      "bytes": 279405,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "tankard",
+      "stage": "lobby",
+      "loop_score": 0.89
+    },
+    "music/tankard/menu.mp3": {
+      "path": "music/tankard/menu.mp3",
+      "duration_s": 40.75,
+      "bytes": 326008,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
+      "license": "Original / Owned by Rascals & Relics",
+      "world": "tankard",
+      "stage": "menu",
+      "loop_score": 0.868
+    },
+    "music/transitions/to-lobby.mp3": {
+      "path": "music/transitions/to-lobby.mp3",
+      "duration_s": 1.93,
+      "bytes": 23197,
+      "source": "Original mix from CC0 foley (Kenney RPG/Casino, OpenGameArt 100 CC0 SFX, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal"
+    },
+    "music/transitions/to-game.mp3": {
+      "path": "music/transitions/to-game.mp3",
+      "duration_s": 2.25,
+      "bytes": 26958,
+      "source": "Original mix from CC0 foley (Kenney RPG/Casino, OpenGameArt 100 CC0 SFX, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal"
+    },
+    "music/transitions/to-climax.mp3": {
+      "path": "music/transitions/to-climax.mp3",
+      "duration_s": 3.19,
+      "bytes": 38243,
+      "source": "Original mix from CC0 foley (Kenney RPG/Casino, OpenGameArt 100 CC0 SFX, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal"
+    },
+    "music/transitions/to-menu.mp3": {
+      "path": "music/transitions/to-menu.mp3",
+      "duration_s": 2.38,
+      "bytes": 28526,
+      "source": "Original mix from CC0 foley (Kenney RPG/Casino, OpenGameArt 100 CC0 SFX, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal"
+    },
+    "sfx/opts-open.mp3": {
+      "path": "sfx/opts-open.mp3",
+      "duration_s": 0.5,
+      "bytes": 5956,
+      "source": "Kenney RPG Audio & RPG Sound Pack (CC0)",
+      "license": "CC0 1.0 Universal"
+    },
+    "sfx/opts-on.mp3": {
+      "path": "sfx/opts-on.mp3",
+      "duration_s": 0.16,
+      "bytes": 1881,
+      "source": "Kenney RPG Audio & RPG Sound Pack (CC0)",
+      "license": "CC0 1.0 Universal"
+    },
+    "sfx/opts-off.mp3": {
+      "path": "sfx/opts-off.mp3",
+      "duration_s": 0.16,
+      "bytes": 1881,
+      "source": "Kenney RPG Audio & RPG Sound Pack (CC0)",
+      "license": "CC0 1.0 Universal"
+    },
+    "room/fire.mp3": {
+      "path": "room/fire.mp3",
+      "duration_s": 76.04,
+      "bytes": 608339,
+      "source": "Internet Archive 'FireFavorite' (Fire_Favorite.mp3, CC0 1.0)",
+      "license": "CC0 1.0 Universal"
+    },
+    "room/tavern.mp3": {
+      "path": "room/tavern.mp3",
+      "duration_s": 76.04,
+      "bytes": 608339,
+      "source": "Internet Archive 'SSE Library: CROWDS' (Mixed party crowd walla) + 'Red Library: Crowds Indoor 1' (Congenial Crowd)",
+      "license": "CC0 1.0 Universal"
+    },
+    "room/guildhall.mp3": {
+      "path": "room/guildhall.mp3",
+      "duration_s": 76.04,
+      "bytes": 608339,
+      "source": "Internet Archive 'Red Library: Crowds Indoor 1' (Large Crowd Rumble, CC0 1.0) + Wikimedia Commons 'Restaurant ambience' (Public Domain)",
+      "license": "CC0 1.0 Universal / Public Domain"
+    },
+    "room/staffroom.mp3": {
+      "path": "room/staffroom.mp3",
+      "duration_s": 76.04,
+      "bytes": 608339,
+      "source": "Wikimedia Commons 'Restaurant ambience' (Public Domain) + Internet Archive 'Red Library: Crowds Indoor 1' (Congenial Crowd, CC0 1.0)",
+      "license": "CC0 1.0 Universal / Public Domain"
+    },
+    "room/cellar.mp3": {
+      "path": "room/cellar.mp3",
+      "duration_s": 72.05,
+      "bytes": 1008640,
+      "source": "OpenGameArt Fantasy Sound Library (Ambience_Cave_00) + OGA 100 CC0 (plop_02) + Kenney RPG creak",
+      "license": "CC0 1.0 Universal"
+    },
+    "moments/door-quiet.mp3": {
+      "path": "moments/door-quiet.mp3",
+      "duration_s": 3.94,
+      "bytes": 47334,
+      "source": "CC0 foley mix (Kenney RPG/Casino, OpenGameArt 100 CC0, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal",
+      "moment_id": "door-quiet",
+      "wordless": true
+    },
+    "moments/mugs-quiet.mp3": {
+      "path": "moments/mugs-quiet.mp3",
+      "duration_s": 2.87,
+      "bytes": 34482,
+      "source": "CC0 foley mix (Kenney RPG/Casino, OpenGameArt 100 CC0, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal",
+      "moment_id": "mugs-quiet",
+      "wordless": true
+    },
+    "moments/cards-quiet.mp3": {
+      "path": "moments/cards-quiet.mp3",
+      "duration_s": 4.1,
+      "bytes": 49215,
+      "source": "CC0 foley mix (Kenney RPG/Casino, OpenGameArt 100 CC0, Fantasy Sound Library)",
+      "license": "CC0 1.0 Universal",
+      "moment_id": "cards-quiet",
+      "wordless": true
+    },
+    "moments/en/hearth-banter.mp3": {
+      "path": "moments/en/hearth-banter.mp3",
+      "duration_s": 5.51,
+      "bytes": 66142,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "hearth-banter",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/hearth-banter.mp3": {
+      "path": "moments/tr/hearth-banter.mp3",
+      "duration_s": 10.34,
+      "bytes": 124134,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "hearth-banter",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/ale-round.mp3": {
+      "path": "moments/en/ale-round.mp3",
+      "duration_s": 6.45,
+      "bytes": 77427,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "ale-round",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/ale-round.mp3": {
+      "path": "moments/tr/ale-round.mp3",
+      "duration_s": 13.87,
+      "bytes": 166452,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "ale-round",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/troll-toast.mp3": {
+      "path": "moments/en/troll-toast.mp3",
+      "duration_s": 6.22,
+      "bytes": 74606,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "troll-toast",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/troll-toast.mp3": {
+      "path": "moments/tr/troll-toast.mp3",
+      "duration_s": 10.81,
+      "bytes": 129776,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "troll-toast",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/pub-cheer.mp3": {
+      "path": "moments/en/pub-cheer.mp3",
+      "duration_s": 5.04,
+      "bytes": 60500,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "pub-cheer",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/pub-cheer.mp3": {
+      "path": "moments/tr/pub-cheer.mp3",
+      "duration_s": 10.19,
+      "bytes": 122253,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "pub-cheer",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/dice-bet.mp3": {
+      "path": "moments/en/dice-bet.mp3",
+      "duration_s": 5.67,
+      "bytes": 68023,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "dice-bet",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/dice-bet.mp3": {
+      "path": "moments/tr/dice-bet.mp3",
+      "duration_s": 5.96,
+      "bytes": 71471,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "dice-bet",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/door-arrival.mp3": {
+      "path": "moments/en/door-arrival.mp3",
+      "duration_s": 5.3,
+      "bytes": 63634,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "door-arrival",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/door-arrival.mp3": {
+      "path": "moments/tr/door-arrival.mp3",
+      "duration_s": 6.53,
+      "bytes": 78367,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "door-arrival",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/secret-toast.mp3": {
+      "path": "moments/en/secret-toast.mp3",
+      "duration_s": 10.71,
+      "bytes": 128522,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "secret-toast",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/secret-toast.mp3": {
+      "path": "moments/tr/secret-toast.mp3",
+      "duration_s": 14.47,
+      "bytes": 173662,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "secret-toast",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/bar-spill.mp3": {
+      "path": "moments/en/bar-spill.mp3",
+      "duration_s": 7.24,
+      "bytes": 86831,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "bar-spill",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/bar-spill.mp3": {
+      "path": "moments/tr/bar-spill.mp3",
+      "duration_s": 9.01,
+      "bytes": 108147,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "bar-spill",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/rubber-chicken.mp3": {
+      "path": "moments/en/rubber-chicken.mp3",
+      "duration_s": 12.02,
+      "bytes": 144196,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "rubber-chicken",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/rubber-chicken.mp3": {
+      "path": "moments/tr/rubber-chicken.mp3",
+      "duration_s": 10.58,
+      "bytes": 126955,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "rubber-chicken",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/table-upset.mp3": {
+      "path": "moments/en/table-upset.mp3",
+      "duration_s": 6.35,
+      "bytes": 76173,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "table-upset",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/table-upset.mp3": {
+      "path": "moments/tr/table-upset.mp3",
+      "duration_s": 8.39,
+      "bytes": 100624,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "table-upset",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/borrowed-colander.mp3": {
+      "path": "moments/en/borrowed-colander.mp3",
+      "duration_s": 9.12,
+      "bytes": 109401,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "borrowed-colander",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/borrowed-colander.mp3": {
+      "path": "moments/tr/borrowed-colander.mp3",
+      "duration_s": 8.59,
+      "bytes": 103131,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "borrowed-colander",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/left-sock.mp3": {
+      "path": "moments/en/left-sock.mp3",
+      "duration_s": 11.57,
+      "bytes": 138867,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "left-sock",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/left-sock.mp3": {
+      "path": "moments/tr/left-sock.mp3",
+      "duration_s": 13.19,
+      "bytes": 158302,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "left-sock",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/goblin-receipt.mp3": {
+      "path": "moments/en/goblin-receipt.mp3",
+      "duration_s": 9.35,
+      "bytes": 112222,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "goblin-receipt",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/goblin-receipt.mp3": {
+      "path": "moments/tr/goblin-receipt.mp3",
+      "duration_s": 8.67,
+      "bytes": 104072,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "goblin-receipt",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/secret-knock.mp3": {
+      "path": "moments/en/secret-knock.mp3",
+      "duration_s": 9.69,
+      "bytes": 116297,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "secret-knock",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/secret-knock.mp3": {
+      "path": "moments/tr/secret-knock.mp3",
+      "duration_s": 13.3,
+      "bytes": 159556,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "secret-knock",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/founders-owl.mp3": {
+      "path": "moments/en/founders-owl.mp3",
+      "duration_s": 9.04,
+      "bytes": 108460,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "founders-owl",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/founders-owl.mp3": {
+      "path": "moments/tr/founders-owl.mp3",
+      "duration_s": 10.76,
+      "bytes": 129149,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "founders-owl",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/duct-tape.mp3": {
+      "path": "moments/en/duct-tape.mp3",
+      "duration_s": 8.46,
+      "bytes": 101564,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "duct-tape",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/duct-tape.mp3": {
+      "path": "moments/tr/duct-tape.mp3",
+      "duration_s": 9.98,
+      "bytes": 119745,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "duct-tape",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/strongly-worded.mp3": {
+      "path": "moments/en/strongly-worded.mp3",
+      "duration_s": 11.02,
+      "bytes": 132284,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "strongly-worded",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/strongly-worded.mp3": {
+      "path": "moments/tr/strongly-worded.mp3",
+      "duration_s": 9.82,
+      "bytes": 117865,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "strongly-worded",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/boss-hush.mp3": {
+      "path": "moments/en/boss-hush.mp3",
+      "duration_s": 5.3,
+      "bytes": 63634,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "boss-hush",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/boss-hush.mp3": {
+      "path": "moments/tr/boss-hush.mp3",
+      "duration_s": 7.55,
+      "bytes": 90593,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "boss-hush",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/goose-rumor.mp3": {
+      "path": "moments/en/goose-rumor.mp3",
+      "duration_s": 6.35,
+      "bytes": 76173,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "goose-rumor",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/goose-rumor.mp3": {
+      "path": "moments/tr/goose-rumor.mp3",
+      "duration_s": 6.43,
+      "bytes": 77113,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "goose-rumor",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/second-breakfast.mp3": {
+      "path": "moments/en/second-breakfast.mp3",
+      "duration_s": 13.19,
+      "bytes": 158302,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "second-breakfast",
+      "lang": "en",
+      "pop_culture": false
+    },
+    "moments/tr/second-breakfast.mp3": {
+      "path": "moments/tr/second-breakfast.mp3",
+      "duration_s": 14.03,
+      "bytes": 168333,
+      "source": "Original Gemini 3.8 TTS native Turkish cast voices + CC0 foley (Kenney/OGA/Wikimedia PD)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "second-breakfast",
+      "lang": "tr",
+      "pop_culture": false
+    },
+    "moments/en/bar-line.mp3": {
+      "path": "moments/en/bar-line.mp3",
+      "duration_s": 7.58,
+      "bytes": 90906,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "bar-line",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/tr/bar-line.mp3": {
+      "path": "moments/tr/bar-line.mp3",
+      "duration_s": 9.4,
+      "bytes": 112849,
+      "source": "Original Gemini 3.8 Flash TTS expressive Turkish cast voices + CC0 foley (LOTR / HP)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "bar-line",
+      "lang": "tr",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/one-simply.mp3": {
+      "path": "moments/en/one-simply.mp3",
+      "duration_s": 6.5,
+      "bytes": 78054,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "one-simply",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/tr/one-simply.mp3": {
+      "path": "moments/tr/one-simply.mp3",
+      "duration_s": 5.28,
+      "bytes": 63321,
+      "source": "Original Gemini 3.8 Flash TTS expressive Turkish cast voices + CC0 foley (LOTR / HP)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "one-simply",
+      "lang": "tr",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/wand-mishap.mp3": {
+      "path": "moments/en/wand-mishap.mp3",
+      "duration_s": 16.27,
+      "bytes": 195291,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "wand-mishap",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/tr/wand-mishap.mp3": {
+      "path": "moments/tr/wand-mishap.mp3",
+      "duration_s": 12.12,
+      "bytes": 145450,
+      "source": "Original Gemini 3.8 Flash TTS expressive Turkish cast voices + CC0 foley (LOTR / HP)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "wand-mishap",
+      "lang": "tr",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/sorting-colander.mp3": {
+      "path": "moments/en/sorting-colander.mp3",
+      "duration_s": 12.75,
+      "bytes": 152973,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "sorting-colander",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/tr/sorting-colander.mp3": {
+      "path": "moments/tr/sorting-colander.mp3",
+      "duration_s": 14.03,
+      "bytes": 168333,
+      "source": "Original Gemini 3.8 Flash TTS expressive Turkish cast voices + CC0 foley (LOTR / HP)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "sorting-colander",
+      "lang": "tr",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/arrow-knee.mp3": {
+      "path": "moments/en/arrow-knee.mp3",
+      "duration_s": 9.48,
+      "bytes": 113789,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "arrow-knee",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/toss-coin.mp3": {
+      "path": "moments/en/toss-coin.mp3",
+      "duration_s": 6.84,
+      "bytes": 82129,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "toss-coin",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/shut-up-gold.mp3": {
+      "path": "moments/en/shut-up-gold.mp3",
+      "duration_s": 4.62,
+      "bytes": 55484,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "shut-up-gold",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/high-ground.mp3": {
+      "path": "moments/en/high-ground.mp3",
+      "duration_s": 9.27,
+      "bytes": 111282,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "high-ground",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/oh-no.mp3": {
+      "path": "moments/en/oh-no.mp3",
+      "duration_s": 4.08,
+      "bytes": 48901,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "oh-no",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/wake-up-rascal.mp3": {
+      "path": "moments/en/wake-up-rascal.mp3",
+      "duration_s": 10.68,
+      "bytes": 128209,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "wake-up-rascal",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/perfectly-balanced.mp3": {
+      "path": "moments/en/perfectly-balanced.mp3",
+      "duration_s": 8.57,
+      "bytes": 102818,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "perfectly-balanced",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": true
+    },
+    "moments/en/press-f.mp3": {
+      "path": "moments/en/press-f.mp3",
+      "duration_s": 10.34,
+      "bytes": 124134,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (disabled by default in atmosphere.json)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "press-f",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": false
+    },
+    "moments/en/this-is-fine.mp3": {
+      "path": "moments/en/this-is-fine.mp3",
+      "duration_s": 6.3,
+      "bytes": 75546,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (disabled by default in atmosphere.json)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "this-is-fine",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": false
+    },
+    "moments/en/leroy-charge.mp3": {
+      "path": "moments/en/leroy-charge.mp3",
+      "duration_s": 11.81,
+      "bytes": 141688,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (disabled by default in atmosphere.json)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "leroy-charge",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": false
+    },
+    "moments/en/cake-is-lie.mp3": {
+      "path": "moments/en/cake-is-lie.mp3",
+      "duration_s": 8.83,
+      "bytes": 105953,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (disabled by default in atmosphere.json)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "cake-is-lie",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": false
+    },
+    "moments/en/nat-one.mp3": {
+      "path": "moments/en/nat-one.mp3",
+      "duration_s": 9.4,
+      "bytes": 112849,
+      "source": "Original Gemini 3.8 TTS cast voices + CC0 foley (disabled by default in atmosphere.json)",
+      "license": "Original / CC0 1.0 Universal",
+      "moment_id": "nat-one",
+      "lang": "en",
+      "pop_culture": true,
+      "enabled": false
+    },
+    "bard/bard-soul-hum.mp3": {
+      "path": "bard/bard-soul-hum.mp3",
+      "duration_s": 42.45,
+      "bytes": 339591,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (wordless corner-bard ballad)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-soul-hum",
+      "mood": "powerful",
+      "wordless": true
+    },
+    "bard/bard-campfire-whistle.mp3": {
+      "path": "bard/bard-campfire-whistle.mp3",
+      "duration_s": 44.46,
+      "bytes": 355683,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (wordless corner-bard ballad)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-campfire-whistle",
+      "mood": "powerful",
+      "wordless": true
+    },
+    "bard/en/bard-deep-ballad.mp3": {
+      "path": "bard/en/bard-deep-ballad.mp3",
+      "duration_s": 59.45,
+      "bytes": 475637,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-deep-ballad",
+      "mood": "powerful",
+      "lang": "en"
+    },
+    "bard/tr/bard-deep-ballad.mp3": {
+      "path": "bard/tr/bard-deep-ballad.mp3",
+      "duration_s": 68.47,
+      "bytes": 547735,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-deep-ballad",
+      "mood": "powerful",
+      "lang": "tr"
+    },
+    "bard/en/bard-oath-of-gold.mp3": {
+      "path": "bard/en/bard-oath-of-gold.mp3",
+      "duration_s": 46.97,
+      "bytes": 375745,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-oath-of-gold",
+      "mood": "powerful",
+      "lang": "en"
+    },
+    "bard/tr/bard-oath-of-gold.mp3": {
+      "path": "bard/tr/bard-oath-of-gold.mp3",
+      "duration_s": 75.26,
+      "bytes": 602070,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-oath-of-gold",
+      "mood": "powerful",
+      "lang": "tr"
+    },
+    "bard/en/bard-candle-vow.mp3": {
+      "path": "bard/en/bard-candle-vow.mp3",
+      "duration_s": 52.95,
+      "bytes": 423601,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-candle-vow",
+      "mood": "powerful",
+      "lang": "en"
+    },
+    "bard/tr/bard-candle-vow.mp3": {
+      "path": "bard/tr/bard-candle-vow.mp3",
+      "duration_s": 62.72,
+      "bytes": 501760,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-candle-vow",
+      "mood": "powerful",
+      "lang": "tr"
+    },
+    "bard/en/bard-rubber-chicken.mp3": {
+      "path": "bard/en/bard-rubber-chicken.mp3",
+      "duration_s": 52.77,
+      "bytes": 422138,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-rubber-chicken",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-rubber-chicken.mp3": {
+      "path": "bard/tr/bard-rubber-chicken.mp3",
+      "duration_s": 60.16,
+      "bytes": 481280,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-rubber-chicken",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-other-sock.mp3": {
+      "path": "bard/en/bard-other-sock.mp3",
+      "duration_s": 61.65,
+      "bytes": 493191,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-other-sock",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-other-sock.mp3": {
+      "path": "bard/tr/bard-other-sock.mp3",
+      "duration_s": 77.27,
+      "bytes": 618161,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-other-sock",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-king-goose.mp3": {
+      "path": "bard/en/bard-king-goose.mp3",
+      "duration_s": 73.25,
+      "bytes": 585978,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-king-goose",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-king-goose.mp3": {
+      "path": "bard/tr/bard-king-goose.mp3",
+      "duration_s": 56.27,
+      "bytes": 450142,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-king-goose",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/react-cheer.mp3": {
+      "path": "bard/react-cheer.mp3",
+      "duration_s": 3.13,
+      "bytes": 37616,
+      "source": "Warm tavern cheers, mug clinks & brief pub applause (CC0 + language-neutral)",
+      "license": "Original / CC0 1.0 Universal"
+    },
+    "bard/react-table-thump.mp3": {
+      "path": "bard/react-table-thump.mp3",
+      "duration_s": 2.9,
+      "bytes": 34795,
+      "source": "Respectful hush -> warm tavern murmur & heavy oak table-thumping + slow tankards (CC0)",
+      "license": "Original / CC0 1.0 Universal"
+    },
+    "bard/react-groan.mp3": {
+      "path": "bard/react-groan.mp3",
+      "duration_s": 1.96,
+      "bytes": 23510,
+      "source": "Good-natured tavern groan & amused chuckles after a cheeky bard tune (CC0 + language-neutral)",
+      "license": "Original / CC0 1.0 Universal"
+    },
+    "bard/en/react-thanks-1.mp3": {
+      "path": "bard/en/react-thanks-1.mp3",
+      "duration_s": 6.03,
+      "bytes": 72411,
+      "source": "Natural EN Bard 'thank you' sign-off with warm oak table-thumps & tankard clinks (Gemini 3.8 Flash TTS + CC0)",
+      "license": "Original / CC0 1.0 Universal",
+      "bard_reaction": true,
+      "lang": "en"
+    },
+    "bard/en/react-thanks-2.mp3": {
+      "path": "bard/en/react-thanks-2.mp3",
+      "duration_s": 6.82,
+      "bytes": 81816,
+      "source": "Natural EN Bard 'thank you' sign-off with warm oak table-thumps & tankard clinks (Gemini 3.8 Flash TTS + CC0)",
+      "license": "Original / CC0 1.0 Universal",
+      "bard_reaction": true,
+      "lang": "en"
+    },
+    "bard/en/react-thanks-3.mp3": {
+      "path": "bard/en/react-thanks-3.mp3",
+      "duration_s": 5.49,
+      "bytes": 65829,
+      "source": "Natural EN Bard 'thank you' sign-off with warm oak table-thumps & tankard clinks (Gemini 3.8 Flash TTS + CC0)",
+      "license": "Original / CC0 1.0 Universal",
+      "bard_reaction": true,
+      "lang": "en"
+    },
+    "bard/tr/react-thanks-1.mp3": {
+      "path": "bard/tr/react-thanks-1.mp3",
+      "duration_s": 5.2,
+      "bytes": 62380,
+      "source": "Natural TR Bard 'thank you' sign-off with warm oak table-thumps & tankard clinks (Gemini 3.8 Flash TTS + CC0)",
+      "license": "Original / CC0 1.0 Universal",
+      "bard_reaction": true,
+      "lang": "tr"
+    },
+    "bard/tr/react-thanks-2.mp3": {
+      "path": "bard/tr/react-thanks-2.mp3",
+      "duration_s": 5.8,
+      "bytes": 69590,
+      "source": "Natural TR Bard 'thank you' sign-off with warm oak table-thumps & tankard clinks (Gemini 3.8 Flash TTS + CC0)",
+      "license": "Original / CC0 1.0 Universal",
+      "bard_reaction": true,
+      "lang": "tr"
+    },
+    "bard/tr/react-thanks-3.mp3": {
+      "path": "bard/tr/react-thanks-3.mp3",
+      "duration_s": 4.99,
+      "bytes": 59873,
+      "source": "Natural TR Bard 'thank you' sign-off with warm oak table-thumps & tankard clinks (Gemini 3.8 Flash TTS + CC0)",
+      "license": "Original / CC0 1.0 Universal",
+      "bard_reaction": true,
+      "lang": "tr"
+    }
+  }
+}

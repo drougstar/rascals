@@ -310,5 +310,17 @@
     "sample_rate": 44100,
     "channels": 1,
     "bitrate_kbps": 112
+  },
+  {
+    "id": "tap",
+    "file": "sfx/tap.mp3",
+    "description": "Soft dry fingertip tap on wooden table (button/switch/card press)",
+    "source": "RPG Sound Pack \u2014 wood-small (CC0, warmly filtered)",
+    "license": "CC0 1.0 Public Domain",
+    "duration_s": 0.065,
+    "bytes": 1463,
+    "sample_rate": 44100,
+    "channels": 1,
+    "bitrate_kbps": 112
   }
 ]

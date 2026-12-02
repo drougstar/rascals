@@ -854,6 +854,9 @@
   #pane-menu .menu .ib img { margin: 0; }
   #pane-menu .menu #optsbtn { display: none; }
   #gearbox > section:first-child > h3 { display: none; }
+  .atmlist { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+  .atmlist button { flex: 1 1 calc(50% - 6px); padding: 9px 8px; font-size: 0.84rem; background: #2a2c2e; color: #fbf6e6; border-color: #121314; }
+  .atmlist button.on { background: #c8781f; color: #1c2321; box-shadow: 0 0 10px rgba(255, 170, 60, 0.55); }
   #cardbox { display: flex; justify-content: center; padding: 4px 0 8px; }
   #cardbox .card { width: 170px; zoom: 1.35; margin: 0; }
   @media (max-height: 700px) {
@@ -1094,8 +1097,8 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 73;   // goes into every saved game, so results can be told apart by rules version
-  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
+  const VERSION = 74;   // goes into every saved game, so results can be told apart by rules version
+  const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, room: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
   // every profession has two skills; a player may use only one skill per turn
@@ -1503,7 +1506,7 @@
     'Very hard': 'Üstat', 'As Hard, and it thinks a move ahead: it levels up just before its door, not after; it fights first and duels with what is left; and it keeps energy back when the next player could win.': 'Usta gibi oynar, üstüne bir hamle ilerisini düşünür: seviyesini kapısından sonra değil hemen önce yükseltir; önce dövüşür, düelloyu kalan enerjisiyle yapar; sıradaki oyuncu kazanabilecekken enerji saklar.',
     '<h2>{}, pass a card on</h2><p>Group Photo: choose one card from your hand below. It goes to {}.</p>': '<h2>{0}, bir kart devret</h2><p>Toplu Fotoğraf: aşağıdaki elinden bir kart seç. {1:dat} gidecek.</p>',
     '<h2>{}, you have mail</h2><p>{} has sent you a Strongly Worded Letter. Give them one card from your hand below, or lose 1 heart. You cannot lose your last heart this way.</p>{}': '<h2>{0}, mektubun var</h2><p>{1} sana Sert Bir Mektup gönderdi. Ona aşağıdaki elinden bir kart ver ya da 1 kalp kaybet. Son kalbini bu yolla kaybedemezsin.</p>{2}',
-    '<h2>By torchlight</h2><p>{}, this is the next door. You have seen it, so now you have to open it.</p>{}': '<h2>Meşale ışığında</h2><p>{0}, sıradaki kapı bu. Gördüğüne göre artık açmak zorundasın.</p>{1}', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Fixed table': 'Sabit masa', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar turundan sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
+    '<h2>By torchlight</h2><p>{}, this is the next door. You have seen it, so now you have to open it.</p>{}': '<h2>Meşale ışığında</h2><p>{0}, sıradaki kapı bu. Gördüğüne göre artık açmak zorundasın.</p>{1}', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Fixed table': 'Sabit masa', 'Room sound': 'Ortam sesi', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar turundan sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
     '{} cannot wear this': '{0} bunu kuşanamaz', 'Buy for {} gold': '{0} altına satın al', 'Roll the die, {} gold': 'Zar at, {0} altın', 'You can buy now': 'Şimdi satın alabilirsin', 'The gear market opens with {}.': 'Eşya pazarı şu kartlarla açıldı: {0}.',
     '{} buys the {} at the gear market for {} gold. The {} takes its place.': '{0} eşya pazarından {2} altına şunu aldı: {1}. Yerine gelen: {3}.',
     '{} pays {} gold and rolls a {}, but the deck has nothing new: the {} stays.': '{0} {1} altın ödeyip {2} attı ama destede yeni bir şey yok: {3} yerinde kaldı.',
@@ -3737,7 +3740,8 @@
   const MUS = [], MUS_ON = new Map();
   fetch('music/manifest.json').then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) for (const m of list) if (m && typeof m.id === 'string' && /^music\/[\w\-]+\.mp3$/.test(m.file)) MUS.push({ id: m.id, file: m.file, when: ['menu', 'game'].includes(m.when) ? m.when : 'both', vol: Math.min(0.6, Math.max(0.02, Number(m.volume) || 0.2)) }); if (MUS.length) render(); }).catch(() => { /* no music here */ });
   function music() {   // called after every press and every change on screen: starts and stops what belongs to this moment
-    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible', now = S ? 'game' : 'menu';
+    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible' && !atmNow(), now = S ? 'game' : 'menu';   // an atmosphere brings its own music
+    atmTick();
     for (const m of MUS) {
       const want = on && (m.when === 'both' || m.when === now), el = MUS_ON.get(m.id);
       if (want && !el) { const a = new Audio(m.file); a.loop = true; a.volume = m.vol; MUS_ON.set(m.id, a); a.play().catch(() => { MUS_ON.delete(m.id); }); }   // before the first press the browser refuses: tried again at the next one
@@ -3745,6 +3749,113 @@
     }
   }
   document.addEventListener('visibilitychange', music);   // silent while the page is not on screen
+  // ----- atmosphere -----
+  // An atmosphere is a named place: a music world (one loop per stage: menu, lobby, game, climax), a room (a bed of background
+  // sound and a fire) and the room's "moments" (short sounds and spoken lines from the next table). Which files exist, how loud
+  // they are and which moment belongs to which room is all read from atmosphere.json beside the page; nothing of it is in the code.
+  // The player picks an atmosphere under Options, for this device only. "Off" leaves the game with the music it always had.
+  // Where the file is missing (the Claude page) there is no picker and nothing changes.
+  const ATM = { d: null, id: 'off', stage: '', out: null, loops: {}, bufs: new Map(), shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, bards: 0, game: -1, duck: 0, heard: 0 };
+  const ATM_KEY = 'rrAtmo', ATM_FILE = /^(music|room|moments|bard)\/[\w\-/]+\.mp3$/, ATM_REPEAT_S = 600, ATM_BARDS = 1;   // a spoken line that may repeat waits ten minutes; one bard song per game
+  try { ATM.id = localStorage.getItem(ATM_KEY) || 'off'; } catch (e) { /* no storage: Off */ }
+  fetch('atmosphere.json').then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !Array.isArray(j.atmospheres) || !j.worlds || !j.rooms || !j.moments || !j.defaults) return;
+    ATM.d = j; if (!j.atmospheres.some(a => a.id === ATM.id)) ATM.id = 'off';
+    render();
+  }).catch(() => { /* no atmospheres here */ });
+  const atmNow = () => { const a = ATM.d && ATM.id !== 'off' && ATM.d.atmospheres.find(q => q.id === ATM.id); return a && ATM.d.worlds[a.world] ? a : null; };
+  const atmClimax = () => S.players.some(p => p.level >= TOP() - 1) || (S.crown != null && P(S.crown).crownTurns >= crownNeed() - 3) || S.meeting === 'last';
+  const atmStage = () => !S ? (NET.role ? 'lobby' : 'menu') : S.winner != null ? 'end' : atmClimax() ? 'climax' : 'game';
+  function atmBuf(file) {
+    if (!ATM_FILE.test(file)) return Promise.reject(new Error('name'));
+    let p = ATM.bufs.get(file);
+    if (!p) { p = loadBuf(file); ATM.bufs.set(file, p); p.catch(() => ATM.bufs.delete(file)); if (ATM.bufs.size > 14) ATM.bufs.delete(ATM.bufs.keys().next().value); }   // a loop that is playing keeps its own sound; only the spare copies go
+    return p;
+  }
+  function atmLoop(slot, file, vol) {   // one endless sound per slot (music, room, fire); a change of file fades the old one out and the new one in
+    const cur = ATM.loops[slot], t = AC.currentTime;
+    if (cur && cur.file === file) { if (cur.want !== vol) { cur.want = vol; if (cur.src) cur.g.gain.setTargetAtTime(vol, t, 0.5); } return; }
+    if (cur) { cur.dead = true; cur.g.gain.setTargetAtTime(0, t, 0.45); const s = cur.src; setTimeout(() => { try { if (s) s.stop(); } catch (e) { /* already over */ } }, 2600); ATM.loops[slot] = null; }
+    if (!file) return;
+    const L = ATM.loops[slot] = { file, want: vol, g: AC.createGain(), src: null, dead: false };
+    L.g.gain.value = 0; L.g.connect(ATM.out);
+    atmBuf(file).then(buf => { if (L.dead || !AC) return; const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(L.g); s.start(); L.src = s; L.g.gain.setTargetAtTime(L.want, AC.currentTime, 0.7); }).catch(() => { /* this layer stays silent */ });
+  }
+  function atmShot(file, vol) {   // one sound, once; the answer is how many seconds it runs
+    return atmBuf(file).then(buf => {
+      if (!AC || !ATM.out || !atmNow()) return 0;
+      const s = AC.createBufferSource(), g = AC.createGain();
+      s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(ATM.out); s.start();
+      ATM.shots.add(s); s.onended = () => ATM.shots.delete(s);
+      return buf.duration;
+    });
+  }
+  function atmStop() {
+    for (const k in ATM.loops) { const L = ATM.loops[k]; if (!L) continue; L.dead = true; try { L.g.gain.setTargetAtTime(0, AC.currentTime, 0.15); } catch (e) { /* no sound device */ } const s = L.src; setTimeout(() => { try { if (s) s.stop(); } catch (e) { /* already over */ } }, 900); ATM.loops[k] = null; }
+    for (const s of ATM.shots) { try { s.stop(); } catch (e) { /* already over */ } }
+    ATM.shots.clear(); ATM.stage = ''; ATM.busyUntil = 0; ATM.phaseEnd = 0;
+  }
+  function atmDuck(secs) { if (AC && atmNow()) { ATM.duck = AC.currentTime + secs + ((ATM.d.defaults.ducking || {}).quiet_after_fg_s || 1.5); atmTick(); } }   // a character speaks or a scene picture shows: the music steps back
+  const atmPick = list => { let n = Math.random() * list.reduce((t, q) => t + q[1], 0); for (const q of list) { n -= q[1]; if (n <= 0) return q[0]; } return list.length ? list[0][0] : null; };
+  function atmMoment(room, st, vol) {   // something from the next table: right for this room, this language and this point of the game
+    const d = ATM.d, now = AC.currentTime, ids = (st === 'climax' ? room.climax_moments : room.moments) || [], list = [];
+    for (const id of ids) {
+      const m = d.moments[id]; if (!m || m.enabled === false) continue;
+      if (!m.wordless && !(m.langs || []).includes(LANG)) continue;
+      if (m.once_per_game && ATM.used.has(id)) continue;
+      const last = ATM.played.get(id), gap = Math.max(Number(m.cooldown_s) || 0, !m.wordless && !m.once_per_game ? ATM_REPEAT_S : 0);
+      if (last != null && now - last < gap) continue;
+      list.push([id, Number(m.weight) || 1]);
+    }
+    const id = atmPick(list); if (!id) return;
+    ATM.used.add(id); ATM.played.set(id, now);
+    atmShot(d.moments[id].wordless ? `moments/${id}.mp3` : `moments/${LANG}/${id}.mp3`, vol).then(secs => { if (secs && !d.moments[id].wordless) ATM.busyUntil = Math.max(ATM.busyUntil, AC.currentTime + secs + 2); }).catch(() => { /* a quiet moment */ });
+  }
+  function atmBard(a) {   // in a rest of the music the bard may sing one song; the rest lasts until the song and the room's answer are over
+    const b = ATM.d.defaults.bard;
+    if (!b || !Array.isArray(b.songs) || ATM.bards >= ATM_BARDS || !(b.enabled_rooms || []).includes(a.room) || Math.random() >= (b.rest_song_probability == null ? 0.5 : b.rest_song_probability)) return;
+    const songs = b.songs.filter(s => (s.rooms || []).includes(a.room)); if (!songs.length) return;
+    const s = songs[Math.floor(Math.random() * songs.length)], vol = Number(b.volume) || 0.4, r = b.reactions || {};
+    ATM.bards++; ATM.busyUntil = AC.currentTime + 20;   // until the file has loaded and its length is known
+    atmShot(s.wordless ? `bard/${s.id}.mp3` : `bard/${LANG}/${s.id}.mp3`, vol).then(secs => {
+      if (!secs) { ATM.busyUntil = 0; return; }
+      ATM.busyUntil = AC.currentTime + secs + 9;
+      const ends = [r.cheer, r.table_thump].concat(s.mood === 'funny' ? [r.groan] : [], r['thanks_' + LANG] || []).filter(Boolean), end = ends[Math.floor(Math.random() * ends.length)];
+      setTimeout(() => { if (end && atmNow()) atmShot(end, vol).then(n => { ATM.busyUntil = AC.currentTime + n + 1.5; }).catch(() => { ATM.busyUntil = 0; }); else ATM.busyUntil = 0; }, secs * 1000 + 250);
+    }).catch(() => { ATM.busyUntil = 0; ATM.bards--; });
+  }
+  function atmTick() {   // called with music(), and once a second while an atmosphere plays: sets what should be heard right now
+    const a = atmNow();
+    if (!a || !CFG.sound || window.__fast || document.visibilityState !== 'visible' || !AC || AC.state !== 'running') { if (AC && (ATM.stage || ATM.shots.size)) atmStop(); return; }
+    if (!ATM.out) { ATM.out = AC.createBiquadFilter(); ATM.out.type = 'lowpass'; ATM.out.frequency.value = 20000; ATM.out.connect(AC.destination); }
+    const d = ATM.d, D = d.defaults, now = AC.currentTime, st = atmStage(), br = (D.stage_breathing || {})[st] || {}, room = d.rooms[a.room] || {}, world = d.worlds[a.world], rest = D.music_rest || {};
+    const mul = k => br[k] == null ? 1 : br[k], iv = br.moment_interval_s || [30, 60], wait = () => (iv[0] + Math.random() * (iv[1] - iv[0])) * (ATM.used.size > 14 ? 1.6 : 1);   // late in a long game there is less left to say, so the room speaks less often
+    if (S && ATM.game !== GEN) { ATM.game = GEN; ATM.used.clear(); ATM.bards = 0; ATM.phaseEnd = 0; }
+    if (st !== ATM.stage) {
+      const first = !ATM.stage, t = (d.transitions || {})[st === 'end' ? 'menu' : st];
+      const singing = now < ATM.busyUntil && ATM.phase === 'rest';   // the bard is in the middle of a song: it is not cut off, and nothing is played over it
+      ATM.stage = st; ATM.nextMoment = now + wait() * 0.6;
+      if (!singing) { ATM.phase = 'play'; ATM.phaseEnd = now + (rest.game_play_s || 180); }
+      if (!first && !singing && t && CFG.music) atmShot(t, 0.5).catch(() => { /* no flourish */ });
+    }
+    ATM.out.frequency.setTargetAtTime(SHEET === 'opts' && now > ATM.heard ? D.options_muffle_hz || 820 : 20000, now, 0.12);   // with the Options open the room is heard through the lid of the box, except for a while after an atmosphere was picked there, so it can be judged
+    let mv = CFG.music ? Number(D.music_volume) || 0.35 : 0;
+    if (st === 'game') {
+      if (now >= ATM.phaseEnd && now >= ATM.busyUntil) {
+        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + (rest.game_rest_s || 60); if (CFG.room) atmBard(a); }
+        else { ATM.phase = 'play'; ATM.phaseEnd = now + (rest.game_play_s || 180); }
+      }
+      if (ATM.phase === 'rest') mv = 0;
+    } else if (ATM.phase === 'rest') { if (now < ATM.busyUntil) mv = 0; else ATM.phase = 'play'; }   // the stage changed while the bard was singing: the music waits for the end of the song
+    if (ATM.duck > now) mv *= (D.ducking || {}).voice_scene_music_gain || 0.2;
+    const key = st === 'end' ? 'menu' : st;
+    atmLoop('music', world[key] || (key === 'climax' ? world.game : world.menu) || world.game || null, mv);
+    const rv = CFG.room ? 1 : 0;
+    atmLoop('room', room.bed || null, (Number(room.room_vol) || 0) * mul('room_mul') * rv);
+    atmLoop('fire', room.fire || null, (Number(room.fire_vol) || 0) * mul('fire_mul') * rv);
+    if (CFG.room && now >= ATM.nextMoment && now >= ATM.busyUntil && !talking && ATM.duck <= now) { ATM.nextMoment = now + wait(); atmMoment(room, st, (Number(room.moment_vol) || 0.35) * mul('moment_mul')); }
+  }
+  setInterval(() => { if (ATM.d && (ATM.id !== 'off' || ATM.stage)) atmTick(); }, 1000);
   const voiceOn = () => CFG.sound && CFG.voice && !!AC;
   function voiceClip(race, line) {   // in this device's language: the race's own recording when there is one, the shared voice otherwise
     if (!VOICE || !line) return null;
@@ -3762,7 +3873,7 @@
     if (!clip || !voiceOn() || calm()) return 0;
     // every seat speaks a touch higher or lower, so two players of one race, or two who share the common voice, do not sound identical
     const own = clip.file.split('/').length > 3, rate = 1 + ((Number(by) * 3) % 5 - 2) * (own ? 0.015 : 0.035), no = talkNo;
-    const go = buf => { if (no === talkNo && voiceOn()) talking = playBuf(buf, 1, rate); };
+    const go = buf => { if (no === talkNo && voiceOn()) { talking = playBuf(buf, 1, rate); atmDuck(buf.duration / rate); } };
     const had = VOICE_BUF.get(clip.file);
     if (had) go(had);
     else loadBuf(clip.file).then(buf => { VOICE_BUF.set(clip.file, buf); if (VOICE_BUF.size > 48) VOICE_BUF.delete(VOICE_BUF.keys().next().value); go(buf); }).catch(() => { /* a silent bubble */ });
@@ -3829,6 +3940,7 @@
     S.sceneAt = key; fx('scene', { id });
   }
   function showScene(id) {
+    atmDuck(2.2);
     const a = SCENES[id];
     if (!a || !CFG.scenes || !CFG.fx || !SCENE_OK[id]) return false;
     const old = $('#scenepop'); if (old) old.remove();
@@ -4370,14 +4482,15 @@
     // the options, as a game menu on parchment: a name on the left, its switch on the right
     const sw = (k, on, act) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${tx(k)}" data-act="${act}"><i></i></button>`;
     const orow = (k, ctl) => `<div class="optrow"><span>${tx(k)}</span>${ctl}</div>`;
-    const NAMES = { sound: 'Sound', sfx: 'Effects', music: 'Music', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints', scenes: 'Scene pictures', table: 'Fixed table' };
-    const rows = keys => keys.filter(k => !OPT_HIDE[k] && (k !== 'music' || MUS.length)).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
+    const NAMES = { sound: 'Sound', sfx: 'Effects', music: 'Music', voice: 'Voices', fx: 'Animations', talk: 'Computer players talk', recap: 'Pause after each computer turn', hints: 'Hints', scenes: 'Scene pictures', table: 'Fixed table', room: 'Room sound' };
+    const rows = keys => keys.filter(k => !OPT_HIDE[k] && (k !== 'music' || MUS.length || ATM.d) && (k !== 'room' || ATM.d)).map(k => k === 'pace' ? orow('Speed', `<span class="seg">${btn('ui:opt:pace', tx(PACE_NAME[CFG.pace]), 'on')}</span>`) : orow(NAMES[k], sw(NAMES[k], CFG[k], 'ui:opt:' + k))).join('');
     const sec = (title, body, note) => body ? `<h4>${title}</h4>${body}${note ? `<p>${note}</p>` : ''}` : '';
     if ($('#sheet').open && !$('#pane-opts').hidden) $('#sheettitle').innerHTML = tx('Options');   // the language may just have changed
     const langOk = !S || !NET.role;   // in an online game the texts are shared with other devices, so the language stays until it is over
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
-      sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
+      sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music', 'room']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
+      (ATM.d ? sec(A('Atmosphere', 'Atmosfer'), `<div class="atmlist">${ATM.d.atmospheres.filter(q => q.shown !== false).map(q => btn('ui:atmo:' + q.id, esc(q.id === 'off' ? A('Off: the classic sound', 'Kapalı: klasik ses') : LANG === 'tr' ? q.name_tr : q.name_en), q.id === ATM.id ? 'on' : '')).join('')}</div>`, A('Music, a room and its voices for this device. Tap one to hear it.', 'Bu cihaz için müzik, bir ortam ve sesleri. Dinlemek için birine dokun.')) : '') +
       sec(tx('Screen'), rows(['fx', 'scenes', 'table', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
@@ -4659,7 +4772,7 @@
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
   const HIDE0 = { fx: true, pace: true, talk: true, recap: true, rec: true, table: true };   // options hidden from players as shipped
-  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'room', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'room', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let OPT_NOW = Object.assign({}, OPT0);   // the options as the owner's settings set them, untouched by what this device changed for itself
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
@@ -4784,6 +4897,7 @@
       ['sfx', A('Effects', 'Efektler'), A('Button taps, dice, cards, hits, coins and the sounds of the scene pictures.', 'Düğme tıkları, zar, kartlar, darbeler, altın ve sahne resimlerinin sesleri.')],
       ['voice', A('Voices', 'Seslendirme'), A('Characters say their lines out loud.', 'Karakterler repliklerini sesli söyler.')],
       ['music', A('Music', 'Müzik'), A('Background music and room sound. Players only see this switch once there is a music file.', 'Arka plan müziği ve ortam sesi. Oyuncular bu düğmeyi ancak bir müzik dosyası olunca görür.')],
+      ['room', A('Room sound', 'Ortam sesi'), A('The sound of the place around the table: the room, the fire, voices at the next table and the bard. Only heard with an atmosphere chosen.', 'Masanın çevresindeki yerin sesi: ortam, ateş, yan masadaki sesler ve ozan. Yalnızca bir atmosfer seçiliyken duyulur.')],
       ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur'), A('Remarks from computer players in speech bubbles.', 'Bilgisayar oyuncularının konuşma balonundaki lafları.')],
       ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')],
       ['scenes', A('Scene pictures', 'Sahne resimleri'), A('A short moving picture in the middle of the screen at big moments. Off with Animations, too.', 'Büyük anlarda ekranın ortasında kısa, hareketli bir resim. Animasyonlar kapalıyken de kapalıdır.')],
@@ -5057,6 +5171,7 @@
       else if (x === 'pause') PAUSED = !PAUSED;
       else if (x === 'lang' && (!S || !NET.role) && !OPT_HIDE.lang) { LANG_PICKED = true; setLang(y); relocGame(); }
       else if (x === 'rec') CFG.rec = !CFG.rec;
+      else if (x === 'atmo' && ATM.d && ATM.d.atmospheres.some(q => q.id === y)) { ATM.id = y; try { localStorage.setItem(ATM_KEY, y); } catch (e) { /* this visit only */ } atmStop(); if (AC) ATM.heard = AC.currentTime + 20; }
       else if (x === 'opt' && !OPT_HIDE[y]) { if (y === 'pace') CFG.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[CFG.pace]; else if (OPT_KEYS.includes(y)) { CFG[y] = !CFG[y]; if (y === 'sound' || y === 'voice') hush(); } }
       render(); return;
     }
@@ -5086,7 +5201,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { atm: ATM, atmTick, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang(START_LANG); LANG_READY = true;   // Turkish is the starting language unless the owner chose English; English is one tap away under "Dil · Language"
   render();
 })();
