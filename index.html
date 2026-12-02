@@ -883,6 +883,10 @@
   html.atmo-glow body::after { content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 80px 8px rgba(var(--atmo-glow), 0.24), inset 0 0 14px 1px rgba(0, 0, 0, 0.42); animation: atmoglow 5s ease-in-out infinite alternate; }
   @keyframes atmoglow { from { opacity: 0.55; } to { opacity: 1; } }
   html.atmo-still body::after { animation: none; }
+  /* the near edge of the table, with the atmosphere's things on it: the very end of the long page, under the hand. The fixed table has no room for it. */
+  #atmoedge { display: none; }
+  html.atmo-edge body:not(.tbl) #atmoedge { display: block; aspect-ratio: 1040 / 220; margin: 8px 0 -40px; background: var(--atmo-edge) center bottom / 100% 100% no-repeat; pointer-events: none; }
+  @media (max-width: 1072px) { html.atmo-edge body:not(.tbl) #atmoedge { margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); } }
   @media (prefers-reduced-motion: reduce) { html.atmo-glow body::after { animation: none; } }
   #cardbox { display: flex; justify-content: center; padding: 4px 0 8px; }
   #cardbox .card { width: 170px; zoom: 1.35; margin: 0; }
@@ -985,6 +989,7 @@
     <section class="table" id="table" aria-live="polite"></section>
     <div id="tblacts" hidden></div>
     <section class="mine" id="mine"></section>
+    <div id="atmoedge" aria-hidden="true"></div>
   </div>
 </div>
 <div id="fx" aria-hidden="true"></div>
@@ -3861,7 +3866,9 @@
     set('--felt', on && hex('felt')); set('--felt-deep', on && hex('felt-deep')); set('--felt-line', on && hex('felt-line')); set('--mustard', on && hex('accent'));
     set('--atmo-mat', on && atmArt(id, 'mat') && `url(${atmArt(id, 'mat')})`); set('--atmo-start', on && atmArt(id, 'start') && `url(${atmArt(id, 'start')})`);
     set('--atmo-glow', glow && [1, 3, 5].map(k => parseInt(glow.slice(k, k + 2), 16)).join(', '));
-    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm());
+    const edge = on ? atmArt(id, 'edge') : '';   // the near edge of the table with the atmosphere's things on it: only on the long page, and only where it has been painted
+    set('--atmo-edge', edge && `url(${edge})`);
+    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm()); root.classList.toggle('atmo-edge', !!edge);
   }
   function atmoPaneHTML() {   // the atmospheres as picture cards: each with its place and its crest
     if (!ATM.d) return '';
