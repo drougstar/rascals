@@ -861,9 +861,29 @@
   .adm .sndhear button, .adm .sndpick button { padding: 6px 10px; font-size: 0.82rem; }
   .adm .sndpick { margin: 8px 0; }
   .adm textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px; font: 0.78rem/1.35 monospace; border-radius: 8px; border: 2px solid var(--felt-line); }
-  .atmlist { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
-  .atmlist button { flex: 1 1 calc(50% - 6px); padding: 9px 8px; font-size: 0.84rem; background: #2a2c2e; color: #fbf6e6; border-color: #121314; }
-  .atmlist button.on { background: #c8781f; color: #1c2321; box-shadow: 0 0 10px rgba(255, 170, 60, 0.55); }
+  /* the atmospheres as picture cards, and the crest that opens them */
+  .crest { display: inline-block; flex: none; width: 26px; height: 26px; vertical-align: middle; background: center / contain no-repeat; }
+  #atmobtn .crest { display: block; width: 28px; height: 28px; margin: auto; }
+  #pane-menu .menu #atmobtn .crest { margin: 0; }
+  .optlist .atmbtn { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
+  .atmcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0; }
+  .atmcard { position: relative; display: block; aspect-ratio: 16 / 10; min-width: 0; padding: 0; border: 3px solid #121314; border-radius: 12px; overflow: hidden; background: #1a1d1c center 36% / cover no-repeat; color: #fbf6e6; text-align: left; }
+  .atmcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(8, 10, 10, 0.1) 35%, rgba(8, 10, 10, 0.88)); }
+  .atmcard .crest { position: absolute; left: 6px; top: 6px; z-index: 1; width: 40px; height: 40px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.65)); }
+  .atmcard b { position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 1; font-family: 'Grandstander', var(--font-body); font-size: 0.86rem; font-weight: 700; line-height: 1.15; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+  .atmcard.on { border-color: #e3a72f; box-shadow: 0 0 12px rgba(255, 170, 60, 0.6); }
+  .atmcard.on::before { content: '✓'; position: absolute; right: 6px; top: 6px; z-index: 1; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #e3a72f; color: #1c2321; font-weight: 900; font-size: 0.9rem; line-height: 1; }
+  .atmcard.off::after { background: none; }
+  .atmcard.off .crest { left: 50%; top: 42%; width: 52px; height: 52px; transform: translate(-50%, -50%); }
+  .atmcard.off b { text-align: center; }
+  /* ---------- the look of an atmosphere (html.atmo): its mat and colours behind everything, its picture on the start screen, its light at the edge ---------- */
+  html.atmo.uiart body { background-image: var(--atmo-mat, url(rascals-art/web/texture/felt.webp)); }
+  html.atmo.uiart .panel, html.atmo.uiart .player, html.atmo .rv, html.atmo body.tbl #table > .panel { background-color: var(--felt-deep); background-blend-mode: luminosity; }   /* the panel texture keeps its grain and takes the atmosphere's colour */
+  html.atmo.uiart .wrap:not(.playing) header { background-image: linear-gradient(rgba(10, 14, 13, 0.3), rgba(10, 14, 13, 0.1) 40%, rgba(10, 14, 13, 0.85)), var(--atmo-start, url(rascals-art/web/ui/backdrop-start.webp)); }
+  html.atmo-glow body::after { content: ''; position: fixed; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 80px 8px rgba(var(--atmo-glow), 0.24), inset 0 0 14px 1px rgba(0, 0, 0, 0.42); animation: atmoglow 5s ease-in-out infinite alternate; }
+  @keyframes atmoglow { from { opacity: 0.55; } to { opacity: 1; } }
+  html.atmo-still body::after { animation: none; }
+  @media (prefers-reduced-motion: reduce) { html.atmo-glow body::after { animation: none; } }
   #cardbox { display: flex; justify-content: center; padding: 4px 0 8px; }
   #cardbox .card { width: 170px; zoom: 1.35; margin: 0; }
   @media (max-height: 700px) {
@@ -902,6 +922,7 @@
       <button class="ghost" type="button" data-sheet="how" data-t="howsum">How to play</button>
       <button class="ghost" type="button" data-sheet="cards" data-t="cardsum">All the cards</button>
       <button class="ghost" type="button" data-act="setup" data-t="newgame">New game</button>
+      <button class="ghost ib" type="button" data-sheet="atmo" id="atmobtn" hidden></button>
       <button class="ghost ib" type="button" data-act="ui:mute" id="mutebtn"></button>
       <button class="ghost ib" type="button" data-act="ui:pause" id="pausebtn" hidden></button>
       <button class="ghost ib" type="button" data-sheet="opts" id="optsbtn"></button>
@@ -1105,7 +1126,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 75;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 76;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, room: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -3820,7 +3841,35 @@
     const D = obj(ATM.d && ATM.d.defaults), r = obj(D.music_rest), b = obj(D.bard), k = obj(D.ducking);
     return { musicPct: pctOf(g.music), music: (Number(D.music_volume) || 0.38) * pctOf(g.music), play: numOr(g.play, 30, 900, Number(r.game_play_s) || 180), rest: numOr(g.rest, 0, 300, Number.isFinite(r.game_rest_s) ? r.game_rest_s : 60),
       bards: numOr(g.bards, 0, 5, 1), chance: numOr(g.chance, 0, 100, Math.round((Number.isFinite(b.rest_song_probability) ? b.rest_song_probability : 0.5) * 100)) / 100, bardVol: (Number(b.volume) || 0.44) * pctOf(g.bard),
-      duck: numOr(g.duck, 3, 99, Math.round((Number(k.voice_scene_music_gain) || 0.18) * 100)) / 100, repeat: numOr(g.repeat, 1, 60, 10) * 60, again: numOr(g.again, 0, 120, 0) * 60, talk: numOr(g.talk, 0, 60, TALK_GAP), thanks: g.thanks === true };   // thanks: the bard's spoken "thank you" is one man's voice and some songs are sung by a woman, so it stays off unless the owner asks for it
+      duck: numOr(g.duck, 3, 99, Math.round((Number(k.voice_scene_music_gain) || 0.18) * 100)) / 100, repeat: numOr(g.repeat, 1, 60, 10) * 60, again: numOr(g.again, 0, 120, 0) * 60, talk: numOr(g.talk, 0, 60, TALK_GAP), thanks: g.thanks === true, look: g.look !== false };   // thanks: the bard's spoken "thank you" is one man's voice and some songs are sung by a woman, so it stays off unless the owner asks for it
+  }
+  // --- how it looks: the chosen atmosphere also dresses the table. Its art is named in atmosphere.json (crest, and a kit of
+  // mat, start picture and colours); only what belongs to the chosen atmosphere is ever fetched. Cards, monsters, icons and
+  // the shape and place of every control stay as they are. "Off" and the owner's page keep the game's own look.
+  const ATM_ART = /^rascals-art\/web\/atmo\/[\w\-]+\/[\w\-]+\.webp$/, ATM_HEX = /^#[0-9a-f]{6}$/i;
+  const atmArt = (id, k) => { const b = ATM.d && ATM.d.atmospheres.find(q => q.id === id), f = b && (k === 'crest' ? b.crest : obj(b.kit)[k]); return typeof f === 'string' && ATM_ART.test(f) ? f : ''; };
+  const crestHTML = id => { const c = atmArt(id, 'crest'); return c ? `<i class="crest" style="background-image:url(${c})"></i>` : ''; };
+  let lookKey = null, atmoPane = null;
+  function atmLook() {
+    const root = document.documentElement, id = ATM.d && !ADMIN_MODE && atmGen().look ? atmId() : 'off', b = id !== 'off' && ATM.d.atmospheres.find(q => q.id === id), c = obj(obj(b && b.kit).colours);
+    const hex = k => ATM_HEX.test(c[k] || '') ? c[k] : '', on = !!b && !!hex('felt') && !!hex('felt-deep') && !!hex('felt-line');
+    const glow = !on ? '' : (S && S.winner == null && atmStage() === 'climax' && hex('glow-climax')) || hex('glow');   // near the end of a game the light at the edge turns
+    const key = on ? id + '|' + glow + '|' + calm() : '';
+    if (key === lookKey) return;
+    lookKey = key;
+    const set = (k, v) => { if (v) root.style.setProperty(k, v); else root.style.removeProperty(k); };
+    set('--felt', on && hex('felt')); set('--felt-deep', on && hex('felt-deep')); set('--felt-line', on && hex('felt-line')); set('--mustard', on && hex('accent'));
+    set('--atmo-mat', on && atmArt(id, 'mat') && `url(${atmArt(id, 'mat')})`); set('--atmo-start', on && atmArt(id, 'start') && `url(${atmArt(id, 'start')})`);
+    set('--atmo-glow', glow && [1, 3, 5].map(k => parseInt(glow.slice(k, k + 2), 16)).join(', '));
+    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm());
+  }
+  function atmoPaneHTML() {   // the atmospheres as picture cards: each with its place and its crest
+    if (!ATM.d) return '';
+    const cur = atmId();
+    const card = q => { const pic = q.id === 'off' ? '' : atmArt(q.id, 'start');
+      return `<button type="button" class="atmcard${q.id === 'off' ? ' off' : ''}${q.id === cur ? ' on' : ''}" data-act="ui:atmo:${q.id}"${pic ? ` style="background-image:url(${pic})"` : ''}>${crestHTML(q.id)}<b>${esc(atmName(q.id))}</b></button>`; };
+    return `<div class="optlist"><div class="atmcards">${ATM.d.atmospheres.filter(q => /^[\w\-]+$/.test(q.id) && (q.id === 'off' || (atmCfg(q.id) || {}).shown)).map(card).join('')}</div>` +
+      `<p>${A('Tap one to hear it and see it. Your choice is kept on this device. Off: no music and no room, and the game\'s own look; effects and voices stay.', 'Dinlemek ve görmek için birine dokun. Seçimin bu cihazda saklanır. Kapalı: müzik ve ortam sesi olmaz, oyun kendi görünümünde kalır; efektler ve seslendirme sürer.')}</p></div>`;
   }
   // --- how it is played
   function atmNodes() {   // music -> its level -> the dip under a voice -> the lid; room, fire and the next table -> the shelf -> the lid
@@ -4611,6 +4660,8 @@
     if (!canPause) PAUSED = false;
     $('#pausebtn').hidden = !canPause; set('#pausebtn', PAUSED ? 'btn-play' : 'btn-pause', PAUSED ? '▶' : 'Ⅱ', PAUSED ? tx('Paused. Tap to go on.') : tx('Pause the computer players'), PAUSED);
     set('#optsbtn', 'btn-settings', '⚙', tx('Options'));
+    const ab = $('#atmobtn'); ab.hidden = !ATM.d || !!OPT_HIDE.atmo || ADMIN_MODE;   // the crest of the atmosphere this device is in: a press opens the others
+    if (!ab.hidden) { const label = A('Atmosphere: ', 'Atmosfer: ') + atmName(atmId()); ab.innerHTML = crestHTML(atmId()) || '♫'; ab.setAttribute('aria-label', label); ab.title = label; }
     // the options, as a game menu on parchment: a name on the left, its switch on the right
     const sw = (k, on, act) => `<button type="button" class="sw${on ? ' on' : ''}" role="switch" aria-checked="${on}" aria-label="${tx(k)}" data-act="${act}"><i></i></button>`;
     const orow = (k, ctl) => `<div class="optrow"><span>${tx(k)}</span>${ctl}</div>`;
@@ -4622,17 +4673,18 @@
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music', 'room']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
-      (ATM.d && !OPT_HIDE.atmo ? sec(A('Atmosphere', 'Atmosfer'), `<div class="optrow"><span>${A('Place', 'Mekân')}</span><button type="button" class="atmbtn" data-sheet="atmo">${esc(atmName(atmId()))} ›</button></div>`, A('The music, the room around the table and its voices, for this device.', 'Bu cihaz için müzik, masanın çevresindeki ortam ve oradaki sesler.')) : '') +
+      (ATM.d && !OPT_HIDE.atmo ? sec(A('Atmosphere', 'Atmosfer'), `<div class="optrow"><span>${A('Place', 'Mekân')}</span><button type="button" class="atmbtn" data-sheet="atmo">${crestHTML(atmId())}${esc(atmName(atmId()))} ›</button></div>`, A('The music, the room around the table and its voices, for this device.', 'Bu cihaz için müzik, masanın çevresindeki ortam ve oradaki sesler.')) : '') +
       sec(tx('Screen'), rows(['fx', 'scenes', 'table', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
     // the atmospheres have a pop-up of their own, outside the Options box, so that what is picked there is heard clearly
-    $('#atmobox').innerHTML = !ATM.d ? '' : `<div class="optlist"><div class="atmlist">${ATM.d.atmospheres.filter(q => q.id === 'off' || (atmCfg(q.id) || {}).shown).map(q => btn('ui:atmo:' + q.id, esc(atmName(q.id)), q.id === atmId() ? 'on' : '')).join('')}</div><p>${A('Tap one to hear it. Your choice is kept on this device. Off: no music and no room; effects and voices stay.', 'Dinlemek için birine dokun. Seçimin bu cihazda saklanır. Kapalı: müzik ve ortam sesi olmaz; efektler ve seslendirme kalır.')}</p></div>`;
+    const pane = atmoPaneHTML(); if (pane !== atmoPane) { atmoPane = pane; $('#atmobox').innerHTML = pane; }   // only when something in it changed, so its pictures are not drawn again with every move of the game
     if ($('#sheet').open && SHEET === 'atmo') $('#sheettitle').innerHTML = A('Atmosphere', 'Atmosfer');
   }
   function render() {
     music();
+    try { atmLook(); } catch (e) { /* the game's own look */ }
     navIcons();
     $('.wrap').classList.toggle('playing', !!S);   // on a phone the big title makes way for the game
     const T = tableOn();
@@ -5042,6 +5094,7 @@
     else if (op === 'start') set(['start'], next(ids.filter(id => atmCfg(id).shown).concat(['off']), atmStart()), atmCfg(ATM_START) ? ATM_START : 'off');
     else if (op === 'gen' && SND_GEN[p1]) { const [stp, lo, hi] = SND_GEN[p1], u = sndUnits(atmGen(), obj(s.gen)), o = sndUnits(atmGen({}), {}); set(['gen', p1], clampN(u[p1] + (Number(p2) || 0) * stp, lo, hi), o[p1]); }
     else if (op === 'thanks') set(['gen', 'thanks'], !atmGen().thanks, false);
+    else if (op === 'look') set(['gen', 'look'], !atmGen().look, true);
     else if (op === 'shown' && base(p1)) set(['atm', p1, 's'], !atmCfg(p1).shown, base(p1).shown !== false);
     else if (op === 'world' && base(p1)) set(['atm', p1, 'w'], next(Object.keys(D.worlds), atmCfg(p1).world), base(p1).world);
     else if (op === 'aroom' && base(p1)) set(['atm', p1, 'r'], next(rooms, atmCfg(p1).room), base(p1).room);
@@ -5120,6 +5173,7 @@
       body = '<div class="rules">' +
         rowOf(A('Starting atmosphere', 'Başlangıç atmosferi'), A('What a device plays until its player picks another. If players cannot change it, they have no atmosphere list and every device plays this one.', 'Oyuncu başka birini seçene kadar cihazın çaldığı atmosfer. Oyuncu değiştiremiyorsa atmosfer listesi görünmez ve her cihaz bunu çalar.'), atmStart() !== (atmCfg(ATM_START) ? ATM_START : 'off') || !!d.hideOpts.atmo,
           btn('adm:snd:start', A('Starts: ', 'Başlangıç: ') + esc(atmName(atmStart()))) + btn('adm:show:atmo', A('Players can change it: ', 'Oyuncu değiştirebilir: ') + (d.hideOpts.atmo ? no : yes), d.hideOpts.atmo ? 'ghost' : '')) +
+        rowOf(A('An atmosphere is also a look', 'Atmosfer aynı zamanda bir görünümdür'), A('The chosen atmosphere changes the table\'s surface and colours, the picture on the start screen and the light at the edge of the screen. Cards, monsters and buttons never change. No: every atmosphere keeps the game\'s own look.', 'Seçilen atmosfer masanın yüzeyini ve renklerini, başlangıç ekranındaki resmi ve ekranın kenarındaki ışığı değiştirir. Kartlar, canavarlar ve düğmeler hiç değişmez. Hayır: her atmosfer oyunun kendi görünümünde kalır.'), !atmGen().look, tog('look', A('Changes the look', 'Görünümü değiştirir'), atmGen().look ? yes : no, atmGen().look)) +
         `<h4>${A('Music', 'Müzik')}</h4>` +
         gr('music', A('Music level', 'Müzik düzeyi'), A('For every atmosphere and stage, in percent of the original mix.', 'Bütün atmosferler ve aşamalar için, özgün miksin yüzdesi.'), '%') +
         gr('play', A('The music plays for', 'Müzik şu kadar çalar'), A('In the game, before it takes a rest.', 'Oyunda, dinlenmeye geçmeden önce.'), ' s') +
@@ -5469,7 +5523,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { atm: ATM, atmTick, atmDuck, atmX: { cfg: atmCfg, gen: atmGen, stage: atmStageCfg, room: atmRoomCfg, id: atmId, now: atmNow, lid: atmLid, momIn: atmMomIn }, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { atm: ATM, atmTick, atmDuck, atmX: { look: atmLook, art: atmArt, cfg: atmCfg, gen: atmGen, stage: atmStageCfg, room: atmRoomCfg, id: atmId, now: atmNow, lid: atmLid, momIn: atmMomIn }, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang(START_LANG); LANG_READY = true;   // Turkish is the starting language unless the owner chose English; English is one tap away under "Dil · Language"
   render();
 })();
