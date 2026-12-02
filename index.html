@@ -3820,7 +3820,7 @@
     const D = obj(ATM.d && ATM.d.defaults), r = obj(D.music_rest), b = obj(D.bard), k = obj(D.ducking);
     return { musicPct: pctOf(g.music), music: (Number(D.music_volume) || 0.38) * pctOf(g.music), play: numOr(g.play, 30, 900, Number(r.game_play_s) || 180), rest: numOr(g.rest, 0, 300, Number.isFinite(r.game_rest_s) ? r.game_rest_s : 60),
       bards: numOr(g.bards, 0, 5, 1), chance: numOr(g.chance, 0, 100, Math.round((Number.isFinite(b.rest_song_probability) ? b.rest_song_probability : 0.5) * 100)) / 100, bardVol: (Number(b.volume) || 0.44) * pctOf(g.bard),
-      duck: numOr(g.duck, 3, 99, Math.round((Number(k.voice_scene_music_gain) || 0.18) * 100)) / 100, repeat: numOr(g.repeat, 1, 60, 10) * 60, again: numOr(g.again, 0, 120, 0) * 60, talk: numOr(g.talk, 0, 60, TALK_GAP) };
+      duck: numOr(g.duck, 3, 99, Math.round((Number(k.voice_scene_music_gain) || 0.18) * 100)) / 100, repeat: numOr(g.repeat, 1, 60, 10) * 60, again: numOr(g.again, 0, 120, 0) * 60, talk: numOr(g.talk, 0, 60, TALK_GAP), thanks: g.thanks === true };   // thanks: the bard's spoken "thank you" is one man's voice and some songs are sung by a woman, so it stays off unless the owner asks for it
   }
   // --- how it is played
   function atmNodes() {   // music -> its level -> the dip under a voice -> the lid; room, fire and the next table -> the shelf -> the lid
@@ -3943,7 +3943,7 @@
     atmShot(s.wordless ? `bard/${s.id}.mp3` : `bard/${LANG}/${s.id}.mp3`, G.bardVol, to).then(secs => {
       if (!secs) { undo(); return; }
       ATM.busyUntil = AC.currentTime + secs + 9;
-      const ends = [r.cheer, r.table_thump].concat(s.mood === 'funny' ? [r.groan] : [], Array.isArray(r['thanks_' + LANG]) ? r['thanks_' + LANG] : []).filter(Boolean), end = ends[Math.floor(Math.random() * ends.length)];
+      const ends = [r.cheer, r.table_thump].concat(s.mood === 'funny' ? [r.groan] : [], G.thanks && Array.isArray(r['thanks_' + LANG]) ? r['thanks_' + LANG] : []).filter(Boolean), end = ends[Math.floor(Math.random() * ends.length)];
       setTimeout(() => {
         if (ep !== ATM.ep) return;
         if (end) atmShot(end, G.bardVol, to).then(k => { if (ep === ATM.ep) ATM.busyUntil = AC.currentTime + k + 1.5; }).catch(() => { if (ep === ATM.ep) ATM.busyUntil = 0; }); else ATM.busyUntil = 0;
@@ -5041,6 +5041,7 @@
     else if (op === 'song') { if (AC) { atmNodes(); ATM.phase = 'rest'; atmBard(U.room, atmGen(), p1); } }
     else if (op === 'start') set(['start'], next(ids.filter(id => atmCfg(id).shown).concat(['off']), atmStart()), atmCfg(ATM_START) ? ATM_START : 'off');
     else if (op === 'gen' && SND_GEN[p1]) { const [stp, lo, hi] = SND_GEN[p1], u = sndUnits(atmGen(), obj(s.gen)), o = sndUnits(atmGen({}), {}); set(['gen', p1], clampN(u[p1] + (Number(p2) || 0) * stp, lo, hi), o[p1]); }
+    else if (op === 'thanks') set(['gen', 'thanks'], !atmGen().thanks, false);
     else if (op === 'shown' && base(p1)) set(['atm', p1, 's'], !atmCfg(p1).shown, base(p1).shown !== false);
     else if (op === 'world' && base(p1)) set(['atm', p1, 'w'], next(Object.keys(D.worlds), atmCfg(p1).world), base(p1).world);
     else if (op === 'aroom' && base(p1)) set(['atm', p1, 'r'], next(rooms, atmCfg(p1).room), base(p1).room);
@@ -5128,6 +5129,8 @@
         gr('bards', A('Songs per game', 'Oyun başına şarkı'), A('At most this many, each in a rest of the music, never the same song twice in a row.', 'En fazla bu kadar; her biri müziğin bir dinlenmesinde, aynı şarkı üst üste gelmez.'), '') +
         gr('chance', A('Chance in each rest', 'Her dinlenmede olasılık'), A('How likely the bard is to sing when the music rests.', 'Müzik dinlenirken ozanın şarkı söyleme olasılığı.'), '%') +
         gr('bard', A('The bard\'s level', 'Ozanın düzeyi'), A('In percent of the original mix.', 'Özgün miksin yüzdesi.'), '%') +
+        (!Array.isArray(obj(obj(D.defaults.bard).reactions)['thanks_' + LANG]) ? '' :   // only where such recordings exist
+        rowOf(A('Spoken thanks after a song', 'Şarkıdan sonra sözlü teşekkür'), A('After a song the room cheers, thumps the table or groans. With this on, the bard may say thank you instead. It is one man\'s voice, whoever sang the song, so it is off.', 'Şarkıdan sonra salon alkışlar, masaya vurur ya da homurdanır. Bu açıkken ozan onun yerine teşekkür edebilir. Şarkıyı kim söylerse söylesin tek bir erkek sesidir; o yüzden kapalıdır.'), atmGen().thanks, tog('thanks', A('The bard says thank you', 'Ozan teşekkür eder'), atmGen().thanks ? yes : no, atmGen().thanks))) +
         `<h4>${A('Voices', 'Sesler')}</h4>` +
         gr('talk', A('Quiet between two remarks', 'İki laf arasındaki sessizlik'), A('Computer players at your table: at least this long between two of their remarks. The same rascal waits two and a half times as long.', 'Masandaki bilgisayar oyuncuları: iki lafları arasında en az bu kadar süre geçer. Aynı rakip bunun iki buçuk katı kadar bekler.'), ' s') +
         gr('repeat', A('A line that may repeat waits', 'Tekrarlanabilen söz şu kadar bekler'), A('Voices at the next table that are not "once per game": the same one is not heard again before this.', 'Yan masadaki, "oyunda bir kez" olmayan sesler: aynısı bundan önce yeniden duyulmaz.'), A(' min', ' dk')) +
