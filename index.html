@@ -3755,7 +3755,7 @@
   // they are and which moment belongs to which room is all read from atmosphere.json beside the page; nothing of it is in the code.
   // The player picks an atmosphere under Options, for this device only. "Off" leaves the game with the music it always had.
   // Where the file is missing (the Claude page) there is no picker and nothing changes.
-  const ATM = { d: null, id: 'off', stage: '', out: null, loops: {}, bufs: new Map(), shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, bards: 0, game: -1, duck: 0, heard: 0 };
+  const ATM = { d: null, id: 'off', stage: '', out: null, mduck: null, vduck: null, loops: {}, bufs: new Map(), shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, bards: 0, game: -1, duck: 0, heard: 0 };
   const ATM_KEY = 'rrAtmo', ATM_FILE = /^(music|room|moments|bard)\/[\w\-/]+\.mp3$/, ATM_REPEAT_S = 600, ATM_BARDS = 1;   // a spoken line that may repeat waits ten minutes; one bard song per game
   try { ATM.id = localStorage.getItem(ATM_KEY) || 'off'; } catch (e) { /* no storage: Off */ }
   fetch('atmosphere.json').then(r => r.ok ? r.json() : null).then(j => {
@@ -3778,14 +3778,14 @@
     if (cur) { cur.dead = true; cur.g.gain.setTargetAtTime(0, t, 0.45); const s = cur.src; setTimeout(() => { try { if (s) s.stop(); } catch (e) { /* already over */ } }, 2600); ATM.loops[slot] = null; }
     if (!file) return;
     const L = ATM.loops[slot] = { file, want: vol, g: AC.createGain(), src: null, dead: false };
-    L.g.gain.value = 0; L.g.connect(ATM.out);
+    L.g.gain.value = 0; L.g.connect(slot === 'music' ? ATM.mduck : ATM.out);
     atmBuf(file).then(buf => { if (L.dead || !AC) return; const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(L.g); s.start(); L.src = s; L.g.gain.setTargetAtTime(L.want, AC.currentTime, 0.7); }).catch(() => { /* this layer stays silent */ });
   }
-  function atmShot(file, vol) {   // one sound, once; the answer is how many seconds it runs
+  function atmShot(file, vol, bus) {   // one sound, once; the answer is how many seconds it runs
     return atmBuf(file).then(buf => {
       if (!AC || !ATM.out || !atmNow()) return 0;
       const s = AC.createBufferSource(), g = AC.createGain();
-      s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(ATM.out); s.start();
+      s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(bus || ATM.out); s.start();
       ATM.shots.add(s); s.onended = () => ATM.shots.delete(s);
       return buf.duration;
     });
@@ -3793,9 +3793,22 @@
   function atmStop() {
     for (const k in ATM.loops) { const L = ATM.loops[k]; if (!L) continue; L.dead = true; try { L.g.gain.setTargetAtTime(0, AC.currentTime, 0.15); } catch (e) { /* no sound device */ } const s = L.src; setTimeout(() => { try { if (s) s.stop(); } catch (e) { /* already over */ } }, 900); ATM.loops[k] = null; }
     for (const s of ATM.shots) { try { s.stop(); } catch (e) { /* already over */ } }
-    ATM.shots.clear(); ATM.stage = ''; ATM.busyUntil = 0; ATM.phaseEnd = 0;
+    ATM.shots.clear(); ATM.stage = ''; ATM.busyUntil = 0; ATM.phaseEnd = 0; ATM.duck = 0;
+    for (const n of [ATM.mduck, ATM.vduck]) if (n) { try { n.gain.cancelScheduledValues(AC.currentTime); n.gain.setValueAtTime(1, AC.currentTime); } catch (e) { /* no sound device */ } }
   }
-  function atmDuck(secs) { if (AC && atmNow()) { ATM.duck = AC.currentTime + secs + ((ATM.d.defaults.ducking || {}).quiet_after_fg_s || 1.5); atmTick(); } }   // a character speaks or a scene picture shows: the music steps back
+  // A character speaks or a scene picture shows: the music drops to about -15 dB at once, stays there for as long as the sound
+  // runs and a quarter of a second more, and is back within two thirds of a second. The voices at the next table drop further
+  // and nothing new starts there until a little after. A plain effect (soft) only pushes the next table back a little.
+  // The times are those of Antigravity's mixer, where the owner approved them by ear.
+  function atmDuck(secs, soft) {
+    if (!AC || !ATM.out || !atmNow() || !(secs > 0)) return;
+    const k = ATM.d.defaults.ducking || {}, now = AC.currentTime;
+    const dip = (p, to, hold, back) => { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(to, now + 0.05); p.setValueAtTime(to, now + hold); p.linearRampToValueAtTime(1, now + hold + back); };
+    ATM.duck = Math.max(ATM.duck, now + secs + (soft ? 1 : k.quiet_after_fg_s || 1.8));
+    if (soft && ATM.vduck.gain.value < 0.3) return;   // a voice is already holding the next table down: an effect does not lift it
+    dip(ATM.vduck.gain, soft ? k.sfx_moment_gain || 0.35 : k.voice_scene_moment_gain || 0.05, Math.max(0.85, secs + (soft ? 0.15 : 0.45)), 0.55);
+    if (!soft) dip(ATM.mduck.gain, k.voice_scene_music_gain || 0.18, Math.max(1.35, secs + 0.25), 0.65);
+  }
   const atmPick = list => { let n = Math.random() * list.reduce((t, q) => t + q[1], 0); for (const q of list) { n -= q[1]; if (n <= 0) return q[0]; } return list.length ? list[0][0] : null; };
   function atmMoment(room, st, vol) {   // something from the next table: right for this room, this language and this point of the game
     const d = ATM.d, now = AC.currentTime, ids = (st === 'climax' ? room.climax_moments : room.moments) || [], list = [];
@@ -3809,7 +3822,7 @@
     }
     const id = atmPick(list); if (!id) return;
     ATM.used.add(id); ATM.played.set(id, now);
-    atmShot(d.moments[id].wordless ? `moments/${id}.mp3` : `moments/${LANG}/${id}.mp3`, vol).then(secs => { if (secs && !d.moments[id].wordless) ATM.busyUntil = Math.max(ATM.busyUntil, AC.currentTime + secs + 2); }).catch(() => { /* a quiet moment */ });
+    atmShot(d.moments[id].wordless ? `moments/${id}.mp3` : `moments/${LANG}/${id}.mp3`, vol, ATM.vduck).then(secs => { if (secs && !d.moments[id].wordless) ATM.busyUntil = Math.max(ATM.busyUntil, AC.currentTime + secs + 2); }).catch(() => { /* a quiet moment */ });
   }
   function atmBard(a) {   // in a rest of the music the bard may sing one song; the rest lasts until the song and the room's answer are over
     const b = ATM.d.defaults.bard;
@@ -3827,7 +3840,7 @@
   function atmTick() {   // called with music(), and once a second while an atmosphere plays: sets what should be heard right now
     const a = atmNow();
     if (!a || !CFG.sound || window.__fast || document.visibilityState !== 'visible' || !AC || AC.state !== 'running') { if (AC && (ATM.stage || ATM.shots.size)) atmStop(); return; }
-    if (!ATM.out) { ATM.out = AC.createBiquadFilter(); ATM.out.type = 'lowpass'; ATM.out.frequency.value = 20000; ATM.out.connect(AC.destination); }
+    if (!ATM.out) { ATM.out = AC.createBiquadFilter(); ATM.out.type = 'lowpass'; ATM.out.frequency.value = 20000; ATM.out.connect(AC.destination); ATM.mduck = AC.createGain(); ATM.vduck = AC.createGain(); ATM.mduck.connect(ATM.out); ATM.vduck.connect(ATM.out); }
     const d = ATM.d, D = d.defaults, now = AC.currentTime, st = atmStage(), br = (D.stage_breathing || {})[st] || {}, room = d.rooms[a.room] || {}, world = d.worlds[a.world], rest = D.music_rest || {};
     const mul = k => br[k] == null ? 1 : br[k], iv = br.moment_interval_s || [30, 60], wait = () => (iv[0] + Math.random() * (iv[1] - iv[0])) * (ATM.used.size > 14 ? 1.6 : 1);   // late in a long game there is less left to say, so the room speaks less often
     if (S && ATM.game !== GEN) { ATM.game = GEN; ATM.used.clear(); ATM.bards = 0; ATM.phaseEnd = 0; }
@@ -3847,7 +3860,6 @@
       }
       if (ATM.phase === 'rest') mv = 0;
     } else if (ATM.phase === 'rest') { if (now < ATM.busyUntil) mv = 0; else ATM.phase = 'play'; }   // the stage changed while the bard was singing: the music waits for the end of the song
-    if (ATM.duck > now) mv *= (D.ducking || {}).voice_scene_music_gain || 0.2;
     const key = st === 'end' ? 'menu' : st;
     atmLoop('music', world[key] || (key === 'climax' ? world.game : world.menu) || world.game || null, mv);
     const rv = CFG.room ? 1 : 0;
@@ -3883,7 +3895,7 @@
   function snd(name, always) {   // always: not tied to an animation, so it is heard with animations off too
     if (SIM) return;
     if (!name || !CFG.sound || !CFG.sfx || (calm() && !always) || !AC) return;
-    if (SFX_BUF[name]) { try { playBuf(SFX_BUF[name], 0.6, 1); } catch (e) { /* no sound on this device */ } return; }
+    if (SFX_BUF[name]) { try { playBuf(SFX_BUF[name], 0.6, 1); if (name !== 'tap') atmDuck(SFX_BUF[name].duration, true); } catch (e) { /* no sound on this device */ } return; }
     const t = AC.currentTime;
     const tone = (f, at, dur, type, vol, to) => {
       const o = AC.createOscillator(), g = AC.createGain();
@@ -3940,7 +3952,7 @@
     S.sceneAt = key; fx('scene', { id });
   }
   function showScene(id) {
-    atmDuck(2.2);
+    atmDuck(SFX_BUF['scene-' + id] ? SFX_BUF['scene-' + id].duration : 1.6);   // for as long as the scene's own sound runs
     const a = SCENES[id];
     if (!a || !CFG.scenes || !CFG.fx || !SCENE_OK[id]) return false;
     const old = $('#scenepop'); if (old) old.remove();
@@ -5201,7 +5213,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { atm: ATM, atmTick, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { atm: ATM, atmTick, atmDuck, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang(START_LANG); LANG_READY = true;   // Turkish is the starting language unless the owner chose English; English is one tap away under "Dil · Language"
   render();
 })();
