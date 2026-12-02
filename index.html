@@ -854,6 +854,13 @@
   #pane-menu .menu .ib img { margin: 0; }
   #pane-menu .menu #optsbtn { display: none; }
   #gearbox > section:first-child > h3 { display: none; }
+  .optlist .atmbtn { flex: none; max-width: 62%; padding: 6px 10px; font-size: 0.84rem; border: 2px solid #121314; border-radius: 8px; background: #c8781f; color: #1c2321; box-shadow: 0 0 10px rgba(255, 170, 60, 0.35); }
+  .adm .sndhear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 6px; padding: 8px 10px; background: var(--felt); border: 2px solid var(--felt-line); border-radius: 10px; }
+  .adm .sndhear strong { margin-right: 2px; }
+  .adm .sndhear span { font-weight: 800; color: var(--mustard); margin-right: 6px; }
+  .adm .sndhear button, .adm .sndpick button { padding: 6px 10px; font-size: 0.82rem; }
+  .adm .sndpick { margin: 8px 0; }
+  .adm textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 8px; font: 0.78rem/1.35 monospace; border-radius: 8px; border: 2px solid var(--felt-line); }
   .atmlist { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
   .atmlist button { flex: 1 1 calc(50% - 6px); padding: 9px 8px; font-size: 0.84rem; background: #2a2c2e; color: #fbf6e6; border-color: #121314; }
   .atmlist button.on { background: #c8781f; color: #1c2321; box-shadow: 0 0 10px rgba(255, 170, 60, 0.55); }
@@ -938,6 +945,7 @@
     <div class="pane" id="pane-market" hidden><div id="marketbox"></div></div>
     <div class="pane" id="pane-stall" hidden><div id="stallbox"></div></div>
     <div class="pane" id="pane-opts" hidden><div id="optsbox"></div></div>
+    <div class="pane" id="pane-atmo" hidden><div id="atmobox"></div></div>
     <div class="pane" id="pane-menu" hidden></div>
     <div class="pane" id="pane-card" hidden><div id="cardbox"></div></div>
     <div class="pane" id="pane-gear" hidden><div id="gearbox" class="mine"></div></div>
@@ -1097,7 +1105,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 74;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 75;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, room: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -3695,8 +3703,8 @@
   function bark(i, key, sure, chance) {   // never a rule and never in the log: only a bubble, and not too often
     if (SIM) return;
     if (i == null || i < 0 || !CFG.talk || calm() || !S || !S.players[i] || P(i).human) return;
-    const now = Date.now();
-    if (!sure && (now < talkUntil || now - barkLast < 1500 || now - (barkAt[i] || 0) < 7000 || (chance && Math.random() > chance))) return;   // nobody talks over a recording that is still playing
+    const now = Date.now(), gap = atmGen().talk * 1000;   // seconds of quiet between two remarks at the table: 8 as shipped, the owner's page can change it
+    if (!sure && (now < talkUntil || now - barkLast < Math.max(1500, gap) || now - (barkAt[i] || 0) < Math.max(7000, gap * 2.5) || (chance && Math.random() > chance))) return;   // nobody talks over a recording that is still playing, and the same rascal does not speak again soon
     // The file name of the line, as the voice brief has it: slow-1, duel-win-2, door-kick. Voices are recorded per race.
     const set = BARKS[key], race = P(i).race ? avaFile(P(i).race.key) : 'shared', id = k => key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '-' + (k + 1);
     // a race whose voice is only partly recorded says the lines it has in its own voice, before borrowing the shared one
@@ -3740,135 +3748,246 @@
   const MUS = [], MUS_ON = new Map();
   fetch('music/manifest.json').then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) for (const m of list) if (m && typeof m.id === 'string' && /^music\/[\w\-]+\.mp3$/.test(m.file)) MUS.push({ id: m.id, file: m.file, when: ['menu', 'game'].includes(m.when) ? m.when : 'both', vol: Math.min(0.6, Math.max(0.02, Number(m.volume) || 0.2)) }); if (MUS.length) render(); }).catch(() => { /* no music here */ });
   function music() {   // called after every press and every change on screen: starts and stops what belongs to this moment
-    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible' && !ATM.d, now = S ? 'game' : 'menu';   // where there are atmospheres, they play the music (or, with Off, nothing does)
-    atmTick();
+    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible' && ATM.none, now = S ? 'game' : 'menu';   // the old player is only for a page that has no atmospheres
+    try { atmTick(); } catch (e) { /* sound never stops the game from being drawn */ }
     for (const m of MUS) {
       const want = on && (m.when === 'both' || m.when === now), el = MUS_ON.get(m.id);
       if (want && !el) { const a = new Audio(m.file); a.loop = true; a.volume = m.vol; MUS_ON.set(m.id, a); a.play().catch(() => { MUS_ON.delete(m.id); }); }   // before the first press the browser refuses: tried again at the next one
       else if (!want && el) { el.pause(); MUS_ON.delete(m.id); }
     }
   }
-  document.addEventListener('visibilitychange', music);   // silent while the page is not on screen
+  document.addEventListener('visibilitychange', () => {   // silent while the page is not on screen; back on it, a phone may need its sound woken again
+    if (document.visibilityState === 'visible' && AC && CFG.sound && AC.state !== 'running' && AC.state !== 'closed') { try { AC.resume().then(music, () => { /* at the next press */ }); } catch (e) { /* at the next press */ } }
+    music();
+  });
   // ----- atmosphere -----
-  // An atmosphere is a named place: a music world (one loop per stage: menu, lobby, game, climax), a room (a bed of background
-  // sound and a fire) and the room's "moments" (short sounds and spoken lines from the next table). Which files exist, how loud
-  // they are and which moment belongs to which room is all read from atmosphere.json beside the page; nothing of it is in the code.
-  // The player picks an atmosphere under Options, for this device only. A device that has not picked starts in the Quiet Cellar,
-  // which is the music and room the game always had. "Off" is silence: no music and no room; effects and voices still play.
-  // Where the file is missing (the Claude page) there is no picker and the game keeps its old music player.
-  const ATM = { d: null, id: 'cellar', stage: '', out: null, mduck: null, vduck: null, loops: {}, bufs: new Map(), shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, bards: 0, game: -1, duck: 0, heard: 0 };
-  const ATM_KEY = 'rrAtmo2', ATM_START = 'cellar', ATM_FILE = /^(music|room|moments|bard)\/[\w\-/]+\.mp3$/, ATM_REPEAT_S = 600, ATM_BARDS = 1;   // a spoken line that may repeat waits ten minutes; one bard song per game
-  try { ATM.id = localStorage.getItem(ATM_KEY) || ATM_START; } catch (e) { /* no storage: the starting one */ }
+  // An atmosphere is a named place: a music world (one loop per stage), a room (a bed of background sound and a fire) and the
+  // room's "moments" (short sounds and spoken lines from the next table), with a bard who may sing in a rest of the music.
+  // Which files exist and how loud they are is read from atmosphere.json beside the page; the owner's page (Sound) lays its own
+  // choices over that: which room goes with which music, what plays in each stage and how loud, which moments belong to which
+  // room. The way the sound is put together (the buses, the shelf that tucks the room behind the music, the dip under a voice,
+  // the lid of the Options box, the flourish between stages) follows Antigravity's mixer page, approved there by ear.
+  // The player picks an atmosphere for this device. One that has not picked gets the owner's starting atmosphere, as shipped the
+  // Quiet Cellar: the music and room the game always had. "Off" is silence: no music and no room; effects and voices still play.
+  // Where atmosphere.json is missing (the Claude page) there is no picker and the game keeps its old music player.
+  const ATM = { d: null, none: false, o: {}, pick: null, force: null, stage: '', aid: '', n: null, loops: {}, want: {}, shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, momUntil: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, voiceUntil: 0, bards: 0, lastSong: '', game: null, fg: 0, lidHz: 20000, lv: {}, ep: 0, hot: null };
+  const ATM_KEY = 'rrAtmo2', ATM_START = 'cellar', ATM_FILE = /^(music|room|moments|bard|sfx)\/[\w\-/]+\.mp3$/, ATM_STAGES = ['menu', 'lobby', 'game', 'climax', 'end'], TALK_GAP = 8;
+  try { ATM.pick = localStorage.getItem(ATM_KEY) || null; } catch (e) { /* no storage: the starting one */ }
   fetch('atmosphere.json').then(r => r.ok ? r.json() : null).then(j => {
-    if (!j || !Array.isArray(j.atmospheres) || !j.worlds || !j.rooms || !j.moments || !j.defaults) return;
-    ATM.d = j; if (!j.atmospheres.some(a => a.id === ATM.id)) ATM.id = j.atmospheres.some(a => a.id === ATM_START) ? ATM_START : 'off';
-    render();
-  }).catch(() => { /* no atmospheres here */ });
-  const atmNow = () => { const a = ATM.d && ATM.id !== 'off' && ATM.d.atmospheres.find(q => q.id === ATM.id); return a && ATM.d.worlds[a.world] ? a : null; };
-  const atmClimax = () => S.players.some(p => p.level >= TOP() - 1) || (S.crown != null && P(S.crown).crownTurns >= crownNeed() - 3) || S.meeting === 'last';
-  const atmStage = () => !S ? (NET.role ? 'lobby' : 'menu') : S.winner != null ? 'end' : atmClimax() ? 'climax' : 'game';
-  function atmBuf(file) {
-    if (!ATM_FILE.test(file)) return Promise.reject(new Error('name'));
-    let p = ATM.bufs.get(file);
-    if (!p) { p = loadBuf(file); ATM.bufs.set(file, p); p.catch(() => ATM.bufs.delete(file)); if (ATM.bufs.size > 14) ATM.bufs.delete(ATM.bufs.keys().next().value); }   // a loop that is playing keeps its own sound; only the spare copies go
-    return p;
+    if (!j || !Array.isArray(j.atmospheres) || !j.worlds || !j.rooms || !j.moments || !j.defaults) { ATM.none = true; music(); return; }
+    ATM.d = j; render();
+  }).catch(() => { ATM.none = true; });
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+  const pctOf = (v, lo, hi) => Number.isFinite(v) ? Math.min(hi == null ? 200 : hi, Math.max(lo || 0, v)) / 100 : 1;   // an owner's level, in percent of the original
+  const numOr = (v, lo, hi, d) => Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d;
+  const atmO = () => obj(ADM.ok && ADM.draft ? ADM.draft.sound : ATM.o);   // on the owner's page, signed in: the page as it stands, saved or not
+  // --- what is set: atmosphere.json, with the owner's changes laid over it. Every value is checked here, where it is read.
+  function atmCfg(id) {
+    const b = ATM.d.atmospheres.find(q => q.id === id); if (!b || id === 'off') return null;
+    const o = obj(obj(atmO().atm)[id]);
+    return { id, world: ATM.d.worlds[o.w] ? o.w : b.world, room: ATM.d.rooms[o.r] ? o.r : b.room, shown: typeof o.s === 'boolean' ? o.s : b.shown !== false, name: (LANG === 'tr' ? b.name_tr : b.name_en) || id };
   }
-  function atmLoop(slot, file, vol) {   // one endless sound per slot (music, room, fire); a change of file fades the old one out and the new one in
-    const cur = ATM.loops[slot], t = AC.currentTime;
-    if (cur && cur.file === file) { if (cur.want !== vol) { cur.want = vol; if (cur.src) cur.g.gain.setTargetAtTime(vol, t, 0.5); } return; }
-    if (cur) { cur.dead = true; cur.g.gain.setTargetAtTime(0, t, 0.45); const s = cur.src; setTimeout(() => { try { if (s) s.stop(); } catch (e) { /* already over */ } }, 2600); ATM.loops[slot] = null; }
-    if (!file) return;
-    const L = ATM.loops[slot] = { file, want: vol, g: AC.createGain(), src: null, dead: false };
-    L.g.gain.value = 0; L.g.connect(slot === 'music' ? ATM.mduck : ATM.out);
-    atmBuf(file).then(buf => { if (L.dead || !AC) return; const s = AC.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(L.g); s.start(); L.src = s; L.g.gain.setTargetAtTime(L.want, AC.currentTime, 0.7); }).catch(() => { /* this layer stays silent */ });
+  const atmName = id => id === 'off' ? A('Off: no music', 'Kapalı: müzik yok') : (atmCfg(id) || {}).name || id;
+  const atmStart = () => { const s = atmO().start; return s === 'off' || (typeof s === 'string' && atmCfg(s)) ? s : atmCfg(ATM_START) ? ATM_START : 'off'; };
+  const atmId = () => !ATM.d ? 'off' : ATM.force ? ATM.force.id : ADMIN_MODE ? 'off' : OPT_HIDE.atmo || !ATM.pick || (ATM.pick !== 'off' && !(atmCfg(ATM.pick) || {}).shown) ? atmStart() : ATM.pick;   // the owner's page is silent unless the owner listens
+  const atmNow = () => { const id = atmId(); return id === 'off' ? null : atmCfg(id); };
+  const atmHot = () => S.players.some(p => p.level >= TOP() - 1) || (S.crown != null && P(S.crown).crownTurns >= crownNeed() - 3) || S.meeting === 'last';
+  function atmClimax() {   // once the end is near, the climax stays for at least 45 seconds: a level lost and won back does not flip the music to and fro
+    const t = Date.now(); if (atmHot()) ATM.hot = { g: GEN, t };
+    return !!ATM.hot && ATM.hot.g === GEN && t - ATM.hot.t < 45000;
   }
-  function atmShot(file, vol, bus) {   // one sound, once; the answer is how many seconds it runs
+  const atmStage = () => ATM.force ? ATM.force.stage : !S ? (NET.role ? 'lobby' : 'menu') : S.winner != null ? 'end' : atmClimax() ? 'climax' : 'game';
+  const atmMusicFile = (a, st) => { const w = obj(ATM.d.worlds[a.world]), k = st === 'end' ? 'menu' : st; return w[k] || (k === 'climax' ? w.game : k === 'lobby' ? w.menu : null) || w.game || w.menu || null; };
+  function atmStageCfg(a, st) {   // one stage of one atmosphere: what plays, where and how loud
+    const br = obj(obj(ATM.d.defaults.stage_breathing)[st]), o = obj(obj(obj(atmO().stages)[a.id])[st]), iv = Array.isArray(br.moment_interval_s) ? br.moment_interval_s : [30, 60], q = pctOf(o.q, 30, 300);
+    const mul = k => Number.isFinite(br[k]) ? br[k] : 1;
+    return { room: ATM.d.rooms[o.p] ? o.p : a.room, musicOn: o.mo !== 0, roomOn: o.ro !== 0, music: pctOf(o.m), bed: mul('room_mul') * pctOf(o.r), fire: mul('fire_mul') * pctOf(o.f), mom: mul('moment_mul') * pctOf(o.v), shelf: Number(br.shelf_add_db) || 0, every: [(Number(iv[0]) || 30) / q, (Number(iv[1]) || 60) / q] };
+  }
+  function atmRoomCfg(rid) {   // one room: its recording, its fire and its levels
+    const d = ATM.d, b = obj(d.rooms[rid]), o = obj(obj(atmO().rooms)[rid]), from = o.bed === 'none' ? null : d.rooms[o.bed] ? o.bed : rid;
+    const fire = typeof o.fire === 'boolean' ? o.fire : !!b.fire, base = (k, def) => Number(b[k]) > 0 ? Number(b[k]) : def;
+    return { id: rid, name: (LANG === 'tr' ? b.name_tr : b.name_en) || rid, bedFrom: from, bed: from ? obj(d.rooms[from]).bed || null : null, hasFire: fire, fire: fire ? (Object.values(d.rooms).find(r => r && r.fire) || {}).fire || null : null,
+      bedVol: base('room_vol', 0.35) * pctOf(o.r), fireVol: base('fire_vol', 0.25) * pctOf(o.f), momVol: base('moment_vol', 0.38) * pctOf(o.v), shelf: Number(b.shelf_db) || 0 };
+  }
+  // where a moment is heard: 1 in the room, 2 in the climax, 3 in both, 0 nowhere
+  const atmMomBase = (rid, id) => { const b = obj(ATM.d.rooms[rid]), m = ATM.d.moments[id]; return !m || m.enabled === false ? 0 : ((b.moments || []).includes(id) ? 1 : 0) + ((b.climax_moments || []).includes(id) ? 2 : 0); };
+  const atmMomIn = (rid, id) => { const v = obj(obj(obj(atmO().rooms)[rid]).mom)[id]; return [0, 1, 2, 3].includes(v) ? v : atmMomBase(rid, id); };
+  const atmOnce = id => { const v = obj(obj(atmO().mom)[id]).once, m = ATM.d.moments[id]; return typeof v === 'boolean' ? v : !!(m && m.once_per_game); };
+  const atmSongBase = (rid, s) => (obj(ATM.d.defaults.bard).enabled_rooms || []).includes(rid) && (s.rooms || []).includes(rid);
+  const atmSongIn = (rid, s) => { const v = obj(obj(obj(atmO().rooms)[rid]).bard)[s.id]; return typeof v === 'boolean' ? v : atmSongBase(rid, s); };
+  function atmGen(g) {   // what holds for every atmosphere; it also answers where there are no atmospheres at all
+    g = g || obj(atmO().gen);
+    const D = obj(ATM.d && ATM.d.defaults), r = obj(D.music_rest), b = obj(D.bard), k = obj(D.ducking);
+    return { musicPct: pctOf(g.music), music: (Number(D.music_volume) || 0.38) * pctOf(g.music), play: numOr(g.play, 30, 900, Number(r.game_play_s) || 180), rest: numOr(g.rest, 0, 300, Number.isFinite(r.game_rest_s) ? r.game_rest_s : 60),
+      bards: numOr(g.bards, 0, 5, 1), chance: numOr(g.chance, 0, 100, Math.round((Number.isFinite(b.rest_song_probability) ? b.rest_song_probability : 0.5) * 100)) / 100, bardVol: (Number(b.volume) || 0.44) * pctOf(g.bard),
+      duck: numOr(g.duck, 3, 99, Math.round((Number(k.voice_scene_music_gain) || 0.18) * 100)) / 100, repeat: numOr(g.repeat, 1, 60, 10) * 60, again: numOr(g.again, 0, 120, 0) * 60, talk: numOr(g.talk, 0, 60, TALK_GAP) };
+  }
+  // --- how it is played
+  function atmNodes() {   // music -> its level -> the dip under a voice -> the lid; room, fire and the next table -> the shelf -> the lid
+    if (ATM.n && ATM.n.out.context === AC) return ATM.n;
+    const gain = v => { const x = AC.createGain(); x.gain.value = v; return x; };
+    const out = AC.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = 20000; out.Q.value = 0.7; out.connect(AC.destination);
+    const shelf = AC.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 5200; shelf.gain.value = 0; shelf.connect(out);
+    const n = ATM.n = { out, shelf, mbus: gain(0), mduck: gain(1), rbus: gain(0), fbus: gain(0), vbus: gain(0), vduck: gain(1) };
+    n.mbus.connect(n.mduck); n.mduck.connect(out); n.rbus.connect(shelf); n.fbus.connect(shelf); n.vbus.connect(n.vduck); n.vduck.connect(shelf);
+    ATM.loops = {}; ATM.want = {}; ATM.shots.clear(); ATM.lv = {}; ATM.lidHz = 20000;   // whatever belonged to an earlier sound device is gone with it
+    return n;
+  }
+  const atmBuf = file => ATM_FILE.test(file || '') ? loadBuf(file) : Promise.reject(new Error('name'));   // nothing is kept: a phone has no room for minutes of opened sound
+  const atmSet = (k, p, v, tau) => { if (ATM.lv[k] !== v) { ATM.lv[k] = v; p.setTargetAtTime(v, AC.currentTime, tau); } };
+  // One endless sound per slot (music, room, fire). A change of file loads the new one first; only then the old one fades out and
+  // the new one in, so there is no hole. wait: seconds from now until the change (the flourish between stages ends on it).
+  function atmLoop(slot, file, bus, fade, wait, anywhere) {
+    file = file || null;
+    if (ATM.want[slot] === file) return;
+    ATM.want[slot] = file;
+    const at = AC.currentTime + (wait || 0), ep = ATM.ep;
+    const swap = buf => {
+      if (ep !== ATM.ep || ATM.want[slot] !== file || !ATM.n) return;   // something else was asked for meanwhile
+      const now = AC.currentTime, t = Math.max(now, at), old = ATM.loops[slot];
+      if (old) { try { const v = old.g.gain.value; old.g.gain.cancelScheduledValues(now); old.g.gain.setValueAtTime(v, now); old.g.gain.setTargetAtTime(0, t, fade / 3); old.src.stop(t + fade * 2 + 0.2); } catch (e) { /* already over */ } }
+      ATM.loops[slot] = null;
+      if (!buf) return;
+      const src = AC.createBufferSource(), gn = AC.createGain();
+      src.buffer = buf; src.loop = true; gn.gain.setValueAtTime(0, now); gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(1, t + fade);
+      src.connect(gn); gn.connect(bus); src.start(t, anywhere ? Math.random() * Math.max(1, buf.duration - 10) : 0);   // a room never starts the same way twice
+      ATM.loops[slot] = { file, src, g: gn };
+    };
+    if (!file) { swap(null); return; }
+    atmBuf(file).then(swap).catch(() => { if (ep === ATM.ep && ATM.want[slot] === file) { swap(null); setTimeout(() => { if (ATM.want[slot] === file && !ATM.loops[slot]) delete ATM.want[slot]; }, 8000); } });   // a file that will not come: that layer is silent, and is tried again in a while
+  }
+  function atmShot(file, vol, to) {   // one sound, once; the answer is how many seconds it runs, or 0 when it was no longer wanted
+    const ep = ATM.ep;
     return atmBuf(file).then(buf => {
-      if (!AC || !ATM.out || !atmNow()) return 0;
-      const s = AC.createBufferSource(), g = AC.createGain();
-      s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(bus || ATM.out); s.start();
+      if (ep !== ATM.ep || !AC || !ATM.n || !CFG.sound) return 0;
+      const s = AC.createBufferSource(), gn = AC.createGain();
+      s.buffer = buf; gn.gain.value = vol; s.connect(gn); gn.connect(to || ATM.n.out); s.start();
       ATM.shots.add(s); s.onended = () => ATM.shots.delete(s);
       return buf.duration;
     });
   }
   function atmStop() {
-    for (const k in ATM.loops) { const L = ATM.loops[k]; if (!L) continue; L.dead = true; try { L.g.gain.setTargetAtTime(0, AC.currentTime, 0.15); } catch (e) { /* no sound device */ } const s = L.src; setTimeout(() => { try { if (s) s.stop(); } catch (e) { /* already over */ } }, 900); ATM.loops[k] = null; }
+    const now = AC ? AC.currentTime : 0;
+    for (const k in ATM.loops) { const L = ATM.loops[k]; if (!L) continue; try { const v = L.g.gain.value; L.g.gain.cancelScheduledValues(now); L.g.gain.setValueAtTime(v, now); L.g.gain.linearRampToValueAtTime(0, now + 0.25); L.src.stop(now + 0.3); } catch (e) { /* already over */ } }
     for (const s of ATM.shots) { try { s.stop(); } catch (e) { /* already over */ } }
-    ATM.shots.clear(); ATM.stage = ''; ATM.busyUntil = 0; ATM.phaseEnd = 0; ATM.duck = 0;
-    for (const n of [ATM.mduck, ATM.vduck]) if (n) { try { n.gain.cancelScheduledValues(AC.currentTime); n.gain.setValueAtTime(1, AC.currentTime); } catch (e) { /* no sound device */ } }
+    ATM.loops = {}; ATM.want = {}; ATM.shots.clear(); ATM.ep++;   // ep: whatever is still loading belongs to what was stopped, and is dropped when it arrives
+    ATM.stage = ''; ATM.aid = ''; ATM.busyUntil = 0; ATM.momUntil = 0; ATM.phase = 'play'; ATM.phaseEnd = 0; ATM.fg = 0; ATM.voiceUntil = 0;
+    if (ATM.n) for (const p of [ATM.n.mduck.gain, ATM.n.vduck.gain]) { try { p.cancelScheduledValues(now); p.setValueAtTime(1, now); } catch (e) { /* no sound device */ } }
   }
   // A character speaks or a scene picture shows: the music drops to about -15 dB at once, stays there for as long as the sound
   // runs and a quarter of a second more, and is back within two thirds of a second. The voices at the next table drop further
   // and nothing new starts there until a little after. A plain effect (soft) only pushes the next table back a little.
-  // The times are those of Antigravity's mixer, where the owner approved them by ear.
   function atmDuck(secs, soft) {
-    if (!AC || !ATM.out || !atmNow() || !(secs > 0)) return;
-    const k = ATM.d.defaults.ducking || {}, now = AC.currentTime;
-    const dip = (p, to, hold, back) => { p.cancelScheduledValues(now); p.setValueAtTime(p.value, now); p.linearRampToValueAtTime(to, now + 0.05); p.setValueAtTime(to, now + hold); p.linearRampToValueAtTime(1, now + hold + back); };
-    ATM.duck = Math.max(ATM.duck, now + secs + (soft ? 1 : k.quiet_after_fg_s || 1.8));
-    if (soft && ATM.vduck.gain.value < 0.3) return;   // a voice is already holding the next table down: an effect does not lift it
-    dip(ATM.vduck.gain, soft ? k.sfx_moment_gain || 0.35 : k.voice_scene_moment_gain || 0.05, Math.max(0.85, secs + (soft ? 0.15 : 0.45)), 0.55);
-    if (!soft) dip(ATM.mduck.gain, k.voice_scene_music_gain || 0.18, Math.max(1.35, secs + 0.25), 0.65);
+    if (!AC || !ATM.n || !ATM.stage || !(secs > 0)) return;
+    const k = obj(ATM.d.defaults.ducking), now = AC.currentTime, n = ATM.n;
+    const dip = (p, to, hold, back) => { const v = p.value; p.cancelScheduledValues(now); p.setValueAtTime(v, now); p.linearRampToValueAtTime(to, now + 0.05); p.setValueAtTime(to, now + hold); p.linearRampToValueAtTime(1, now + hold + back); };
+    ATM.fg = Math.max(ATM.fg, now + secs + (soft ? 1 : Number(k.quiet_after_fg_s) || 1.8));
+    if (soft && now < ATM.voiceUntil) return;   // a voice is holding the next table down: an effect does not lift it
+    dip(n.vduck.gain, soft ? Number(k.sfx_moment_gain) || 0.35 : Number(k.voice_scene_moment_gain) || 0.05, Math.max(0.85, secs + (soft ? 0.15 : 0.45)), 0.55);
+    if (!soft) { ATM.voiceUntil = now + Math.max(0.85, secs + 0.45); dip(n.mduck.gain, atmGen().duck, Math.max(1.35, secs + 0.25), 0.65); }
   }
+  function atmLid() {   // with the Options open, everything is heard through the lid of the box: at once, and every time
+    if (!ATM.n || !AC || !ATM.d) return;
+    const hz = SHEET === 'opts' ? Number(ATM.d.defaults.options_muffle_hz) || 820 : 20000;
+    if (hz === ATM.lidHz) return;
+    ATM.lidHz = hz;
+    const f = ATM.n.out.frequency, now = AC.currentTime, v = Math.min(20000, Math.max(60, f.value));
+    f.cancelScheduledValues(now); f.setValueAtTime(v, now); f.exponentialRampToValueAtTime(hz, now + 0.28);
+  }
+  const UI_BUF = {};
+  function atmUi(kind) {   // the brass box itself: its lid, and its switches going on and off
+    const f = ATM.d && obj(ATM.d.options_sfx)[kind];
+    if (!f || !ATM_FILE.test(f) || !AC || !CFG.sound || !CFG.sfx || window.__fast) return false;
+    (UI_BUF[f] = UI_BUF[f] || loadBuf(f)).then(buf => { playBuf(buf, 0.6, 1); atmDuck(buf.duration, true); }).catch(() => { delete UI_BUF[f]; });
+    return true;
+  }
+  // which sound a press makes, when it is one of the box's own: a switch in the Options, or the Options opening and closing
+  const atmUiFor = t => t.matches('.optlist .sw') ? atmUi(t.classList.contains('on') ? 'off' : 'on') : t.dataset.sheet != null && (t.dataset.sheet === 'opts') !== (SHEET === 'opts') ? atmUi('open') : false;
   const atmPick = list => { let n = Math.random() * list.reduce((t, q) => t + q[1], 0); for (const q of list) { n -= q[1]; if (n <= 0) return q[0]; } return list.length ? list[0][0] : null; };
-  function atmMoment(room, st, vol) {   // something from the next table: right for this room, this language and this point of the game
-    const d = ATM.d, now = AC.currentTime, ids = (st === 'climax' ? room.climax_moments : room.moments) || [], list = [];
-    for (const id of ids) {
-      const m = d.moments[id]; if (!m || m.enabled === false) continue;
-      if (!m.wordless && !(m.langs || []).includes(LANG)) continue;
-      if (m.once_per_game && ATM.used.has(id)) continue;
-      const last = ATM.played.get(id), gap = Math.max(Number(m.cooldown_s) || 0, !m.wordless && !m.once_per_game ? ATM_REPEAT_S : 0);
-      if (last != null && now - last < gap) continue;
-      list.push([id, Number(m.weight) || 1]);
-    }
-    const id = atmPick(list); if (!id) return;
-    ATM.used.add(id); ATM.played.set(id, now);
-    atmShot(d.moments[id].wordless ? `moments/${id}.mp3` : `moments/${LANG}/${id}.mp3`, vol, ATM.vduck).then(secs => { if (secs && !d.moments[id].wordless) ATM.busyUntil = Math.max(ATM.busyUntil, AC.currentTime + secs + 2); }).catch(() => { /* a quiet moment */ });
+  function atmMoment(rid, st, G, only) {   // something from the next table: right for this room, this language and this point of the game. only: the owner's page asks for this one
+    const d = ATM.d, now = AC.currentTime, n = ATM.n, ep = ATM.ep, inGame = st === 'game' || st === 'climax';
+    const all = Object.keys(d.moments), bit = st === 'climax' && all.some(id => atmMomIn(rid, id) & 2) ? 2 : 1;   // a room with nothing set aside for the climax keeps its usual voices there
+    const ok = (id, again) => {
+      const m = d.moments[id];
+      if (!(atmMomIn(rid, id) & bit) || (!m.wordless && !(m.langs || []).includes(LANG))) return false;
+      const last = ATM.played.get(id), since = last == null ? Infinity : now - last;
+      if (since < (Number(m.cooldown_s) || 0)) return false;
+      if (atmOnce(id)) return !ATM.used.has(id) || again || (G.again > 0 && since >= G.again);
+      return !!m.wordless || since >= G.repeat;   // a spoken line that may repeat waits long enough to be forgotten
+    };
+    let list = only ? [] : all.filter(id => ok(id, false));
+    if (!only && !list.length && !inGame) list = all.filter(id => ok(id, true));   // on the start screen there is no game to be "once per game" in: when the room has said everything, it starts over
+    const id = only || atmPick(list.map(q => [q, Number(d.moments[q].weight) || 1])); if (!id || !d.moments[id]) return;
+    const m = d.moments[id], lang = (m.langs || []).includes(LANG) ? LANG : (m.langs || [])[0];
+    ATM.momUntil = now + 6;   // nothing else starts while this one is on its way
+    atmBuf(m.wordless ? `moments/${id}.mp3` : `moments/${lang}/${id}.mp3`).then(buf => {
+      if (ep !== ATM.ep || !ATM.n || !CFG.sound || (!only && !CFG.room)) { ATM.momUntil = 0; return; }
+      const s = AC.createBufferSource(), gn = AC.createGain();
+      s.buffer = buf; s.playbackRate.value = 0.975 + Math.random() * 0.05;   // never quite the same voice twice
+      gn.gain.value = only ? 0.45 : st === 'game' ? 0.88 : st === 'climax' ? 0.95 : 1;
+      s.connect(gn);
+      if (AC.createStereoPanner) { const pan = AC.createStereoPanner(); pan.pan.value = (Math.random() < 0.5 ? -1 : 1) * (0.28 + Math.random() * 0.36); gn.connect(pan); pan.connect(only ? n.shelf : n.vbus); }   // from the booth on the left, or the one on the right
+      else gn.connect(only ? n.shelf : n.vbus);
+      s.start(); ATM.shots.add(s); s.onended = () => ATM.shots.delete(s);
+      if (!only) { ATM.used.add(id); ATM.played.set(id, AC.currentTime); }   // counted as said only once it is really heard
+      ATM.momUntil = AC.currentTime + buf.duration / s.playbackRate.value + 0.3;
+    }).catch(() => { ATM.momUntil = 0; });
   }
-  function atmBard(a) {   // in a rest of the music the bard may sing one song; the rest lasts until the song and the room's answer are over
-    const b = ATM.d.defaults.bard;
-    if (!b || !Array.isArray(b.songs) || ATM.bards >= ATM_BARDS || !(b.enabled_rooms || []).includes(a.room) || Math.random() >= (b.rest_song_probability == null ? 0.5 : b.rest_song_probability)) return;
-    const songs = b.songs.filter(s => (s.rooms || []).includes(a.room)); if (!songs.length) return;
-    const s = songs[Math.floor(Math.random() * songs.length)], vol = Number(b.volume) || 0.4, r = b.reactions || {};
-    ATM.bards++; ATM.busyUntil = AC.currentTime + 20;   // until the file has loaded and its length is known
-    atmShot(s.wordless ? `bard/${s.id}.mp3` : `bard/${LANG}/${s.id}.mp3`, vol).then(secs => {
-      if (!secs) { ATM.busyUntil = 0; return; }
+  function atmBard(rid, G, only) {   // in a rest of the music the bard may sing; the rest lasts until the song and the room's answer are over
+    const b = obj(ATM.d.defaults.bard), songs = (Array.isArray(b.songs) ? b.songs : []).filter(s => s && (only ? s.id === only : atmSongIn(rid, s)));
+    if (!songs.length || (!only && (ATM.bards >= G.bards || Math.random() >= G.chance))) return;
+    const fresh = songs.filter(s => s.id !== ATM.lastSong), s = (fresh.length ? fresh : songs)[Math.floor(Math.random() * (fresh.length || songs.length))], r = obj(b.reactions), ep = ATM.ep, to = ATM.n.mduck;
+    if (!only) ATM.bards++;
+    ATM.lastSong = s.id; ATM.busyUntil = AC.currentTime + 20;   // until the file has loaded and its length is known
+    const undo = () => { if (ep === ATM.ep) ATM.busyUntil = 0; if (!only) ATM.bards = Math.max(0, ATM.bards - 1); };
+    atmShot(s.wordless ? `bard/${s.id}.mp3` : `bard/${LANG}/${s.id}.mp3`, G.bardVol, to).then(secs => {
+      if (!secs) { undo(); return; }
       ATM.busyUntil = AC.currentTime + secs + 9;
-      const ends = [r.cheer, r.table_thump].concat(s.mood === 'funny' ? [r.groan] : [], r['thanks_' + LANG] || []).filter(Boolean), end = ends[Math.floor(Math.random() * ends.length)];
-      setTimeout(() => { if (end && atmNow()) atmShot(end, vol).then(n => { ATM.busyUntil = AC.currentTime + n + 1.5; }).catch(() => { ATM.busyUntil = 0; }); else ATM.busyUntil = 0; }, secs * 1000 + 250);
-    }).catch(() => { ATM.busyUntil = 0; ATM.bards--; });
+      const ends = [r.cheer, r.table_thump].concat(s.mood === 'funny' ? [r.groan] : [], Array.isArray(r['thanks_' + LANG]) ? r['thanks_' + LANG] : []).filter(Boolean), end = ends[Math.floor(Math.random() * ends.length)];
+      setTimeout(() => {
+        if (ep !== ATM.ep) return;
+        if (end) atmShot(end, G.bardVol, to).then(k => { if (ep === ATM.ep) ATM.busyUntil = AC.currentTime + k + 1.5; }).catch(() => { if (ep === ATM.ep) ATM.busyUntil = 0; }); else ATM.busyUntil = 0;
+      }, secs * 1000 + 250);
+    }).catch(undo);
   }
-  function atmTick() {   // called with music(), and once a second while an atmosphere plays: sets what should be heard right now
+  function atmTick() {   // called with music(), when a pop-up opens or closes, and once a second: sets what should be heard right now
     const a = atmNow();
-    if (!a || !CFG.sound || window.__fast || document.visibilityState !== 'visible' || !AC || AC.state !== 'running') { if (AC && (ATM.stage || ATM.shots.size)) atmStop(); return; }
-    if (!ATM.out) { ATM.out = AC.createBiquadFilter(); ATM.out.type = 'lowpass'; ATM.out.frequency.value = 20000; ATM.out.connect(AC.destination); ATM.mduck = AC.createGain(); ATM.vduck = AC.createGain(); ATM.mduck.connect(ATM.out); ATM.vduck.connect(ATM.out); }
-    const d = ATM.d, D = d.defaults, now = AC.currentTime, st = atmStage(), br = (D.stage_breathing || {})[st] || {}, room = d.rooms[a.room] || {}, world = d.worlds[a.world], rest = D.music_rest || {};
-    const mul = k => br[k] == null ? 1 : br[k], iv = br.moment_interval_s || [30, 60], wait = () => (iv[0] + Math.random() * (iv[1] - iv[0])) * (ATM.used.size > 14 ? 1.6 : 1);   // late in a long game there is less left to say, so the room speaks less often
-    if (S && ATM.game !== GEN) { ATM.game = GEN; ATM.used.clear(); ATM.bards = 0; ATM.phaseEnd = 0; }
-    if (st !== ATM.stage) {
-      const first = !ATM.stage, t = (d.transitions || {})[st === 'end' ? 'menu' : st];
-      const singing = now < ATM.busyUntil && ATM.phase === 'rest';   // the bard is in the middle of a song: it is not cut off, and nothing is played over it
-      ATM.stage = st; ATM.nextMoment = now + wait() * 0.6;
-      if (!singing) { ATM.phase = 'play'; ATM.phaseEnd = now + (rest.game_play_s || 180); }
-      if (!first && !singing && t && CFG.music) atmShot(t, 0.5).catch(() => { /* no flourish */ });
+    if (!a || !CFG.sound || window.__fast || document.visibilityState !== 'visible' || !AC || AC.state !== 'running') { if (ATM.stage) atmStop(); return; }
+    const n = atmNodes(), now = AC.currentTime, st = atmStage(), G = atmGen(), sc = atmStageCfg(a, st), room = atmRoomCfg(sc.room), listen = !!ATM.force, gno = S ? GEN : -1;
+    if (ATM.game !== gno) { ATM.game = gno; ATM.used.clear(); ATM.bards = 0; }   // a new game, or back at the start screen: everything may be said again
+    const fresh = !ATM.stage || a.id !== ATM.aid, moved = !fresh && st !== ATM.stage, singing = now < ATM.busyUntil && ATM.phase === 'rest';   // singing: the bard is in the middle of a song, which nothing cuts off or plays over
+    if (fresh || moved) {
+      ATM.stage = st; ATM.aid = a.id;
+      ATM.nextMoment = fresh ? now + 3.5 + Math.random() * 3 : Math.min(Math.max(ATM.nextMoment, now + 2), now + sc.every[1]);
+      if (!singing) { ATM.phase = 'play'; ATM.phaseEnd = now + G.play; }
     }
-    ATM.out.frequency.setTargetAtTime(SHEET === 'opts' && now > ATM.heard ? D.options_muffle_hz || 820 : 20000, now, 0.12);   // with the Options open the room is heard through the lid of the box, except for a while after an atmosphere was picked there, so it can be judged
-    let mv = CFG.music ? Number(D.music_volume) || 0.35 : 0;
-    if (st === 'game') {
+    atmLid();
+    const rOn = CFG.room && sc.roomOn;
+    let resting = false;
+    if (st === 'game' && !listen && G.rest > 0) {
       if (now >= ATM.phaseEnd && now >= ATM.busyUntil) {
-        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + (rest.game_rest_s || 60); if (CFG.room) atmBard(a); }
-        else { ATM.phase = 'play'; ATM.phaseEnd = now + (rest.game_play_s || 180); }
+        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + G.rest; if (rOn) atmBard(room.id, G); }
+        else { ATM.phase = 'play'; ATM.phaseEnd = now + G.play; }
       }
-      if (ATM.phase === 'rest') mv = 0;
-    } else if (ATM.phase === 'rest') { if (now < ATM.busyUntil) mv = 0; else ATM.phase = 'play'; }   // the stage changed while the bard was singing: the music waits for the end of the song
-    const key = st === 'end' ? 'menu' : st;
-    atmLoop('music', world[key] || (key === 'climax' ? world.game : world.menu) || world.game || null, mv);
-    const rv = CFG.room ? 1 : 0;
-    atmLoop('room', room.bed || null, (Number(room.room_vol) || 0) * mul('room_mul') * rv);
-    atmLoop('fire', room.fire || null, (Number(room.fire_vol) || 0) * mul('fire_mul') * rv);
-    if (CFG.room && now >= ATM.nextMoment && now >= ATM.busyUntil && !talking && ATM.duck <= now) { ATM.nextMoment = now + wait(); atmMoment(room, st, (Number(room.moment_vol) || 0.35) * mul('moment_mul')); }
+      resting = ATM.phase === 'rest';
+    } else if (ATM.phase === 'rest') { if (now < ATM.busyUntil) resting = true; else ATM.phase = 'play'; }   // the stage changed, or the owner asked for a song: the music waits for its end
+    const file = CFG.music && sc.musicOn ? atmMusicFile(a, st) : null, level = resting ? 0 : G.music * sc.music;
+    atmSet('m', n.mbus.gain, level, level === 0 || ATM.lv.m === 0 ? 0.9 : 0.25);
+    if (file !== ATM.want.music) {
+      const cur = ATM.loops.music, t = moved && !singing && !resting && st !== 'end' && cur && file ? obj(ATM.d.transitions)[st] : null;
+      if (t) {   // the old tune steps back, the flourish plays, and the new tune comes in as it ends
+        try { const og = cur.g.gain, v = og.value; og.cancelScheduledValues(now); og.setValueAtTime(v, now); og.linearRampToValueAtTime(Math.min(v, 0.18), now + 0.35); } catch (e) { /* already over */ }
+        atmShot(t, (st === 'climax' ? 0.9 : 0.68) * G.musicPct, n.out).catch(() => { /* no flourish */ });
+        atmLoop('music', file, n.mbus, st === 'climax' ? 0.18 : 0.45, st === 'climax' ? 1.4 : 0.42);
+      } else atmLoop('music', file, n.mbus, 0.55, moved && st === 'end' ? 1.2 : 0);   // after a game the tune of the start screen waits for the fanfare
+    }
+    atmLoop('room', rOn ? room.bed : null, n.rbus, 0.9, 0, true);
+    atmLoop('fire', rOn ? room.fire : null, n.fbus, 0.9, 0, true);
+    const mv = room.momVol * sc.mom;
+    atmSet('r', n.rbus.gain, room.bedVol * sc.bed, 0.35); atmSet('f', n.fbus.gain, room.fireVol * sc.fire, 0.35); atmSet('v', n.vbus.gain, mv, 0.2); atmSet('s', n.shelf.gain, room.shelf + sc.shelf, 0.35);
+    if (rOn && mv >= 0.03 && now >= ATM.nextMoment && now >= ATM.momUntil && now >= ATM.busyUntil && now >= ATM.fg) { ATM.nextMoment = now + sc.every[0] + Math.random() * (sc.every[1] - sc.every[0]); atmMoment(room.id, st, G); }
   }
-  setInterval(() => { if (ATM.d && (ATM.id !== 'off' || ATM.stage)) atmTick(); }, 1000);
+  setInterval(() => { if (ATM.d && (ATM.stage || atmNow())) { try { atmTick(); } catch (e) { /* sound never stops the game */ } } }, 1000);
   const voiceOn = () => CFG.sound && CFG.voice && !!AC;
   function voiceClip(race, line) {   // in this device's language: the race's own recording when there is one, the shared voice otherwise
     if (!VOICE || !line) return null;
@@ -3886,13 +4005,13 @@
     if (!clip || !voiceOn() || calm()) return 0;
     // every seat speaks a touch higher or lower, so two players of one race, or two who share the common voice, do not sound identical
     const own = clip.file.split('/').length > 3, rate = 1 + ((Number(by) * 3) % 5 - 2) * (own ? 0.015 : 0.035), no = talkNo;
-    const go = buf => { if (no === talkNo && voiceOn()) { talking = playBuf(buf, 1, rate); atmDuck(buf.duration / rate); } };
+    const go = buf => { if (no === talkNo && voiceOn()) { const s = talking = playBuf(buf, 1, rate); s.onended = () => { if (talking === s) talking = null; }; atmDuck(buf.duration / rate); } };
     const had = VOICE_BUF.get(clip.file);
     if (had) go(had);
     else loadBuf(clip.file).then(buf => { VOICE_BUF.set(clip.file, buf); if (VOICE_BUF.size > 48) VOICE_BUF.delete(VOICE_BUF.keys().next().value); go(buf); }).catch(() => { /* a silent bubble */ });
     return (Number(clip.duration_s) || 3) / rate;
   }
-  function wakeSound() { if (!CFG.sound || window.__fast) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); loadSfx(); } catch (e) { AC = null; } }
+  function wakeSound() { if (!CFG.sound || window.__fast) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state !== 'running' && AC.state !== 'closed') AC.resume().then(music, () => { /* at the next press */ }); loadSfx(); } catch (e) { AC = null; } }
   function snd(name, always) {   // always: not tied to an animation, so it is heard with animations off too
     if (SIM) return;
     if (!name || !CFG.sound || !CFG.sfx || (calm() && !always) || !AC) return;
@@ -4503,11 +4622,14 @@
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music', 'room']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
-      (ATM.d ? sec(A('Atmosphere', 'Atmosfer'), `<div class="atmlist">${ATM.d.atmospheres.filter(q => q.shown !== false).map(q => btn('ui:atmo:' + q.id, esc(q.id === 'off' ? A('Off: no music', 'Kapalı: müzik yok') : LANG === 'tr' ? q.name_tr : q.name_en), q.id === ATM.id ? 'on' : '')).join('')}</div>`, A('Music, a room and its voices for this device. Tap one to hear it. Off: no music and no room; effects and voices stay.', 'Bu cihaz için müzik, bir ortam ve sesleri. Dinlemek için birine dokun. Kapalı: müzik ve ortam sesi olmaz; efektler ve seslendirme kalır.')) : '') +
+      (ATM.d && !OPT_HIDE.atmo ? sec(A('Atmosphere', 'Atmosfer'), `<div class="optrow"><span>${A('Place', 'Mekân')}</span><button type="button" class="atmbtn" data-sheet="atmo">${esc(atmName(atmId()))} ›</button></div>`, A('The music, the room around the table and its voices, for this device.', 'Bu cihaz için müzik, masanın çevresindeki ortam ve oradaki sesler.')) : '') +
       sec(tx('Screen'), rows(['fx', 'scenes', 'table', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
       `<p>${tx('These are for this device only. They change nothing in the rules.')}</p></div>`;
+    // the atmospheres have a pop-up of their own, outside the Options box, so that what is picked there is heard clearly
+    $('#atmobox').innerHTML = !ATM.d ? '' : `<div class="optlist"><div class="atmlist">${ATM.d.atmospheres.filter(q => q.id === 'off' || (atmCfg(q.id) || {}).shown).map(q => btn('ui:atmo:' + q.id, esc(atmName(q.id)), q.id === atmId() ? 'on' : '')).join('')}</div><p>${A('Tap one to hear it. Your choice is kept on this device. Off: no music and no room; effects and voices stay.', 'Dinlemek için birine dokun. Seçimin bu cihazda saklanır. Kapalı: müzik ve ortam sesi olmaz; efektler ve seslendirme kalır.')}</p></div>`;
+    if ($('#sheet').open && SHEET === 'atmo') $('#sheettitle').innerHTML = A('Atmosphere', 'Atmosfer');
   }
   function render() {
     music();
@@ -4519,8 +4641,8 @@
     if (!T && ['menu', 'card', 'gear', 'pack', 'goals', 'shop'].includes(SHEET)) { sheet(''); return; }   // the layout was switched off while one of its pop-ups was open
     $('#setup').hidden = true; $('#game').hidden = false;
     $('#tblmenu').hidden = $('#tblopts').hidden = !T; if (T) $('#tblopts').innerHTML = ui('btn-settings', 'ic') || '⚙';
-    const pr = S.prompt;
-    if (PICK && (!T || pr !== lastStage || pickOpts(pr, PICK).length < 2)) PICK = null;   // a new question, or nothing left to choose from
+    const pr = S.prompt, prKey = pr ? pr.i + ':' + pr.kind + ':' + S.asks : '';   // a guest gets the question as a fresh copy with every picture of the game, so it is told apart by what it asks, not by which copy it is
+    if (PICK && (!T || prKey !== lastStage || pickOpts(pr, PICK).length < 2)) PICK = null;   // a new question, or nothing left to choose from
     $('#players').innerHTML = T ? rivalsHTML() : S.players.map(playerHTML).join(''); $('#players').classList.toggle('many', !T && S.players.length > 4); $('#players').classList.toggle('few', T && S.players.length <= 3);
     $('#view').innerHTML = viewHTML(); $('#marketbox').innerHTML = marketHTML(); $('#stallbox').innerHTML = stallHTML();
     $('#ticker').innerHTML = (PAUSED ? `<b class="warn">${tx('Paused. Tap the play button in the menu to go on.')}</b>` : '') + (NET.role === 'guest' && NET.stale ? `<b class="warn">${tx(STALE)}</b>` : '') + (S.log.length ? `<span>${tx('What just happened')}</span>${S.log[0]}` : '');
@@ -4534,8 +4656,8 @@
     if (T) document.querySelectorAll('#table > .panel > .row').forEach(r => acts.appendChild(r));   // the buttons of the decision stay in reach, under the part that scrolls
     if (T) groupActs(acts, pr);
     acts.hidden = !acts.children.length;
-    if (T && pr && lastStage !== pr) $('#table').scrollTop = 0;
-    lastStage = pr;
+    if (T && pr && lastStage !== prKey) $('#table').scrollTop = 0;
+    lastStage = prKey;
     // a new decision for a human: bring it into view if it is off screen, so nobody has to hunt for it
     const key = pr && P(pr.i).human && (!NET.role || pr.i === S.viewer) ? pr.i + ':' + pr.kind + ':' + S.asks : '';
     if (key && key !== lastPrompt && !window.__fast && !SHEET && !T) { const r = $('#table').getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight * 0.6) $('#table').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
@@ -4775,7 +4897,7 @@
   // record in the same Supabase project (table "settings", readable by everyone, written only through the function
   // "save_settings", which wants the owner's password). Every device reads it when the game opens and keeps a copy.
   // The page for it is the game itself, opened with ?admin at the end of the address.
-  const ADMIN_MODE = /[?&]admin\b/.test(location.search), ADMIN_KEY = 'rrAdmin', ADM = { pass: '', ok: false, msg: '', draft: null, tab: 'opts', kind: 0, q: '' };
+  const ADMIN_MODE = /[?&]admin\b/.test(location.search), ADMIN_KEY = 'rrAdmin', ADM = { pass: '', ok: false, msg: '', draft: null, tab: 'opts', kind: 0, q: '', snd: { sec: 'gen', atm: '', room: '' }, sndText: '' };
   const A = (en, tr) => LANG === 'tr' ? tr : en;   // the admin page keeps its few sentences here, not in the big table
   // Beyond the rules, the owner may set: the options a device starts with and which folds players see, how many copies of
   // each card are in the decks (0 takes a card out), a monster's level, an item's bonus and sale price, and what each skill
@@ -4785,7 +4907,7 @@
   for (const l of Object.values(ADM_LISTS)) for (const c of l) { if (c.n == null) c.n = 1; const z = {}; for (const f in ADM_FIELDS) if (typeof c[f] === 'number' && !(f === 'bonus' && c.kind !== 'gear' && c.kind !== 'boost')) z[f] = c[f]; ORIG.set(c, z); }
   const SK0 = {}; for (const k in PROFS) SK0[k] = { cost: PROFS[k].cost, cost2: PROFS[k].cost2 };
   const HIDE0 = { fx: true, pace: true, talk: true, recap: true, rec: true, table: true };   // options hidden from players as shipped
-  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'room', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'room', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
+  const HIDE_KEYS = ['lang', 'n', 'danger', 'pace', 'fx', 'sound', 'sfx', 'voice', 'music', 'room', 'atmo', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT_KEYS = ['fx', 'sound', 'sfx', 'voice', 'music', 'room', 'talk', 'recap', 'hints', 'scenes', 'table', 'rec'], OPT0 = { n: CFG.n, pace: CFG.pace, lang: 'tr' }; for (const f of OPT_KEYS) OPT0[f] = CFG[f];
   let OPT_NOW = Object.assign({}, OPT0);   // the options as the owner's settings set them, untouched by what this device changed for itself
   let TWEAKS = null;   // what is changed right now, kept with every saved game
   function applyTweaks(cfg) {
@@ -4802,6 +4924,7 @@
   }
   function applyAdmin(cfg) {
     if (!cfg || typeof cfg !== 'object') return;
+    ATM.o = obj(cfg.sound);   // the owner's sound settings; only what is heard, so they may change in the middle of a game
     if (!S && !NET.role) applyTweaks(cfg);   // never in the middle of a game
     const r = cfg.rules || {};
     for (const d of RULE_DEFS) { const c = r[d.k]; d.on = d.onA = c && typeof c.on === 'boolean' ? c.on : d.on0; d.hide = d.hideA = c ? !!c.hide : !!d.hide0; }   // onA, hideA: as set per rule, before the packages
@@ -4827,7 +4950,7 @@
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
-    const d = { v: 4, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {} };
+    const d = { v: 4, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {}, sound: JSON.parse(JSON.stringify(obj(ATM.o))) };
     for (const f of HIDE_KEYS) if (OPT_HIDE[f]) d.hideOpts[f] = true;
     for (const r of RULE_DEFS) d.rules[r.k] = { on: r.onA == null ? r.on : r.onA, hide: r.hideA == null ? !!r.hide : r.hideA };
     for (const f of OPT_KEYS) d.opts[f] = OPT_NOW[f];
@@ -4860,9 +4983,10 @@
       for (const k of list) d.rules[k][f] = v;
     }
     else if (x === 'danger') d.danger = Number(y);
-    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; for (const f of HIDE_KEYS) if (HIDE0[f]) d.hideOpts[f] = true; d.cards = {}; d.skills = {}; }
+    else if (x === 'orig') { d.danger = 1; for (const r of RULE_DEFS) d.rules[r.k] = { on: r.on0, hide: !!r.hide0 }; d.opts = Object.assign({}, OPT0); d.hideOpts = {}; for (const f of HIDE_KEYS) if (HIDE0[f]) d.hideOpts[f] = true; d.cards = {}; d.skills = {}; d.sound = {}; }
     else if (x === 'opt') { const o = d.opts; if (y === 'n') o.n = o.n >= 6 ? 2 : o.n + 1; else if (y === 'pace') o.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[o.pace]; else if (y === 'lang') o.lang = o.lang === 'tr' ? 'en' : 'tr'; else if (y === 'danger') d.danger = (d.danger + 1) % DANGER.length; else o[y] = !o[y]; }
     else if (x === 'tab') ADM.tab = y;
+    else if (x === 'snd') sndAct(d, y);
     else if (x === 'kind') { ADM.kind = Number(y); ADM.q = ''; }
     else if (x === 'show') { if (d.hideOpts[y]) delete d.hideOpts[y]; else d.hideOpts[y] = true; }
     else if (x === 'card') {
@@ -4877,6 +5001,8 @@
       if (v === SK0[k][f]) delete t[f]; else t[f] = v; if (!Object.keys(t).length) delete d.skills[k];
     }
     else if (x === 'save') {
+      const size = JSON.stringify(d).length;   // the database refuses a settings record that has grown too large
+      if (size > 15000) { ADM.msg = A('Too many changes to save: the settings hold about 15,000 characters and these need ' + size + '. Put some of the sound or card settings back to the original.', 'Kaydetmek için çok fazla değişiklik var: ayarlar yaklaşık 15.000 karakter alır, bunlar ' + size + ' karakter. Ses ya da kart ayarlarının bir kısmını özgün haline döndür.'); render(); return; }
       ADM.msg = A('Saving...', 'Kaydediliyor...'); render();
       try {
         await admRpc('save_settings', { pass: ADM.pass, new_data: d });
@@ -4887,6 +5013,129 @@
       } catch (e) { ADM.msg = A('Could not save. Sign in again and retry.', 'Kaydedilemedi. Tekrar giriş yapıp dene.'); }
     }
     render();
+  }
+  // ---------- the owner's page: sound ----------
+  // Everything here changes the draft's "sound" record, which holds only what differs from atmosphere.json. While the owner is
+  // signed in, the engine reads that draft, so a change is heard at once (Listen); other devices get it after "Save for everyone".
+  const SND_GEN = { music: [10, 0, 200], play: [30, 30, 900], rest: [15, 0, 300], bards: [1, 0, 5], chance: [10, 0, 100], bard: [10, 0, 200], duck: [3, 3, 99], repeat: [1, 1, 60], again: [5, 0, 120], talk: [2, 0, 60] };   // step, least, most
+  const sndUnits = (G, raw) => ({ music: Number.isFinite(raw.music) ? raw.music : 100, play: G.play, rest: G.rest, bards: G.bards, chance: Math.round(G.chance * 100), bard: Number.isFinite(raw.bard) ? raw.bard : 100, duck: Math.round(G.duck * 100), repeat: Math.round(G.repeat / 60), again: Math.round(G.again / 60), talk: G.talk });
+  const sndLeaves = o => Object.values(obj(o)).reduce((n, v) => n + (v && typeof v === 'object' ? sndLeaves(v) : 1), 0);
+  function sndSet(root, path, v) {   // sets one value, or takes it away when it is the original again, and leaves no empty shells behind
+    const trail = [root]; let o = root;
+    for (const k of path.slice(0, -1)) { if (obj(o[k]) !== o[k]) o[k] = {}; o = o[k]; trail.push(o); }
+    if (v === undefined) delete o[path[path.length - 1]]; else o[path[path.length - 1]] = v;
+    for (let i = trail.length - 1; i > 0; i--) if (!Object.keys(trail[i]).length) delete trail[i - 1][path[i - 1]];
+  }
+  function sndAct(d, y) {
+    if (!ATM.d) return;
+    if (obj(d.sound) !== d.sound) d.sound = {};
+    const s = d.sound, U = ADM.snd, D = ATM.d, [op, p1, p2, p3] = String(y).split('.');
+    const rooms = Object.keys(D.rooms), ids = D.atmospheres.filter(q => q.id !== 'off').map(q => q.id), base = id => D.atmospheres.find(q => q.id === id);
+    const get = path => path.reduce((o, k) => obj(o)[k], s), set = (path, v, orig) => sndSet(s, path, v === orig ? undefined : v), next = (list, cur) => list[(list.indexOf(cur) + 1) % list.length];
+    const pct = (path, dir, lo, hi) => { const cur = Number.isFinite(get(path)) ? get(path) : 100; set(path, clampN(cur + (Number(dir) || 0) * 10, lo, hi), 100); };
+    if (op === 'sec') U.sec = p1;
+    else if (op === 'atm') { if (ids.includes(p1)) { U.atm = p1; if (ATM.force) ATM.force.id = p1; } }
+    else if (op === 'room') { if (rooms.includes(p1)) U.room = p1; }
+    else if (op === 'hear') ATM.force = ATM_STAGES.includes(p1) && ids.includes(U.atm) ? { id: U.atm, stage: p1 } : null;
+    else if (op === 'play') { if (AC && D.moments[p1]) { atmNodes(); atmMoment(U.room, 'menu', atmGen(), p1); } }
+    else if (op === 'song') { if (AC) { atmNodes(); ATM.phase = 'rest'; atmBard(U.room, atmGen(), p1); } }
+    else if (op === 'start') set(['start'], next(ids.filter(id => atmCfg(id).shown).concat(['off']), atmStart()), atmCfg(ATM_START) ? ATM_START : 'off');
+    else if (op === 'gen' && SND_GEN[p1]) { const [stp, lo, hi] = SND_GEN[p1], u = sndUnits(atmGen(), obj(s.gen)), o = sndUnits(atmGen({}), {}); set(['gen', p1], clampN(u[p1] + (Number(p2) || 0) * stp, lo, hi), o[p1]); }
+    else if (op === 'shown' && base(p1)) set(['atm', p1, 's'], !atmCfg(p1).shown, base(p1).shown !== false);
+    else if (op === 'world' && base(p1)) set(['atm', p1, 'w'], next(Object.keys(D.worlds), atmCfg(p1).world), base(p1).world);
+    else if (op === 'aroom' && base(p1)) set(['atm', p1, 'r'], next(rooms, atmCfg(p1).room), base(p1).room);
+    else if (op === 'st' && ATM_STAGES.includes(p1) && base(U.atm)) {
+      const path = ['stages', U.atm, p1], a = atmCfg(U.atm);
+      if (p2 === 'mo' || p2 === 'ro') set(path.concat(p2), get(path.concat(p2)) === 0 ? undefined : 0);
+      else if (p2 === 'p') set(path.concat('p'), next(rooms, atmStageCfg(a, p1).room), a.room);
+      else if (['m', 'r', 'f', 'v'].includes(p2)) pct(path.concat(p2), p3, 0, 200);
+      else if (p2 === 'q') pct(path.concat('q'), p3, 30, 300);
+    }
+    else if (op === 'bed') { const beds = rooms.filter(r => obj(D.rooms[r]).bed), own = beds.includes(U.room) ? U.room : 'none', rc = atmRoomCfg(U.room); set(['rooms', U.room, 'bed'], next((own === 'none' ? [] : [own]).concat(beds.filter(r => r !== U.room), ['none']), rc.bed ? rc.bedFrom : 'none'), own); }
+    else if (op === 'fire') set(['rooms', U.room, 'fire'], !atmRoomCfg(U.room).hasFire, !!obj(D.rooms[U.room]).fire);
+    else if (op === 'rl' && ['r', 'f', 'v'].includes(p1)) pct(['rooms', U.room, p1], p2, 0, 200);
+    else if (op === 'mom' && D.moments[p1]) set(['rooms', U.room, 'mom', p1], atmMomIn(U.room, p1) ^ (p2 === '2' ? 2 : 1), atmMomBase(U.room, p1));
+    else if (op === 'once' && D.moments[p1]) set(['mom', p1, 'once'], !atmOnce(p1), !!D.moments[p1].once_per_game);
+    else if (op === 'bard') { const sg = (obj(D.defaults.bard).songs || []).find(q => q && q.id === p1); if (sg) set(['rooms', U.room, 'bard', p1], !atmSongIn(U.room, sg), atmSongBase(U.room, sg)); }
+    else if (op === 'copy') {
+      ADM.sndText = JSON.stringify(s);
+      try { navigator.clipboard.writeText(ADM.sndText).catch(() => { /* the text is in the box */ }); } catch (e) { /* the text is in the box */ }
+      ADM.msg = A('The sound settings are in the box at the bottom of "General", and copied if the browser allowed it.', 'Ses ayarları "Genel" bölümünün altındaki kutuda; tarayıcı izin verdiyse kopyalandı.');
+    }
+    else if (op === 'paste') {
+      const el = $('#admsndtxt'), text = el ? el.value : ADM.sndText || ''; let j = null;
+      try { j = JSON.parse(text); } catch (e) { j = null; }
+      if (!j || typeof j !== 'object' || Array.isArray(j) || text.length > 12000) ADM.msg = A('That text is not a set of sound settings.', 'Bu metin bir ses ayarı değil.');
+      else { d.sound = {}; for (const k of ['start', 'atm', 'stages', 'rooms', 'mom', 'gen']) if (k in j && (k === 'start' ? typeof j[k] === 'string' : obj(j[k]) === j[k])) d.sound[k] = j[k]; ADM.sndText = text; ADM.msg = A('Taken over from the text. Listen to it, then save.', 'Metinden alındı. Dinle, sonra kaydet.'); }
+    }
+  }
+  function soundAdminHTML(d, rowOf, step) {
+    if (!ATM.d) return `<p>${A('The sound files are not on this page.', 'Ses dosyaları bu sayfada yok.')}</p>`;
+    const s = obj(d.sound), D = ATM.d, U = ADM.snd, yes = A('Yes', 'Evet'), no = A('No', 'Hayır');
+    const ST = { menu: A('Start screen', 'Başlangıç ekranı'), lobby: A('Online room', 'Çevrimiçi oda'), game: A('In the game', 'Oyunda'), climax: A('Climax', 'Doruk'), end: A('After the game', 'Oyun bitince') };
+    const atms = D.atmospheres.filter(q => q.id !== 'off').map(q => atmCfg(q.id)), rooms = Object.keys(D.rooms), rName = rid => esc(atmRoomCfg(rid).name);
+    if (!atms.length) return '';
+    if (!atms.some(q => q.id === U.atm)) U.atm = atms[0].id;
+    if (!rooms.includes(U.room)) U.room = rooms[0];
+    const a = atmCfg(U.atm), pv = (o, k) => Number.isFinite(obj(o)[k]) ? obj(o)[k] : 100, lvl = A('Level', 'Düzey');
+    const tog = (act, label, val, lit) => btn('adm:snd:' + act, label + ': ' + val, lit ? '' : 'ghost');
+    const hear = `<div class="sndhear"><strong>${A('Listen', 'Dinle')}</strong><span>${esc(a.name)}</span>${ATM_STAGES.map(k => btn('adm:snd:hear.' + k, ST[k], ATM.force && ATM.force.stage === k ? '' : 'ghost')).join('')}${ATM.force ? btn('adm:snd:hear.stop', A('■ Stop', '■ Durdur')) : ''}</div>` +
+      `<p>${A('Pick a stage to hear the atmosphere chosen below as this page has it, saved or not. Change a level while it plays and you hear the change. Nobody else hears anything new until you save.', 'Aşağıda seçili atmosferi, bu sayfadaki haliyle (kaydedilmiş olsun olmasın) duymak için bir aşama seç. Çalarken bir düzeyi değiştirirsen değişikliği duyarsın. Sen kaydedene kadar başka kimse yeni bir şey duymaz.')}</p>`;
+    const pickAtm = `<div class="row sndpick">${atms.map(q => btn('adm:snd:atm.' + q.id, esc(q.name), q.id === U.atm ? '' : 'ghost')).join('')}</div>`;
+    const nav = `<div class="row sndpick">${[['gen', A('General', 'Genel')], ['atm', A('Atmospheres', 'Atmosferler')], ['st', A('Stages', 'Aşamalar')], ['room', A('Rooms', 'Odalar')]].map(([k, n]) => btn('adm:snd:sec.' + k, n, k === U.sec ? '' : 'ghost')).join('')}</div>`;
+    let body = '';
+    if (U.sec === 'atm') {
+      body = `<p>${A('An atmosphere is a name players pick. Here you decide whether players see it, which music it has and which room is heard around the table.', 'Atmosfer, oyuncuların seçtiği bir addır. Burada oyuncuların onu görüp görmeyeceğine, müziğinin hangisi olacağına ve masanın çevresinde hangi odanın duyulacağına karar verirsin.')}</p><div class="rules">` +
+        atms.map(q => { const o = obj(obj(s.atm)[q.id]); return rowOf(esc(q.name), A('Music of ', 'Müzik: ') + esc(atmName(q.world)) + A(', room: ', ', oda: ') + rName(q.room) + '.', Object.keys(o).length > 0,
+          tog('shown.' + q.id, A('Players see it', 'Oyuncu görür'), q.shown ? yes : no, q.shown) + tog('world.' + q.id, A('Music', 'Müzik'), esc(atmName(q.world)), true) + tog('aroom.' + q.id, A('Room', 'Oda'), rName(q.room), true)); }).join('') + '</div>';
+    } else if (U.sec === 'st') {
+      body = `<p>${A('Pick an atmosphere, then set each stage of it: whether the music plays, whether the room is heard, which room, and how loud. "Music: No" leaves only the room; "Room: No" leaves only the music. Levels are in percent of the original mix.', 'Bir atmosfer seç, sonra her aşamasını ayarla: müzik çalsın mı, oda duyulsun mu, hangi oda ve ne kadar yüksek. "Müzik: Hayır" yalnızca odayı bırakır; "Oda: Hayır" yalnızca müziği bırakır. Düzeyler özgün miksin yüzdesidir.')}</p>` + pickAtm + '<div class="rules">' +
+        ATM_STAGES.map(k => { const raw = obj(obj(obj(s.stages)[a.id])[k]), sc = atmStageCfg(a, k), every = Math.round(sc.every[0]) + '-' + Math.round(sc.every[1]) + ' s';
+          return `<h4>${ST[k]}</h4>` +
+            rowOf(A('Music', 'Müzik'), k === 'end' ? A('The tune of the start screen, after the win fanfare.', 'Kazanma fanfarından sonra başlangıç ekranının ezgisi.') : k === 'game' ? A('It rests now and then (see General), and in a rest the bard may sing.', 'Ara sıra dinlenir (Genel bölümüne bak); dinlenirken ozan şarkı söyleyebilir.') : '', raw.mo === 0 || pv(raw, 'm') !== 100,
+              tog(`st.${k}.mo`, A('Plays', 'Çalar'), sc.musicOn ? yes : no, sc.musicOn) + step(lvl, pv(raw, 'm') + '%', `adm:snd:st.${k}.m`)) +
+            rowOf(A('Room', 'Oda'), A('The room around the table and its fire.', 'Masanın çevresindeki oda ve ateşi.'), raw.ro === 0 || raw.p != null || pv(raw, 'r') !== 100 || pv(raw, 'f') !== 100,
+              tog(`st.${k}.ro`, A('Heard', 'Duyulur'), sc.roomOn ? yes : no, sc.roomOn) + tog(`st.${k}.p`, A('Which room', 'Hangi oda'), rName(sc.room), true) + step(A('Room', 'Oda'), pv(raw, 'r') + '%', `adm:snd:st.${k}.r`) + step(A('Fire', 'Ateş'), pv(raw, 'f') + '%', `adm:snd:st.${k}.f`)) +
+            rowOf(A('Voices at the next table', 'Yan masadaki sesler'), A('Now: one every ', 'Şu an: her ') + every + A('. More often: a higher number.', ' içinde bir tane. Daha sık olsun dersen sayıyı yükselt.'), pv(raw, 'v') !== 100 || pv(raw, 'q') !== 100,
+              step(lvl, pv(raw, 'v') + '%', `adm:snd:st.${k}.v`) + step(A('How often', 'Sıklık'), pv(raw, 'q') + '%', `adm:snd:st.${k}.q`)); }).join('') + '</div>';
+    } else if (U.sec === 'room') {
+      const rc = atmRoomCfg(U.room), raw = obj(obj(s.rooms)[U.room]), songs = Array.isArray(obj(D.defaults.bard).songs) ? D.defaults.bard.songs : [], ids = Object.keys(D.moments);
+      const here = ids.filter(id => atmMomIn(U.room, id)), rest = ids.filter(id => !atmMomIn(U.room, id));
+      const momRow = id => { const m = D.moments[id], n = atmMomIn(U.room, id), once = atmOnce(id), tags = [m.wordless ? A('no words', 'sözsüz') : (m.langs || []).map(l => l.toUpperCase()).join(' + '), m.tier, m.pop_culture ? A('borrowed joke', 'ödünç espri') : '', m.enabled === false ? A('off in the original', 'özgün halinde kapalı') : ''].filter(Boolean).join(', ');
+        return rowOf(esc(id), esc(m.desc || '') + ' <i>' + esc(tags) + '</i>', n !== atmMomBase(U.room, id) || once !== !!m.once_per_game,
+          tog(`mom.${id}.1`, A('In this room', 'Bu odada'), n & 1 ? yes : no, n & 1) + tog(`mom.${id}.2`, A('In the climax', 'Dorukta'), n & 2 ? yes : no, n & 2) + tog('once.' + id, A('Once per game', 'Oyunda bir kez'), once ? yes : no, once) + btn('adm:snd:play.' + id, '▶', 'ghost')); };
+      body = `<p>${A('There are seven rooms; three are empty for now. Pick one, then decide what is heard in it. "Once per game" and the ▶ button are the same in every room.', 'Yedi oda var; üçü şimdilik boş. Birini seç, sonra içinde ne duyulacağına karar ver. "Oyunda bir kez" ve ▶ düğmesi her odada aynıdır.')}</p>` +
+        `<div class="row sndpick">${rooms.map(r => btn('adm:snd:room.' + r, rName(r), r === U.room ? '' : 'ghost')).join('')}</div><div class="rules">` +
+        rowOf(A('Background recording', 'Arka plan kaydı'), A('The bed of sound under everything else in this room. An empty room can borrow the recording of another.', 'Bu odadaki her şeyin altındaki ses yatağı. Boş bir oda başka bir odanın kaydını ödünç alabilir.'), raw.bed != null, tog('bed', A('Recording', 'Kayıt'), rc.bed ? rName(rc.bedFrom) : A('none', 'yok'), !!rc.bed)) +
+        rowOf(A('Fire', 'Ateş'), A('A hearth crackling under the room.', 'Odanın altında çıtırdayan bir ocak.'), raw.fire != null, tog('fire', A('Burns', 'Yanar'), rc.hasFire ? yes : no, rc.hasFire)) +
+        rowOf(A('Levels', 'Düzeyler'), A('In percent of the original mix, in every stage.', 'Özgün miksin yüzdesi olarak, her aşamada.'), ['r', 'f', 'v'].some(k => pv(raw, k) !== 100), step(A('Room', 'Oda'), pv(raw, 'r') + '%', 'adm:snd:rl.r') + step(A('Fire', 'Ateş'), pv(raw, 'f') + '%', 'adm:snd:rl.f') + step(A('Voices', 'Sesler'), pv(raw, 'v') + '%', 'adm:snd:rl.v')) +
+        `<h4>${A('The bard\'s songs', 'Ozanın şarkıları')}</h4>` +
+        songs.map(sg => { const on = atmSongIn(U.room, sg); return rowOf(esc(LANG === 'tr' ? sg.title_tr || sg.id : sg.title_en || sg.id), (sg.wordless ? A('No words.', 'Sözsüz.') : A('Sung in Turkish and English.', 'Türkçe ve İngilizce söylenir.')) + (sg.mood === 'funny' ? A(' A funny one.', ' Komik bir şarkı.') : ''), on !== atmSongBase(U.room, sg), tog('bard.' + sg.id, A('Sung in this room', 'Bu odada söylenir'), on ? yes : no, on) + btn('adm:snd:song.' + sg.id, '▶', 'ghost')); }).join('') +
+        `<h4>${A('Heard in this room', 'Bu odada duyulanlar')} (${here.length})</h4>` + (here.map(momRow).join('') || `<p class="empty">${A('Nothing yet.', 'Henüz bir şey yok.')}</p>`) +
+        `<h4>${A('Not heard in this room', 'Bu odada duyulmayanlar')} (${rest.length})</h4>` + rest.map(momRow).join('') + '</div>';
+    } else {
+      const raw = obj(s.gen), u = sndUnits(atmGen(), raw), o = sndUnits(atmGen({}), {});
+      const gr = (k, name, text, unit) => rowOf(name, text, u[k] !== o[k], step('', u[k] + unit, 'adm:snd:gen.' + k));
+      body = '<div class="rules">' +
+        rowOf(A('Starting atmosphere', 'Başlangıç atmosferi'), A('What a device plays until its player picks another. If players cannot change it, they have no atmosphere list and every device plays this one.', 'Oyuncu başka birini seçene kadar cihazın çaldığı atmosfer. Oyuncu değiştiremiyorsa atmosfer listesi görünmez ve her cihaz bunu çalar.'), atmStart() !== (atmCfg(ATM_START) ? ATM_START : 'off') || !!d.hideOpts.atmo,
+          btn('adm:snd:start', A('Starts: ', 'Başlangıç: ') + esc(atmName(atmStart()))) + btn('adm:show:atmo', A('Players can change it: ', 'Oyuncu değiştirebilir: ') + (d.hideOpts.atmo ? no : yes), d.hideOpts.atmo ? 'ghost' : '')) +
+        `<h4>${A('Music', 'Müzik')}</h4>` +
+        gr('music', A('Music level', 'Müzik düzeyi'), A('For every atmosphere and stage, in percent of the original mix.', 'Bütün atmosferler ve aşamalar için, özgün miksin yüzdesi.'), '%') +
+        gr('play', A('The music plays for', 'Müzik şu kadar çalar'), A('In the game, before it takes a rest.', 'Oyunda, dinlenmeye geçmeden önce.'), ' s') +
+        gr('rest', A('Then it rests for', 'Sonra şu kadar dinlenir'), A('Only the room is heard. 0: the music never rests, and the bard never sings.', 'Yalnızca oda duyulur. 0: müzik hiç dinlenmez, ozan da hiç söylemez.'), ' s') +
+        gr('duck', A('Music under a voice', 'Ses altında müzik'), A('How much of the music is left while a character speaks or a scene picture shows.', 'Bir karakter konuşurken ya da sahne resmi gösterilirken müzikten ne kadarı kalır.'), '%') +
+        `<h4>${A('The bard', 'Ozan')}</h4>` +
+        gr('bards', A('Songs per game', 'Oyun başına şarkı'), A('At most this many, each in a rest of the music, never the same song twice in a row.', 'En fazla bu kadar; her biri müziğin bir dinlenmesinde, aynı şarkı üst üste gelmez.'), '') +
+        gr('chance', A('Chance in each rest', 'Her dinlenmede olasılık'), A('How likely the bard is to sing when the music rests.', 'Müzik dinlenirken ozanın şarkı söyleme olasılığı.'), '%') +
+        gr('bard', A('The bard\'s level', 'Ozanın düzeyi'), A('In percent of the original mix.', 'Özgün miksin yüzdesi.'), '%') +
+        `<h4>${A('Voices', 'Sesler')}</h4>` +
+        gr('talk', A('Quiet between two remarks', 'İki laf arasındaki sessizlik'), A('Computer players at your table: at least this long between two of their remarks. The same rascal waits two and a half times as long.', 'Masandaki bilgisayar oyuncuları: iki lafları arasında en az bu kadar süre geçer. Aynı rakip bunun iki buçuk katı kadar bekler.'), ' s') +
+        gr('repeat', A('A line that may repeat waits', 'Tekrarlanabilen söz şu kadar bekler'), A('Voices at the next table that are not "once per game": the same one is not heard again before this.', 'Yan masadaki, "oyunda bir kez" olmayan sesler: aynısı bundan önce yeniden duyulmaz.'), A(' min', ' dk')) +
+        gr('again', A('A "once per game" line may come back after', '"Oyunda bir kez" söz şu kadar sonra geri gelebilir'), A('0: never in the same game. In a long game the room runs out of such lines after about twenty minutes and only its wordless sounds are left.', '0: aynı oyunda hiç gelmez. Uzun bir oyunda oda yaklaşık yirmi dakikada bu sözleri tüketir ve geriye yalnızca sözsüz sesler kalır.'), A(' min', ' dk')) +
+        `<h4>${A('Copy out, paste in', 'Dışarı kopyala, içeri yapıştır')}</h4><p>${A('All the sound settings of this page as one line of text: to keep a copy, or to hand to Antigravity. Pasting a text here and pressing "Use the text in the box" replaces the sound settings of this page; nothing is saved until you save.', 'Bu sayfanın bütün ses ayarları tek satır metin olarak: bir kopya saklamak ya da Antigravity\'ye vermek için. Buraya bir metin yapıştırıp "Kutudaki metni kullan" düğmesine basarsan bu sayfanın ses ayarları onunla değişir; sen kaydedene kadar hiçbir şey kaydedilmez.')}</p>` +
+        `<div class="row">${btn('adm:snd:copy', A('Put the sound settings in the box', 'Ses ayarlarını kutuya koy'), 'ghost')}${btn('adm:snd:paste', A('Use the text in the box', 'Kutudaki metni kullan'), 'ghost')}</div><textarea id="admsndtxt" rows="4" spellcheck="false" aria-label="${A('Sound settings as text', 'Metin olarak ses ayarları')}">${esc(ADM.sndText || '')}</textarea></div>`;
+    }
+    return hear + nav + body;
   }
   function adminHTML() {
     const head = `<h2>${A('Owner\'s settings', 'Sahip ayarları')}</h2>`, back = `<p><a href="./">${A('Back to the game', 'Oyuna dön')}</a></p>`, msg = ADM.msg ? `<p><b>${esc(ADM.msg)}</b></p>` : '';
@@ -4947,9 +5196,10 @@
     const skVal = (k, f) => d.skills[k] && Number.isFinite(d.skills[k][f]) ? d.skills[k][f] : SK0[k][f];
     const skillBody = `<p>${A('Every profession has two skills. Here you set what each skill costs in energy: the number in the yellow circle. 0 makes a skill free.', 'Her mesleğin iki becerisi var. Burada her becerinin enerji bedelini belirlersin: sarı dairedeki sayı. 0 olursa beceri bedavadır.')}</p>` +
       Object.keys(PROFS).map(k => { const p = PROFS[k]; return `<h4>${p.name}</h4><div class="rules">` + [['skill', 'cost', 'stext'], ['skill2', 'cost2', 'stext2']].map(([sn, cf, tf]) => rowOf(p[sn], p[tf], skVal(k, cf) !== SK0[k][cf], step(A('Energy', 'Enerji'), skVal(k, cf), `adm:skill:${k}.${cf}`))).join('') + '</div>'; }).join('');
-    const counts = { opts: ADM_OPTS.filter(([k]) => optCh(k)).length, rules: RULE_DEFS.filter(ruleCh).length, cards: Object.keys(d.cards).length, skills: Object.keys(d.skills).length };
-    const tabs = [['opts', tx('Options'), optBody], ['rules', tx('House rules'), ruleBody], ['cards', A('Cards', 'Kartlar'), cardBody], ['skills', A('Skills', 'Beceriler'), skillBody]];
-    const dirty = JSON.stringify(d) !== JSON.stringify(admDraft());
+    const counts = { opts: ADM_OPTS.filter(([k]) => optCh(k)).length, rules: RULE_DEFS.filter(ruleCh).length, cards: Object.keys(d.cards).length, skills: Object.keys(d.skills).length, sound: sndLeaves(d.sound) + (d.hideOpts.atmo ? 1 : 0) };
+    const tabs = [['opts', tx('Options'), optBody], ['rules', tx('House rules'), ruleBody], ['cards', A('Cards', 'Kartlar'), cardBody], ['skills', A('Skills', 'Beceriler'), skillBody], ['sound', tx('Sound'), tab === 'sound' ? soundAdminHTML(d, rowOf, step) : '']];
+    const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((q, f) => { q[f] = v[f]; return q; }, {}) : v);   // the same settings are the same whatever order they were made in
+    const dirty = canon(d) !== canon(admDraft());
     return `<div class="panel adm">${head}<p>${A('Pick a section. The number on a section says how many things in it differ from the original game. Nothing changes for anyone until you save.', 'Bir bölüm seç. Bölümün üstündeki sayı, içinde özgün oyundan farklı kaç şey olduğunu söyler. Kaydedene kadar kimse için hiçbir şey değişmez.')}</p>` +
       `<div class="row tabs">${tabs.map(([k, n]) => btn('adm:tab:' + k, n + (counts[k] ? ` <i class="tag">${counts[k]}</i>` : ''), k === tab ? '' : 'ghost')).join('')}</div>` +
       (tabs.find(t => t[0] === tab) || tabs[0])[2] +
@@ -5127,6 +5377,7 @@
 
   document.addEventListener('input', e => {
     if (e.target.id === 'admq') { ADM.q = e.target.value; admFilter(); return; }
+    if (e.target.id === 'admsndtxt') { ADM.sndText = e.target.value; return; }
     const k = e.target.dataset && e.target.dataset.seat;
     if (k != null) CFG.seats[Number(k)].name = e.target.value;
     const n = e.target.dataset && e.target.dataset.net;
@@ -5135,24 +5386,25 @@
   // opening a player's table only redraws; the prompt that is waiting stays exactly as it was
   function toggleView(el) { VIEW = Number(el.dataset.view); render(); sheet('view'); }
   // Pop-ups: the rules, the card list, the full log and a player's table all open in the one dialog. An empty name closes it.
-  let SHEET = null, lastPrompt = '', lastStage = null;
+  let SHEET = null, lastPrompt = '', lastStage = '';
   function sheet(name) {
     const d = $('#sheet');
     SHEET = name || null;
+    try { atmLid(); } catch (e) { /* no sound device */ }   // the lid of the Options box closes and opens with it, at once
     if (!SHEET) { VIEW = null; if (d.open) d.close(); if (S) render(); return; }
-    d.classList.toggle('dungeon', SHEET === 'opts');
+    d.classList.toggle('dungeon', SHEET === 'opts' || SHEET === 'atmo');
     document.querySelectorAll('#sheet .pane').forEach(p => { p.hidden = !(p.id === 'pane-' + SHEET || (SHEET === 'shop' && (p.id === 'pane-market' || p.id === 'pane-stall'))); });   // on the fixed table both markets open together
     const hcard = SHEET === 'card' && S ? P(S.viewer).hand.find(c => String(c.id) === String(HCARD)) : null;
-    $('#sheettitle').innerHTML = SHEET === 'menu' ? A('Menu', 'Menü') : SHEET === 'card' ? (hcard ? hcard.name : '') : SHEET === 'gear' ? tl`${P(S.viewer).name} is wearing` : SHEET === 'pack' ? tx('Backpack') : SHEET === 'goals' ? tx('Goals') : SHEET === 'shop' ? A('Markets', 'Pazarlar') : SHEET === 'view' ? tl`${P(VIEW).name}'s table` : SHEET === 'log' ? tx('What just happened') : SHEET === 'market' ? tx('Origins market') : SHEET === 'stall' ? tx('Gear market') : SHEET === 'opts' ? tx('Options') : $(`.menu [data-sheet="${SHEET}"]`).innerHTML;
+    $('#sheettitle').innerHTML = SHEET === 'atmo' ? A('Atmosphere', 'Atmosfer') : SHEET === 'menu' ? A('Menu', 'Menü') : SHEET === 'card' ? (hcard ? hcard.name : '') : SHEET === 'gear' ? tl`${P(S.viewer).name} is wearing` : SHEET === 'pack' ? tx('Backpack') : SHEET === 'goals' ? tx('Goals') : SHEET === 'shop' ? A('Markets', 'Pazarlar') : SHEET === 'view' ? tl`${P(VIEW).name}'s table` : SHEET === 'log' ? tx('What just happened') : SHEET === 'market' ? tx('Origins market') : SHEET === 'stall' ? tx('Gear market') : SHEET === 'opts' ? tx('Options') : $(`.menu [data-sheet="${SHEET}"]`).innerHTML;
     if (!d.open) d.showModal();
     d.scrollTop = 0;
   }
-  $('#sheet').addEventListener('close', () => { if (SHEET) { SHEET = null; VIEW = null; if (S) render(); } });   // closed with the Escape key
+  $('#sheet').addEventListener('close', () => { if (SHEET && !$('#sheet').open) { SHEET = null; VIEW = null; try { atmLid(); } catch (e) { /* no sound device */ } if (S) render(); } });   // "closed" can arrive late, after the pop-up was opened again: then it is not closed   // closed with the Escape key
   document.addEventListener('keydown', e => {
     const v = (e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.player[data-view], .me[data-view]') ? e.target : null;
     if (v && S) { e.preventDefault(); toggleView(v); }
   });
-  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button, summary, [data-act], [data-sheet], [data-view]')) { wakeSound(); snd('tap', true); music(); } }, true);   // every press is heard
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('button, summary, [data-act], [data-sheet], [data-view]'); if (t) { wakeSound(); if (!atmUiFor(t)) snd('tap', true); music(); } }, true);   // every press is heard; the Options box has sounds of its own
   document.addEventListener('click', e => {
     if (e.target.id === 'sheet') { sheet(''); return; }   // a click on the dark area around the pop-up
     const gp = e.target.closest && e.target.closest('[data-grp]');
@@ -5184,7 +5436,7 @@
       else if (x === 'pause') PAUSED = !PAUSED;
       else if (x === 'lang' && (!S || !NET.role) && !OPT_HIDE.lang) { LANG_PICKED = true; setLang(y); relocGame(); }
       else if (x === 'rec') CFG.rec = !CFG.rec;
-      else if (x === 'atmo' && ATM.d && ATM.d.atmospheres.some(q => q.id === y)) { ATM.id = y; try { localStorage.setItem(ATM_KEY, y); } catch (e) { /* this visit only */ } atmStop(); if (AC) ATM.heard = AC.currentTime + 20; }
+      else if (x === 'atmo' && ATM.d && !OPT_HIDE.atmo && (y === 'off' || atmCfg(y))) { ATM.pick = y; try { localStorage.setItem(ATM_KEY, y); } catch (e) { /* this visit only */ } }
       else if (x === 'opt' && !OPT_HIDE[y]) { if (y === 'pace') CFG.pace = { relaxed: 'normal', normal: 'quick', quick: 'relaxed' }[CFG.pace]; else if (OPT_KEYS.includes(y)) { CFG[y] = !CFG[y]; if (y === 'sound' || y === 'voice') hush(); } }
       render(); return;
     }
@@ -5214,7 +5466,7 @@
     if (S && S.prompt && pending && S.prompt.opts.some(o => o.a === a)) { if (SHEET) sheet(''); const r = pending; pending = null; r(a); }   // a choice made inside a pop-up closes it
   });
   // legal, power and everything after them are here for tests
-  window.__rr = { atm: ATM, atmTick, atmDuck, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
+  window.__rr = { atm: ATM, atmTick, atmDuck, atmX: { cfg: atmCfg, gen: atmGen, stage: atmStageCfg, room: atmRoomCfg, id: atmId, now: atmNow, lid: atmLid, momIn: atmMomIn }, scene: showScene, sceneOk: SCENE_OK, top: TOP, admin: { apply: applyAdmin, adm: ADM, act: admAct, html: adminHTML, draft: admDraft }, tune: TUNE, save: { saveGame, savedGame, resumeGame, dropSave }, ai: AI, aiTune: AI_TUNE, stall: STALL, net: NET, state: () => S, start, render, legal, power: (i, ctx) => power(P(i), ctx), lang: setLang, rules: RULES, resetRules, cfg: CFG, art: { avatar, artFor, UI_ART }, motion: { stamp, stampOn, burst, rollDie, confetti, crownShine, dealCards }, voice: { bark, snd, wakeSound, lines: BARKS, speak, hush, clip: voiceClip, files: () => ({ sfx: SFX, loaded: Object.keys(SFX_BUF).filter(k => SFX_BUF[k]), voice: VOICE, ac: AC }) }, i18n: { TR, CARDS_TR, PROFS_TR, STATIC_TR, MISS, DEFS, RULE_DEFS, sfx } };
   setLang(START_LANG); LANG_READY = true;   // Turkish is the starting language unless the owner chose English; English is one tap away under "Dil · Language"
   render();
 })();
