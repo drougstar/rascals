@@ -1244,13 +1244,13 @@
   "files": {
     "music/brass/climax.mp3": {
       "path": "music/brass/climax.mp3",
-      "duration_s": 38.45,
-      "bytes": 307617,
+      "duration_s": 71.47,
+      "bytes": 571768,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
       "license": "Original / Owned by Rascals & Relics",
       "world": "brass",
       "stage": "climax",
-      "loop_score": 0.909
+      "loop_score": 0.915
     },
     "music/brass/game.mp3": {
       "path": "music/brass/game.mp3",
@@ -1304,13 +1304,13 @@
     },
     "music/fiddler/climax.mp3": {
       "path": "music/fiddler/climax.mp3",
-      "duration_s": 40.65,
-      "bytes": 325172,
+      "duration_s": 60.03,
+      "bytes": 480235,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
       "license": "Original / Owned by Rascals & Relics",
       "world": "fiddler",
       "stage": "climax",
-      "loop_score": 0.896
+      "loop_score": 0.955
     },
     "music/fiddler/game.mp3": {
       "path": "music/fiddler/game.mp3",
@@ -1344,13 +1344,13 @@
     },
     "music/long-table/climax.mp3": {
       "path": "music/long-table/climax.mp3",
-      "duration_s": 38.48,
-      "bytes": 307826,
+      "duration_s": 63.11,
+      "bytes": 504894,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
       "license": "Original / Owned by Rascals & Relics",
       "world": "long-table",
       "stage": "climax",
-      "loop_score": 0.899
+      "loop_score": 0.889
     },
     "music/long-table/game.mp3": {
       "path": "music/long-table/game.mp3",
@@ -1384,13 +1384,13 @@
     },
     "music/order/climax.mp3": {
       "path": "music/order/climax.mp3",
-      "duration_s": 32.05,
-      "bytes": 256417,
+      "duration_s": 64.05,
+      "bytes": 512417,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
       "license": "Original / Owned by Rascals & Relics",
       "world": "order",
       "stage": "climax",
-      "loop_score": 0.837
+      "loop_score": 0.965
     },
     "music/order/game.mp3": {
       "path": "music/order/game.mp3",
@@ -1424,13 +1424,13 @@
     },
     "music/staff/climax.mp3": {
       "path": "music/staff/climax.mp3",
-      "duration_s": 32.0,
-      "bytes": 256000,
+      "duration_s": 60.03,
+      "bytes": 480235,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
       "license": "Original / Owned by Rascals & Relics",
       "world": "staff",
       "stage": "climax",
-      "loop_score": 0.873
+      "loop_score": 0.983
     },
     "music/staff/game.mp3": {
       "path": "music/staff/game.mp3",
@@ -1464,13 +1464,13 @@
     },
     "music/tankard/climax.mp3": {
       "path": "music/tankard/climax.mp3",
-      "duration_s": 38.45,
-      "bytes": 307617,
+      "duration_s": 64.05,
+      "bytes": 512417,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (beat-locked seamless loop)",
       "license": "Original / Owned by Rascals & Relics",
       "world": "tankard",
       "stage": "climax",
-      "loop_score": 0.894
+      "loop_score": 0.9
     },
     "music/tankard/game.mp3": {
       "path": "music/tankard/game.mp3",
@@ -2298,8 +2298,8 @@
     },
     "bard/bard-soul-hum.mp3": {
       "path": "bard/bard-soul-hum.mp3",
-      "duration_s": 42.48,
-      "bytes": 339800,
+      "duration_s": 78.52,
+      "bytes": 628192,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (wordless corner-bard ballad)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-soul-hum",
@@ -2308,8 +2308,8 @@
     },
     "bard/bard-campfire-whistle.mp3": {
       "path": "bard/bard-campfire-whistle.mp3",
-      "duration_s": 44.49,
-      "bytes": 355892,
+      "duration_s": 77.01,
+      "bytes": 616071,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (wordless corner-bard ballad)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-campfire-whistle",
@@ -2318,8 +2318,8 @@
     },
     "bard/en/bard-deep-ballad.mp3": {
       "path": "bard/en/bard-deep-ballad.mp3",
-      "duration_s": 59.48,
-      "bytes": 475846,
+      "duration_s": 77.82,
+      "bytes": 622550,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-deep-ballad",
@@ -2338,8 +2338,8 @@
     },
     "bard/en/bard-oath-of-gold.mp3": {
       "path": "bard/en/bard-oath-of-gold.mp3",
-      "duration_s": 46.99,
-      "bytes": 375954,
+      "duration_s": 44.41,
+      "bytes": 355265,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-oath-of-gold",
@@ -2348,8 +2348,8 @@
     },
     "bard/tr/bard-oath-of-gold.mp3": {
       "path": "bard/tr/bard-oath-of-gold.mp3",
-      "duration_s": 62.09,
-      "bytes": 496744,
+      "duration_s": 84.92,
+      "bytes": 679392,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-oath-of-gold",
@@ -2378,8 +2378,8 @@
     },
     "bard/en/bard-rubber-chicken.mp3": {
       "path": "bard/en/bard-rubber-chicken.mp3",
-      "duration_s": 52.79,
-      "bytes": 422347,
+      "duration_s": 71.63,
+      "bytes": 573022,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-rubber-chicken",
@@ -2388,8 +2388,8 @@
     },
     "bard/tr/bard-rubber-chicken.mp3": {
       "path": "bard/tr/bard-rubber-chicken.mp3",
-      "duration_s": 60.19,
-      "bytes": 481488,
+      "duration_s": 61.13,
+      "bytes": 489012,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-rubber-chicken",
@@ -2398,8 +2398,8 @@
     },
     "bard/en/bard-other-sock.mp3": {
       "path": "bard/en/bard-other-sock.mp3",
-      "duration_s": 61.68,
-      "bytes": 493400,
+      "duration_s": 64.03,
+      "bytes": 512208,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-other-sock",
@@ -2408,8 +2408,8 @@
     },
     "bard/tr/bard-other-sock.mp3": {
       "path": "bard/tr/bard-other-sock.mp3",
-      "duration_s": 77.3,
-      "bytes": 618370,
+      "duration_s": 92.0,
+      "bytes": 736026,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-other-sock",
@@ -2418,8 +2418,8 @@
     },
     "bard/en/bard-king-goose.mp3": {
       "path": "bard/en/bard-king-goose.mp3",
-      "duration_s": 73.27,
-      "bytes": 586187,
+      "duration_s": 99.0,
+      "bytes": 792032,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-king-goose",
