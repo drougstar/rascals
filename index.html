@@ -3740,7 +3740,7 @@
   const MUS = [], MUS_ON = new Map();
   fetch('music/manifest.json').then(r => r.ok ? r.json() : null).then(list => { if (Array.isArray(list)) for (const m of list) if (m && typeof m.id === 'string' && /^music\/[\w\-]+\.mp3$/.test(m.file)) MUS.push({ id: m.id, file: m.file, when: ['menu', 'game'].includes(m.when) ? m.when : 'both', vol: Math.min(0.6, Math.max(0.02, Number(m.volume) || 0.2)) }); if (MUS.length) render(); }).catch(() => { /* no music here */ });
   function music() {   // called after every press and every change on screen: starts and stops what belongs to this moment
-    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible' && !atmNow(), now = S ? 'game' : 'menu';   // an atmosphere brings its own music
+    const on = CFG.sound && CFG.music && !window.__fast && document.visibilityState === 'visible' && !ATM.d, now = S ? 'game' : 'menu';   // where there are atmospheres, they play the music (or, with Off, nothing does)
     atmTick();
     for (const m of MUS) {
       const want = on && (m.when === 'both' || m.when === now), el = MUS_ON.get(m.id);
@@ -3753,14 +3753,15 @@
   // An atmosphere is a named place: a music world (one loop per stage: menu, lobby, game, climax), a room (a bed of background
   // sound and a fire) and the room's "moments" (short sounds and spoken lines from the next table). Which files exist, how loud
   // they are and which moment belongs to which room is all read from atmosphere.json beside the page; nothing of it is in the code.
-  // The player picks an atmosphere under Options, for this device only. "Off" leaves the game with the music it always had.
-  // Where the file is missing (the Claude page) there is no picker and nothing changes.
-  const ATM = { d: null, id: 'off', stage: '', out: null, mduck: null, vduck: null, loops: {}, bufs: new Map(), shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, bards: 0, game: -1, duck: 0, heard: 0 };
-  const ATM_KEY = 'rrAtmo', ATM_FILE = /^(music|room|moments|bard)\/[\w\-/]+\.mp3$/, ATM_REPEAT_S = 600, ATM_BARDS = 1;   // a spoken line that may repeat waits ten minutes; one bard song per game
-  try { ATM.id = localStorage.getItem(ATM_KEY) || 'off'; } catch (e) { /* no storage: Off */ }
+  // The player picks an atmosphere under Options, for this device only. A device that has not picked starts in the Quiet Cellar,
+  // which is the music and room the game always had. "Off" is silence: no music and no room; effects and voices still play.
+  // Where the file is missing (the Claude page) there is no picker and the game keeps its old music player.
+  const ATM = { d: null, id: 'cellar', stage: '', out: null, mduck: null, vduck: null, loops: {}, bufs: new Map(), shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, bards: 0, game: -1, duck: 0, heard: 0 };
+  const ATM_KEY = 'rrAtmo2', ATM_START = 'cellar', ATM_FILE = /^(music|room|moments|bard)\/[\w\-/]+\.mp3$/, ATM_REPEAT_S = 600, ATM_BARDS = 1;   // a spoken line that may repeat waits ten minutes; one bard song per game
+  try { ATM.id = localStorage.getItem(ATM_KEY) || ATM_START; } catch (e) { /* no storage: the starting one */ }
   fetch('atmosphere.json').then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !Array.isArray(j.atmospheres) || !j.worlds || !j.rooms || !j.moments || !j.defaults) return;
-    ATM.d = j; if (!j.atmospheres.some(a => a.id === ATM.id)) ATM.id = 'off';
+    ATM.d = j; if (!j.atmospheres.some(a => a.id === ATM.id)) ATM.id = j.atmospheres.some(a => a.id === ATM_START) ? ATM_START : 'off';
     render();
   }).catch(() => { /* no atmospheres here */ });
   const atmNow = () => { const a = ATM.d && ATM.id !== 'off' && ATM.d.atmospheres.find(q => q.id === ATM.id); return a && ATM.d.worlds[a.world] ? a : null; };
@@ -4502,7 +4503,7 @@
     $('#optsbox').innerHTML = '<div class="optlist">' +
       (OPT_HIDE.lang ? '' : `<div class="optrow"><span>Dil · Language</span><span class="seg${langOk ? ' two ' + (LANG === 'tr' ? 'l' : 'r') : ''}">${langOk ? btn('ui:lang:tr', 'TR', LANG === 'tr' ? 'on' : '') + btn('ui:lang:en', 'EN', LANG === 'en' ? 'on' : '') : btn('ui:none', LANG === 'tr' ? 'TR' : 'EN', 'on')}</span></div>` + (langOk ? '' : `<p>${tx('In an online game the language can be changed once the game is over.')}</p>`)) +
       sec(tx('Sound'), rows(['sound', 'sfx', 'voice', 'music', 'room']) || orow('Sound', sw('Sound', CFG.sound, 'ui:mute'))) +
-      (ATM.d ? sec(A('Atmosphere', 'Atmosfer'), `<div class="atmlist">${ATM.d.atmospheres.filter(q => q.shown !== false).map(q => btn('ui:atmo:' + q.id, esc(q.id === 'off' ? A('Off: the classic sound', 'Kapalı: klasik ses') : LANG === 'tr' ? q.name_tr : q.name_en), q.id === ATM.id ? 'on' : '')).join('')}</div>`, A('Music, a room and its voices for this device. Tap one to hear it.', 'Bu cihaz için müzik, bir ortam ve sesleri. Dinlemek için birine dokun.')) : '') +
+      (ATM.d ? sec(A('Atmosphere', 'Atmosfer'), `<div class="atmlist">${ATM.d.atmospheres.filter(q => q.shown !== false).map(q => btn('ui:atmo:' + q.id, esc(q.id === 'off' ? A('Off: no music', 'Kapalı: müzik yok') : LANG === 'tr' ? q.name_tr : q.name_en), q.id === ATM.id ? 'on' : '')).join('')}</div>`, A('Music, a room and its voices for this device. Tap one to hear it. Off: no music and no room; effects and voices stay.', 'Bu cihaz için müzik, bir ortam ve sesleri. Dinlemek için birine dokun. Kapalı: müzik ve ortam sesi olmaz; efektler ve seslendirme kalır.')) : '') +
       sec(tx('Screen'), rows(['fx', 'scenes', 'table', 'pace', 'hints'])) +
       sec(tx('Computer players'), rows(['talk', 'recap'])) +
       (ONLINE.supabaseUrl && !OPT_HIDE.rec ? sec(tx('Saved games'), orow('Save finished games', sw('Save finished games', CFG.rec, 'ui:rec')), tx('A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.')) : '') +
