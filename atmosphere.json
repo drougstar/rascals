@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "notes": "Complete atmosphere audio manifest with 100% verified CC0 / Public Domain / Original licenses. All 7 worlds have 88-104s beat-locked game loops; TR tables play native Turkish in-world moments and mute EN pop-culture memes; 5 moments exported disabled by default (enabled: false).",
   "defaults": {
     "default_atmosphere": "order",
@@ -198,6 +198,165 @@
           "rooms": [
             "tavern",
             "staffroom"
+          ]
+        },
+        {
+          "id": "bard-grandmother",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Grandmother, Final Form",
+          "title_tr": "Babaannenin Terliği (Son Form)",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-tax-imp",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "The Tax Imp & The Landlord",
+          "title_tr": "Vergi Cini ve Ev Sahibi",
+          "rooms": [
+            "tavern",
+            "guildhall",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-diet-dragon",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Dragon on a Diet",
+          "title_tr": "Diyetteki Ejderha",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-staff-room",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Dungeon Staff Room Blues (Troll)",
+          "title_tr": "Zindan Mola Odası (Trol)",
+          "rooms": [
+            "staffroom",
+            "tavern"
+          ]
+        },
+        {
+          "id": "bard-karaoke-banshee",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "The Karaoke Banshee",
+          "title_tr": "Karaoke Perisi",
+          "rooms": [
+            "tavern",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-level9-betrayal",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Never Trust a Helper at Level 9",
+          "title_tr": "9. Seviyede Dostuna Güvenme",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-cook-adventure",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "The Dungeon Cook's Kitchen Brawl",
+          "title_tr": "Zindan Aşçısının Tava Destanı",
+          "rooms": [
+            "tavern",
+            "staffroom",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-fairy-tavern",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Mischievous Fairy's Midnight Song",
+          "title_tr": "Şımarık Perinin Gece Şarkısı",
+          "rooms": [
+            "tavern",
+            "guildhall",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-legend-pickpocket",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Ghost-Fingered Pickpocket",
+          "title_tr": "Gölge Parmaklı Yankesici",
+          "rooms": [
+            "tavern",
+            "guildhall"
+          ]
+        },
+        {
+          "id": "bard-legend-berserker",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "The Berserker Who Forgot His Pants",
+          "title_tr": "Pantolonunu Unutan Vahşi",
+          "rooms": [
+            "tavern",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-legend-wizard",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "The Wizard Who Blew Up the Roof",
+          "title_tr": "Çatıyı Uçuran Büyücü",
+          "rooms": [
+            "tavern",
+            "guildhall",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-diss-runner",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Fastest Legs in the Dungeon (Diss)",
+          "title_tr": "Zindanın En Hızlı Kaçanı (Diss)",
+          "rooms": [
+            "tavern",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-diss-cursed-dice",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "Roll a One Again, Hero! (Diss)",
+          "title_tr": "Yine Bir Attın Kahraman! (Diss)",
+          "rooms": [
+            "tavern",
+            "guildhall",
+            "staffroom"
+          ]
+        },
+        {
+          "id": "bard-diss-hoarder",
+          "mood": "funny",
+          "wordless": false,
+          "title_en": "King of the Hoarders (Diss)",
+          "title_tr": "Altın Üstünde Oturan Cimri (Diss)",
+          "rooms": [
+            "tavern",
+            "guildhall"
           ]
         }
       ]
@@ -2303,8 +2462,8 @@
     },
     "bard/bard-soul-hum.mp3": {
       "path": "bard/bard-soul-hum.mp3",
-      "duration_s": 78.52,
-      "bytes": 628192,
+      "duration_s": 78.48,
+      "bytes": 942646,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (wordless corner-bard ballad)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-soul-hum",
@@ -2313,8 +2472,8 @@
     },
     "bard/bard-campfire-whistle.mp3": {
       "path": "bard/bard-campfire-whistle.mp3",
-      "duration_s": 77.01,
-      "bytes": 616071,
+      "duration_s": 77.33,
+      "bytes": 928853,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (wordless corner-bard ballad)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-campfire-whistle",
@@ -2323,8 +2482,8 @@
     },
     "bard/en/bard-deep-ballad.mp3": {
       "path": "bard/en/bard-deep-ballad.mp3",
-      "duration_s": 77.82,
-      "bytes": 622550,
+      "duration_s": 77.58,
+      "bytes": 931675,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-deep-ballad",
@@ -2333,8 +2492,8 @@
     },
     "bard/tr/bard-deep-ballad.mp3": {
       "path": "bard/tr/bard-deep-ballad.mp3",
-      "duration_s": 68.49,
-      "bytes": 547944,
+      "duration_s": 70.78,
+      "bytes": 850173,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-deep-ballad",
@@ -2343,8 +2502,8 @@
     },
     "bard/en/bard-oath-of-gold.mp3": {
       "path": "bard/en/bard-oath-of-gold.mp3",
-      "duration_s": 44.41,
-      "bytes": 355265,
+      "duration_s": 44.3,
+      "bytes": 532315,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-oath-of-gold",
@@ -2353,8 +2512,8 @@
     },
     "bard/tr/bard-oath-of-gold.mp3": {
       "path": "bard/tr/bard-oath-of-gold.mp3",
-      "duration_s": 84.92,
-      "bytes": 679392,
+      "duration_s": 84.75,
+      "bytes": 1017879,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-oath-of-gold",
@@ -2363,8 +2522,8 @@
     },
     "bard/en/bard-candle-vow.mp3": {
       "path": "bard/en/bard-candle-vow.mp3",
-      "duration_s": 52.98,
-      "bytes": 423810,
+      "duration_s": 97.28,
+      "bytes": 1168030,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-candle-vow",
@@ -2373,8 +2532,8 @@
     },
     "bard/tr/bard-candle-vow.mp3": {
       "path": "bard/tr/bard-candle-vow.mp3",
-      "duration_s": 62.75,
-      "bytes": 501968,
+      "duration_s": 128.87,
+      "bytes": 1547328,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-candle-vow",
@@ -2383,8 +2542,8 @@
     },
     "bard/en/bard-rubber-chicken.mp3": {
       "path": "bard/en/bard-rubber-chicken.mp3",
-      "duration_s": 71.63,
-      "bytes": 573022,
+      "duration_s": 71.45,
+      "bytes": 858323,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-rubber-chicken",
@@ -2393,8 +2552,8 @@
     },
     "bard/tr/bard-rubber-chicken.mp3": {
       "path": "bard/tr/bard-rubber-chicken.mp3",
-      "duration_s": 61.13,
-      "bytes": 489012,
+      "duration_s": 61.06,
+      "bytes": 733562,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-rubber-chicken",
@@ -2403,8 +2562,8 @@
     },
     "bard/en/bard-other-sock.mp3": {
       "path": "bard/en/bard-other-sock.mp3",
-      "duration_s": 64.03,
-      "bytes": 512208,
+      "duration_s": 63.88,
+      "bytes": 767417,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-other-sock",
@@ -2413,8 +2572,8 @@
     },
     "bard/tr/bard-other-sock.mp3": {
       "path": "bard/tr/bard-other-sock.mp3",
-      "duration_s": 92.0,
-      "bytes": 736026,
+      "duration_s": 91.9,
+      "bytes": 1103769,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-other-sock",
@@ -2423,8 +2582,8 @@
     },
     "bard/en/bard-king-goose.mp3": {
       "path": "bard/en/bard-king-goose.mp3",
-      "duration_s": 99.0,
-      "bytes": 792032,
+      "duration_s": 98.91,
+      "bytes": 1187779,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-king-goose",
@@ -2433,11 +2592,291 @@
     },
     "bard/tr/bard-king-goose.mp3": {
       "path": "bard/tr/bard-king-goose.mp3",
-      "duration_s": 56.29,
-      "bytes": 450351,
+      "duration_s": 88.43,
+      "bytes": 1062078,
       "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
       "license": "Original / Owned by Rascals & Relics",
       "bard_id": "bard-king-goose",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-grandmother.mp3": {
+      "path": "bard/en/bard-grandmother.mp3",
+      "duration_s": 103.54,
+      "bytes": 1243263,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-grandmother",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-grandmother.mp3": {
+      "path": "bard/tr/bard-grandmother.mp3",
+      "duration_s": 83.88,
+      "bytes": 1007221,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-grandmother",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-tax-imp.mp3": {
+      "path": "bard/en/bard-tax-imp.mp3",
+      "duration_s": 74.16,
+      "bytes": 890610,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-tax-imp",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-tax-imp.mp3": {
+      "path": "bard/tr/bard-tax-imp.mp3",
+      "duration_s": 99.99,
+      "bytes": 1200631,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-tax-imp",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-diet-dragon.mp3": {
+      "path": "bard/en/bard-diet-dragon.mp3",
+      "duration_s": 68.41,
+      "bytes": 821647,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diet-dragon",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-diet-dragon.mp3": {
+      "path": "bard/tr/bard-diet-dragon.mp3",
+      "duration_s": 98.28,
+      "bytes": 1180256,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diet-dragon",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-staff-room.mp3": {
+      "path": "bard/en/bard-staff-room.mp3",
+      "duration_s": 104.31,
+      "bytes": 1252667,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-staff-room",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-staff-room.mp3": {
+      "path": "bard/tr/bard-staff-room.mp3",
+      "duration_s": 76.64,
+      "bytes": 920390,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-staff-room",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-karaoke-banshee.mp3": {
+      "path": "bard/en/bard-karaoke-banshee.mp3",
+      "duration_s": 89.02,
+      "bytes": 1068974,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-karaoke-banshee",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-karaoke-banshee.mp3": {
+      "path": "bard/tr/bard-karaoke-banshee.mp3",
+      "duration_s": 103.06,
+      "bytes": 1237621,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-karaoke-banshee",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-level9-betrayal.mp3": {
+      "path": "bard/en/bard-level9-betrayal.mp3",
+      "duration_s": 80.56,
+      "bytes": 967724,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-level9-betrayal",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-level9-betrayal.mp3": {
+      "path": "bard/tr/bard-level9-betrayal.mp3",
+      "duration_s": 59.82,
+      "bytes": 718515,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-level9-betrayal",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-cook-adventure.mp3": {
+      "path": "bard/en/bard-cook-adventure.mp3",
+      "duration_s": 93.14,
+      "bytes": 1118502,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-cook-adventure",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-cook-adventure.mp3": {
+      "path": "bard/tr/bard-cook-adventure.mp3",
+      "duration_s": 100.73,
+      "bytes": 1209722,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-cook-adventure",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-fairy-tavern.mp3": {
+      "path": "bard/en/bard-fairy-tavern.mp3",
+      "duration_s": 67.02,
+      "bytes": 805033,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-fairy-tavern",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-fairy-tavern.mp3": {
+      "path": "bard/tr/bard-fairy-tavern.mp3",
+      "duration_s": 77.06,
+      "bytes": 925719,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-fairy-tavern",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-legend-pickpocket.mp3": {
+      "path": "bard/en/bard-legend-pickpocket.mp3",
+      "duration_s": 94.0,
+      "bytes": 1128847,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-legend-pickpocket",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-legend-pickpocket.mp3": {
+      "path": "bard/tr/bard-legend-pickpocket.mp3",
+      "duration_s": 88.97,
+      "bytes": 1068347,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-legend-pickpocket",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-legend-berserker.mp3": {
+      "path": "bard/en/bard-legend-berserker.mp3",
+      "duration_s": 72.89,
+      "bytes": 875564,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-legend-berserker",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-legend-berserker.mp3": {
+      "path": "bard/tr/bard-legend-berserker.mp3",
+      "duration_s": 74.21,
+      "bytes": 891237,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-legend-berserker",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-legend-wizard.mp3": {
+      "path": "bard/en/bard-legend-wizard.mp3",
+      "duration_s": 100.45,
+      "bytes": 1206274,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-legend-wizard",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-legend-wizard.mp3": {
+      "path": "bard/tr/bard-legend-wizard.mp3",
+      "duration_s": 83.54,
+      "bytes": 1003146,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-legend-wizard",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-diss-runner.mp3": {
+      "path": "bard/en/bard-diss-runner.mp3",
+      "duration_s": 67.53,
+      "bytes": 811302,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diss-runner",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-diss-runner.mp3": {
+      "path": "bard/tr/bard-diss-runner.mp3",
+      "duration_s": 60.0,
+      "bytes": 720710,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diss-runner",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-diss-cursed-dice.mp3": {
+      "path": "bard/en/bard-diss-cursed-dice.mp3",
+      "duration_s": 91.34,
+      "bytes": 1096873,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diss-cursed-dice",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-diss-cursed-dice.mp3": {
+      "path": "bard/tr/bard-diss-cursed-dice.mp3",
+      "duration_s": 70.08,
+      "bytes": 841709,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diss-cursed-dice",
+      "mood": "funny",
+      "lang": "tr"
+    },
+    "bard/en/bard-diss-hoarder.mp3": {
+      "path": "bard/en/bard-diss-hoarder.mp3",
+      "duration_s": 98.82,
+      "bytes": 1186525,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (EN corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diss-hoarder",
+      "mood": "funny",
+      "lang": "en"
+    },
+    "bard/tr/bard-diss-hoarder.mp3": {
+      "path": "bard/tr/bard-diss-hoarder.mp3",
+      "duration_s": 99.96,
+      "bytes": 1200318,
+      "source": "Original — generated via Google Lyria 3.5 for Rascals & Relics (TR corner-bard song)",
+      "license": "Original / Owned by Rascals & Relics",
+      "bard_id": "bard-diss-hoarder",
       "mood": "funny",
       "lang": "tr"
     },
