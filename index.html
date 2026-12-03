@@ -148,6 +148,25 @@
   /* scene pictures in the middle of the screen: Antigravity's layers and movement (scene-preview.html), drawn 600 pixels wide and scaled to fit */
   #scenepop { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; pointer-events: none; background: radial-gradient(ellipse at center, rgba(6, 12, 10, 0.62), rgba(6, 12, 10, 0.25) 55%, transparent 80%); animation: scenedim 2.2s ease both; }
   @keyframes scenedim { 0%, 100% { opacity: 0; } 10%, 85% { opacity: 1; } }
+  #scenepop.long { animation-duration: var(--scms, 3300ms); }
+  #scenepop.long .scene-overlay.showing { animation-duration: var(--scms, 3300ms); }
+  #scenepop .s-chair-bg, #scenepop .s-chair-boss, #scenepop .s-chair-gavel { opacity: 0; }
+  #scenepop .showing .s-chair-wrap { animation: chShake 3.1s linear forwards; }
+  #scenepop .showing .s-chair-bg { animation: chBg 3.1s cubic-bezier(.22,.61,.36,1) forwards; }
+  #scenepop .showing .s-chair-boss { animation: chBoss 3.1s cubic-bezier(.2,.8,.2,1) forwards; }
+  #scenepop .showing .s-chair-gavel { animation: chGavel 3.1s cubic-bezier(.16,.84,.44,1) forwards; }
+  @keyframes chBg { 0% { opacity: 0; transform: scale(1.09); } 16% { opacity: 1; transform: scale(1.02); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes chBoss { 0%, 14% { opacity: 0; transform: translateY(36px) scale(0.94); } 44% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 1; transform: translateY(-2px) scale(1.015); } }
+  @keyframes chGavel { 0%, 44% { opacity: 0; transform: translate(28px, -48px) rotate(26deg) scale(0.88); } 48% { opacity: 1; transform: translate(0, 0) rotate(-3deg) scale(1.04); } 54% { opacity: 1; transform: translate(6px, -12px) rotate(8deg) scale(0.98); } 60% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1.02); } 100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); } }
+  @keyframes chShake { 0%, 46%, 52%, 58%, 64%, 100% { transform: translate(0, 0); } 48% { transform: translate(-4px, 4px); } 50% { transform: translate(3px, -2px); } 60% { transform: translate(-5px, 5px); } 62% { transform: translate(3px, -3px); } }
+  .pop.vdp { padding: 4px 14px 4px 4px; gap: 8px; font-size: 0.84rem; align-items: center; }
+  .pop.vdp .vd { width: 56px; height: 56px; flex: none; border-radius: 50%; background: rgba(12, 24, 21, 0.55); }
+  .meethead { display: block; width: 100%; aspect-ratio: 960 / 360; object-fit: cover; border-radius: 8px; }
+  body.tbl .meethead { aspect-ratio: 960 / 250; object-position: center 40%; }   /* lower on the fixed table, so the question and its text stay in sight */
+  .deck .pile.gone { border-color: transparent; background: none; box-shadow: none; }
+  .deck .pile.gone img { width: 100%; height: 100%; object-fit: contain; }
+  .uiart .panel.won.meet { background-image: linear-gradient(rgba(16, 30, 27, 0.1), rgba(16, 30, 27, 0.5) 42%, rgba(16, 30, 27, 0.93) 76%), url(rascals-art/web/ui/backdrop-meeting.webp); }
+  html.uiart body.tbl #table > .panel.won.meet { background: linear-gradient(rgba(16, 30, 27, 0.2), rgba(16, 30, 27, 0.6) 45%, rgba(16, 30, 27, 0.95) 80%), url(rascals-art/web/ui/backdrop-meeting.webp) center 35% / cover; background-blend-mode: normal; }   /* the fixed table gives its panels their own ground; the emptied hall goes over it */
   #scenepop .scw { width: 600px; flex: none; }
   #scenepop .scene-overlay { position: relative; z-index: 5; width: min(600px, 92%); display: flex; flex-direction: column; align-items: center; pointer-events: none; opacity: 0; }
   #scenepop .scene-overlay.showing { animation: popLifecycle 2150ms cubic-bezier(0.2, 0.85, 0.25, 1) forwards; }
@@ -1553,7 +1572,7 @@
     '{} comes to a {} and looks down both passages.': '{0} bir yere vardı: {1}. İki geçide de baktı.', '{} takes one passage. The other door goes to the bottom of the deck.': '{0} geçitlerden birine girdi. Öbür kapı destenin altına gitti.',
     '{} counts double, +{}': '{0} iki kat sayılır, +{1}', '+3 to {}, draw 1 loot': '{0} tarafına +3, 1 ganimet çek', '+2 each for {} and {}': '{0} ile {1} için +2\'şer',
     '{} (the {} counts double)': '{0} ({1} iki kat sayılır)', '+2 each for {} and {}, and a loot card each if they win': '{0} ile {1} için +2\'şer, kazanırlarsa birer ganimet kartı',
-    '<h2>{}, which way?</h2><p>These are the next two doors. Open one. The other goes to the bottom of the deck.</p><div class="hand">{}</div>': '<h2>{0}, hangi yoldan?</h2><p>Sıradaki iki kapı bunlar. Birini aç. Öbürü destenin altına gider.</p><div class="hand">{1}</div>', 'Scene pictures': 'Sahne resimleri', 'The deep dungeon wakes!': 'Derin zindan uyandı!', 'The Crown changes heads!': 'Taç baş değiştirdi!', 'A rascal bites the dust!': 'Bir haylaz toprağı öptü!',
+    '<h2>{}, which way?</h2><p>These are the next two doors. Open one. The other goes to the bottom of the deck.</p><div class="hand">{}</div>': '<h2>{0}, hangi yoldan?</h2><p>Sıradaki iki kapı bunlar. Birini aç. Öbürü destenin altına gider.</p><div class="hand">{1}</div>', 'Scene pictures': 'Sahne resimleri', 'The deep dungeon wakes!': 'Derin zindan uyandı!', 'The meeting is called to order!': 'Toplantı açılmıştır!', 'The Crown changes heads!': 'Taç baş değiştirdi!', 'A rascal bites the dust!': 'Bir haylaz toprağı öptü!',
     'A ghost meddles in the fight!': 'Bir hayalet dövüşe karıştı!', 'Six! Jackpot at the market!': 'Altı! Pazarda büyük ikramiye!', 'A level, bought and paid for!': 'Parası ödendi, seviye alındı!', 'A secret goal is complete!': 'Gizli bir hedef tamamlandı!', 'One level from victory!': 'Zafere bir seviye kaldı!', 'Hints': 'İpuçları', 'Hint': 'İpucu', 'Also honoured tonight': 'Bu gece ayrıca ödül alanlar',
     'In this first round gear costs nothing to put on. From the next round each piece costs 1 energy.': 'Bu ilk turda eşya kuşanmak bedava. Sonraki turdan itibaren her parça 1 enerji tutar.',
     'Behind in a fight? Play one-shots from your hand, ask a rival for help, or run. Running works on a 5 or a 6.': 'Dövüşte geride misin? Elinden tek kullanımlık kart oyna, bir rakipten yardım iste ya da kaç. Kaçış 5 ya da 6 gelirse tutar.',
@@ -1994,7 +2013,9 @@
     const ps = S.players, order = [i].concat(after(i)), tier = {}, votes = ps.map(() => 0), offer = ps.map(() => 0);
     S.meeting = 'on'; S.card = null; stat('meeting');
     say(tx('There is no door left to open. Behind where it should be: a long table, a great many chairs, and at the head of it the Brass Chairman. The meeting is called to order.'));
+    scene('chairman');
     say(tx('He asks two things of everyone. What do you bring? And whom do you find unworthy?'));
+    fx('sound', { snd: 'meeting-murmur' });
     for (const k of order) tier[k] = Number((await ask(k, 'offer', { sums: offerSums(P(k)) })).split(':')[1]);
     for (const k of order) votes[Number((await ask(k, 'unworthy')).split(':')[1])]++;
     for (const k of order) {
@@ -2007,15 +2028,17 @@
     say(tl`Found unworthy by the most voices: ${ps.filter((p, k) => votes[k] === mv).map(p => p.name).join(', ')}. Their offering counts half.`);
     S.meetInfo = { round: S.round, by: i, offer, votes, raised: [], dropped: [] };
     if (hi !== lo) ps.forEach((p, k) => {
-      if (stand[k] === hi) { p.level = Math.min(TOP() - 1, p.level + 2); S.meetInfo.raised.push(k); say(tl`The Chairman nods at ${p.name}: up to level ${p.level}.`); }
-      else if (stand[k] === lo) { p.level = Math.max(1, p.level - 1); S.meetInfo.dropped.push(k); say(tl`The Chairman looks past ${p.name}: down to level ${p.level}.`); }
+      if (stand[k] === hi) { p.level = Math.min(TOP() - 1, p.level + 2); S.meetInfo.raised.push(k); say(tl`The Chairman nods at ${p.name}: up to level ${p.level}.`); fx('verdict', { by: k, ok: true }); }
+      else if (stand[k] === lo) { p.level = Math.max(1, p.level - 1); S.meetInfo.dropped.push(k); say(tl`The Chairman looks past ${p.name}: down to level ${p.level}.`); fx('verdict', { by: k, ok: false }); }
     });
     else say(tx('Every offering weighs the same. The Chairman is not impressed by anyone.'));
     S.meeting = 'last'; S.lastLeft = ps.length + 1;
     say(tx('One more turn each, and the meeting is adjourned. Whoever stands highest then has won; power breaks a tie.'));
+    fx('sound', { snd: 'meeting-gavel' });
   }
   function meetEnd() {
     let best = 0; S.players.forEach((q, k) => { const b = S.players[best]; if (q.level > b.level || (q.level === b.level && power(q) > power(b))) best = k; });
+    fx('sound', { snd: 'meeting-gavel' });
     win(best, 'meeting');
   }
   function openDeep() {
@@ -4223,7 +4246,8 @@
     'jackpot': { cap: 'Six! Jackpot at the market!', files: ['jackpot-bg', 'jackpot-die6'] },
     'level-bought': { cap: 'A level, bought and paid for!', files: ['level-bought-bg', 'level-bought-sack', 'level-bought-cert'] },
     'goal-done': { cap: 'A secret goal is complete!', files: ['goal-done-bg', 'goal-done-tick'] },
-    'last-level': { cap: 'One level from victory!', files: ['last-level-dim', 'last-level-bg', 'last-level-glow', 'last-level-silh-away', 'last-level-silh-stare'] }
+    'last-level': { cap: 'One level from victory!', files: ['last-level-dim', 'last-level-bg', 'last-level-glow', 'last-level-silh-away', 'last-level-silh-stare'] },
+    'chairman': { cap: 'The meeting is called to order!', files: ['chairman-bg', 'chairman-boss', 'chairman-gavel'], ms: 3300 }   // ms: a scene that runs longer than the usual two seconds
   };
   const SCENE_OK = {};
   function sceneLoad() {   // one scene after another, so the game itself is never held up
@@ -4257,12 +4281,13 @@
     else if (id === 'jackpot') h = img('full s-jackpot-bg', f('bg')) + img('fx fx-jp-coin', FXP + 'coin-pop.webp') + img('fx fx-jp-spark', FXP + 'sparkle.webp') + img('prop prop-die6', f('die6'));
     else if (id === 'level-bought') h = img('full s-bought-bg', f('bg')) + img('prop prop-sack', f('sack')) + img('prop prop-cert', f('cert'));
     else if (id === 'goal-done') h = img('full s-goal-bg', f('bg')) + img('fx fx-goal-spark', FXP + 'sparkle.webp') + img('prop prop-tick', f('tick'));
+    else if (id === 'chairman') { wrap = ' s-chair-wrap'; h = img('full s-chair-bg', f('bg')) + img('full s-chair-boss', f('boss')) + img('full s-chair-gavel', f('gavel')); }
     else if (id === 'last-level') { wrap = ' s-last-wrap'; h = img('full', f('dim')) + img('full s-last-bright', f('bg')) + img('prop prop-door-glow', f('glow')) + img('prop prop-silh silh-away', f('silh-away')) + img('prop prop-silh silh-stare', f('silh-stare')); }
-    el.id = 'scenepop';
+    el.id = 'scenepop'; if (a.ms) { el.className = 'long'; el.style.setProperty('--scms', a.ms + 'ms'); }
     el.innerHTML = `<div class="scw" style="transform:scale(${Math.min(1, innerWidth * 0.94 / 600, innerHeight * 0.8 / 430).toFixed(3)})"><div class="scene-overlay showing"><div class="scene-frame"><div class="layer-wrap${wrap}">${h}</div></div><div class="caption">${tx(a.cap)}</div></div></div>`;
     document.body.appendChild(el);
     snd('scene-' + id);
-    setTimeout(() => { if (el.parentNode) el.remove(); }, 2250);
+    setTimeout(() => { if (el.parentNode) el.remove(); }, a.ms || 2250);
     return true;
   }
   function stamp(id, who, o) {
@@ -4365,7 +4390,9 @@
         else if (d.type === 'skill') { pop(d.by, d.text, 'skill', 2); if (d.snd === 'squeak') stamp('squeak-burst', d.by, { size: innerWidth <= 640 ? 84 : 104 }); }
         else if (d.type === 'stamp') { stamp(d.id, d.at, { move: d.move, size: d.size }); snd(d.id); wait = 520; }
         else if (d.type === 'dice') { rollDie(d); wait = 950; }
-        else if (d.type === 'scene') { if (showScene(d.id)) wait = 2100; }
+        else if (d.type === 'scene') { if (showScene(d.id)) wait = (SCENES[d.id].ms || 2250) - 150; }
+        else if (d.type === 'sound') wait = 150;   // nothing to see: its sound was started above
+        else if (d.type === 'verdict') { pop(d.by, `<img class="vd" src="rascals-art/web/ui/meeting-${d.ok ? 'nod' : 'pass'}.webp" alt="" draggable="false" onerror="this.remove()"><span>${d.ok ? A('The Chairman nods', 'Başkan onaylıyor') : A('The Chairman looks past', 'Başkan yüz çeviriyor')}</span>`, (d.ok ? 'good' : 'bad') + ' vdp'); wait = 950; }
         else if (d.type === 'duel') { clash(d); wait = 1150; }
         else if (d.type === 'burst') burst(d.at, d.color);
         else if (d.type === 'win') confetti();
@@ -4531,6 +4558,13 @@
   }
   const awardsHTML = () => !S.awards || !S.awards.length ? '' : `<div class="awards"><h3>${tx('Also honoured tonight')}</h3>` + S.awards.map(a => { const d = AWARDS.find(q => q[0] === a.id); return `<div class="award"><i>${AWARD_ART.has(a.id) ? `<img src="rascals-art/web/award/${AWARD_FILE[a.id]}.webp" alt="">` : '★'}</i><div><strong>${tx(d[1])}</strong><span>${P(a.i).name}, ${tx(d[2]).replace('{}', a.n)}</span></div></div>`; }).join('') + '</div>';
   const lastHTML = () => S && S.meeting === 'last' && S.winner == null ? `<p class="hint">${A('The meeting is nearly over: these are the last turns. When they are done, whoever stands on the highest level wins; power breaks a tie.', 'Toplantı bitmek üzere: bunlar son turlar. Bitince en yüksek seviyedeki oyuncu kazanır; eşitlikte güce bakılır.')}</p>` : '';
+  const MEET_HEAD = k => `<img class="meethead" src="rascals-art/web/ui/meeting-${k}.webp" alt="" draggable="false" onerror="this.remove()">`;   // the Chairman's side of the table, over each of his two questions
+  let MEET_PRE = false;
+  function meetPreload() {   // fetched on every device the moment the meeting begins, so nothing pops in late
+    if (MEET_PRE || !S || !S.meeting) return;
+    MEET_PRE = true;
+    for (const f of ['meeting-offer', 'meeting-unworthy', 'meeting-nod', 'meeting-pass', 'backdrop-meeting']) { const im = new Image(); im.src = 'rascals-art/web/ui/' + f + '.webp'; PIC_KEEP.push(im); }
+  }
   function panelHTML() { const h = panelHTML0(); return h + (h ? lastHTML() + hintHTML() : ''); }
   function panelHTML0() {
     const asked = S.prompt, away = NET.role && asked && asked.i !== S.viewer, pr = away ? null : asked, F = S.fight;   // online, a question for someone else is theirs to answer
@@ -4579,8 +4613,8 @@
       case 'staff': return tl`<h2>${p.name}, the staff room is empty</h2><p>Rest and get all your hearts back, or search the cupboards for loot. Not both. You have <b>${plural(p.hearts, 'heart')}</b>.</p>${row}`;
       case 'well': return tl`<h2>${p.name}, make a wish?</h2><p>Throw in ${WELL_GOLD} gold and roll the die: 1 or 2, nothing; 3, 4 or 5, a loot card; 6, a level. Or just drink. You have <b>${p.gold} gold</b>.</p>${row}`;
       case 'shop': return tl`<h2>${p.name}, the till is open</h2><p>Nobody is watching the gift shop. Leave ${SHOP_GOLD} gold and take a second loot card? You have <b>${p.gold} gold</b>.</p>${row}`;
-      case 'offer': return tl`<h2>${p.name}, what do you bring?</h2><p>The Brass Chairman waits. Whatever you bring is gone for good. The biggest offering rises 2 levels and the smallest drops 1, and nobody sees yours until everyone has chosen.</p>${row}`;
-      case 'unworthy': return tl`<h2>${p.name}, whom do you find unworthy?</h2><p>Name one rival. The offering of whoever is named most counts only half.</p>${row}`;
+      case 'offer': return MEET_HEAD('offer') + tl`<h2>${p.name}, what do you bring?</h2><p>The Brass Chairman waits. Whatever you bring is gone for good. The biggest offering rises 2 levels and the smallest drops 1, and nobody sees yours until everyone has chosen.</p>${row}`;
+      case 'unworthy': return MEET_HEAD('unworthy') + tl`<h2>${p.name}, whom do you find unworthy?</h2><p>Name one rival. The offering of whoever is named most counts only half.</p>${row}`;
       case 'fork': return tl`<h2>${p.name}, which way?</h2><p>These are the next two doors. Open one. The other goes to the bottom of the deck.</p><div class="hand">${pr.ctx.cards.map((c, k) => cardHTML(c, btn('pick:' + k, tx('Open this door')))).join('')}</div>`;
       case 'passcard': return tl`<h2>${p.name}, pass a card on</h2><p>Group Photo: choose one card from your hand below. It goes to ${P(pr.ctx.to).name}.</p>`;
       case 'letter': return tl`<h2>${p.name}, you have mail</h2><p>${P(pr.ctx.from).name} has sent you a Strongly Worded Letter. Give them one card from your hand below, or lose 1 heart. You cannot lose your last heart this way.</p>${row}`;
@@ -4859,8 +4893,10 @@
     $('#ticker').innerHTML = (PAUSED ? `<b class="warn">${tx('Paused. Tap the play button in the menu to go on.')}</b>` : '') + (NET.role === 'guest' && NET.stale ? `<b class="warn">${tx(STALE)}</b>` : '') + (S.log.length ? `<span>${tx('What just happened')}</span>${S.log[0]}` : '');
     const shown = pr && pr.kind === 'peek' && (!NET.role || pr.i === S.viewer) ? pr.ctx.card : S.card;   // online, only the player who is peeking sees the next door
     const piles = [['door', 'Doors', S.doors.length], ['loot', 'Loot', S.loot.length]].concat(RULES.underdog ? [['under', 'Underdog', S.under.length]] : []);
-    const decks = `<div class="decks">${piles.map(([k, name, n]) => `<div class="deck" data-deck="${k}"><span class="pile${n && n <= 12 ? ' few' : ''}${!n && ui('deck-slot') ? ' none' : ''}">${(!n && ui('deck-slot')) || backArt(k)}</span><span class="dl">${tx(name)}</span>${n ? `<b>${n}</b>` : ''}</div>`).join('')}</div>`;
-    $('#table').innerHTML = decks + (shown ? cardHTML(shown, '', true) : '') + `<div class="panel${S.winner != null ? ' won' : ''}">${panelHTML()}</div>`;
+    meetPreload();
+    const gone = k => k === 'door' && meetOn() && !S.doors.length;   // a shorter dungeon: the last door has been opened, and where the deck lay there is a doorway with no door
+    const decks = `<div class="decks">${piles.map(([k, name, n]) => `<div class="deck" data-deck="${k}"><span class="pile${n && n <= 12 ? ' few' : ''}${gone(k) ? ' gone' : !n && ui('deck-slot') ? ' none' : ''}">${gone(k) ? `<img src="rascals-art/web/ui/last-door.webp" alt="" draggable="false" onerror="this.remove()">` : (!n && ui('deck-slot')) || backArt(k)}</span><span class="dl">${tx(name)}</span>${n ? `<b>${n}</b>` : ''}</div>`).join('')}</div>`;
+    $('#table').innerHTML = decks + (shown ? cardHTML(shown, '', true) : '') + `<div class="panel${S.winner != null ? ' won' + (S.winHow === 'meeting' ? ' meet' : '') : ''}">${panelHTML()}</div>`;
     $('#log').innerHTML = S.log.map(l => `<li>${l}</li>`).join('');
     $('#mine').innerHTML = T ? tableMineHTML() : mineHTML();
     const acts = $('#tblacts'); acts.innerHTML = '';
