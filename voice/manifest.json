@@ -159,9 +159,9 @@
     "target_files": 416,
     "pending_files": 0,
     "total_mb": 20.11,
-    "avg_duration_s": 4.19,
-    "min_duration_s": 0.3,
-    "max_duration_s": 11.13
+    "avg_duration_s": 4.18,
+    "min_duration_s": 0.62,
+    "max_duration_s": 9.21
   },
   "clips": {
     "shared": {
@@ -327,158 +327,158 @@
         "slow-1": {
           "file": "voice/tr/slow-1.mp3",
           "text": "Bugün içinde olur mu?",
-          "duration_s": 1.78,
-          "size_kb": 21.4
+          "duration_s": 1.41,
+          "size_kb": 17.1
         },
         "slow-2": {
           "file": "voice/tr/slow-2.mp3",
           "text": "Yaşlandım burada.",
-          "duration_s": 1.8,
-          "size_kb": 21.4
+          "duration_s": 1.26,
+          "size_kb": 15.3
         },
         "slow-3": {
           "file": "voice/tr/slow-3.mp3",
           "text": "Acele etme. Nasılsa sonsuza kadar buradayız.",
-          "duration_s": 3.91,
-          "size_kb": 46.2
+          "duration_s": 3.37,
+          "size_kb": 40.1
         },
         "low-1": {
           "file": "voice/tr/low-1.mp3",
           "text": "Kendimi pek iyi hissetmiyorum.",
-          "duration_s": 2.92,
-          "size_kb": 34.6
+          "duration_s": 2.29,
+          "size_kb": 27.2
         },
         "low-2": {
           "file": "voice/tr/low-2.mp3",
           "text": "Zemin hep böyle döner miydi?",
-          "duration_s": 1.88,
-          "size_kb": 22.7
+          "duration_s": 2.23,
+          "size_kb": 26.6
         },
         "big-1": {
           "file": "voice/tr/big-1.mp3",
           "text": "Zindan müdürüyle görüşmek istiyorum.",
-          "duration_s": 2.02,
-          "size_kb": 24.2
+          "duration_s": 1.71,
+          "size_kb": 20.5
         },
         "big-2": {
           "file": "voice/tr/big-2.mp3",
           "text": "Bu benim görev tanımımda yok.",
-          "duration_s": 1.89,
-          "size_kb": 22.7
+          "duration_s": 1.84,
+          "size_kb": 22.0
         },
         "hexed-1": {
           "file": "voice/tr/hexed-1.mp3",
           "text": "Ayıp.",
-          "duration_s": 0.65,
-          "size_kb": 8.0
+          "duration_s": 0.68,
+          "size_kb": 8.6
         },
         "hexed-2": {
           "file": "voice/tr/hexed-2.mp3",
           "text": "Bunu cüzdanımda hissettim.",
-          "duration_s": 2.42,
-          "size_kb": 28.8
+          "duration_s": 2.51,
+          "size_kb": 30.0
         },
         "duel-win-1": {
           "file": "voice/tr/duel-win-1.mp3",
           "text": "Kişisel bir şey değil. Çoğunlukla.",
-          "duration_s": 2.67,
-          "size_kb": 31.8
+          "duration_s": 2.76,
+          "size_kb": 32.8
         },
         "duel-win-2": {
           "file": "voice/tr/duel-win-2.mp3",
           "text": "Gelecek tur aynı saatte?",
-          "duration_s": 1.73,
-          "size_kb": 20.8
+          "duration_s": 1.46,
+          "size_kb": 17.4
         },
         "lost-1": {
           "file": "voice/tr/lost-1.mp3",
           "text": "O üstümdeydi!",
-          "duration_s": 1.23,
-          "size_kb": 15.0
+          "duration_s": 1.13,
+          "size_kb": 13.8
         },
         "lost-2": {
           "file": "voice/tr/lost-2.mp3",
           "text": "O hediyeydi!",
-          "duration_s": 1.22,
-          "size_kb": 14.7
+          "duration_s": 1.1,
+          "size_kb": 13.2
         },
         "danger-1": {
           "file": "voice/tr/danger-1.mp3",
           "text": "Biri durdursun şunu! Ben olmam, meşgulüm.",
-          "duration_s": 3.27,
-          "size_kb": 38.9
+          "duration_s": 2.9,
+          "size_kb": 34.3
         },
         "danger-2": {
           "file": "voice/tr/danger-2.mp3",
           "text": "Kimse bir şey yapmayacak mı?",
-          "duration_s": 1.58,
-          "size_kb": 19.0
+          "duration_s": 1.46,
+          "size_kb": 17.4
         },
         "think-1": {
           "file": "voice/tr/think-1.mp3",
           "text": "Hmm...",
-          "duration_s": 0.7,
-          "size_kb": 8.6
+          "duration_s": 0.9,
+          "size_kb": 11.0
         },
         "think-2": {
           "file": "voice/tr/think-2.mp3",
           "text": "Bir bakalım...",
-          "duration_s": 1.96,
-          "size_kb": 23.6
+          "duration_s": 0.69,
+          "size_kb": 8.6
         },
         "ko-1": {
           "file": "voice/tr/ko-1.mp3",
           "text": "Beş dakika daha...",
-          "duration_s": 1.27,
-          "size_kb": 15.3
+          "duration_s": 3.71,
+          "size_kb": 43.8
         },
         "win-1": {
           "file": "voice/tr/win-1.mp3",
           "text": "Eşyalarıma teşekkür ederim.",
-          "duration_s": 1.48,
-          "size_kb": 17.8
+          "duration_s": 1.98,
+          "size_kb": 23.6
         },
         "win-2": {
           "file": "voice/tr/win-2.mp3",
           "text": "Şüphesi olan var mıydı?",
-          "duration_s": 1.41,
-          "size_kb": 16.8
+          "duration_s": 1.43,
+          "size_kb": 17.1
         },
         "door-kick": {
           "file": "voice/tr/door-kick.mp3",
           "text": "Tık tık. Umarım kimse yoktur.",
-          "duration_s": 3.03,
-          "size_kb": 36.1
+          "duration_s": 2.32,
+          "size_kb": 27.6
         },
         "level-up": {
           "file": "voice/tr/level-up.mp3",
           "text": "Ooo, yepyeni seviye. Özgeçmişime yazarım.",
-          "duration_s": 7.32,
-          "size_kb": 86.3
+          "duration_s": 3.77,
+          "size_kb": 44.7
         },
         "loot-find": {
           "file": "voice/tr/loot-find.mp3",
           "text": "Bulanındır. Fişine hiç bakma.",
-          "duration_s": 2.37,
-          "size_kb": 28.2
+          "duration_s": 1.79,
+          "size_kb": 21.4
         },
         "flee": {
           "file": "voice/tr/flee.mp3",
           "text": "Taktiksel geri çekilme! Tamamen planlıydı!",
-          "duration_s": 2.89,
-          "size_kb": 34.3
+          "duration_s": 2.55,
+          "size_kb": 30.3
         },
         "betray": {
           "file": "voice/tr/betray.mp3",
           "text": "Ups. Dövüşüne ufak bir sorun düşürdüm.",
-          "duration_s": 1.04,
-          "size_kb": 12.6
+          "duration_s": 2.43,
+          "size_kb": 28.8
         },
         "taunt": {
           "file": "voice/tr/taunt.mp3",
           "text": "Cesur strateji. Bakalım ne kadar fena batacak.",
-          "duration_s": 1.69,
-          "size_kb": 20.2
+          "duration_s": 3.33,
+          "size_kb": 39.5
         }
       }
     },
@@ -963,122 +963,122 @@
         "slow-1": {
           "file": "voice/tr/troll/slow-1.mp3",
           "text": "Heeeey... bitti mi artık?",
-          "duration_s": 1.72,
-          "size_kb": 20.5
+          "duration_s": 5.37,
+          "size_kb": 63.4
         },
         "slow-2": {
           "file": "voice/tr/troll/slow-2.mp3",
           "text": "Hangi oyunu oynuyoduk unuttum ya...",
-          "duration_s": 7.3,
-          "size_kb": 86.0
+          "duration_s": 5.52,
+          "size_kb": 65.2
         },
         "slow-3": {
           "file": "voice/tr/troll/slow-3.mp3",
           "text": "Acele etme! Ben zaten duvarı izliyom.",
-          "duration_s": 5.22,
-          "size_kb": 61.5
+          "duration_s": 4.5,
+          "size_kb": 53.3
         },
         "low-1": {
           "file": "voice/tr/troll/low-1.mp3",
           "text": "Ooooh... karnım bi garip oldu...",
-          "duration_s": 3.98,
-          "size_kb": 47.1
+          "duration_s": 6.26,
+          "size_kb": 73.8
         },
         "low-2": {
           "file": "voice/tr/troll/low-2.mp3",
           "text": "Vay be... niye iki tavan var?",
-          "duration_s": 5.62,
-          "size_kb": 66.4
+          "duration_s": 4.4,
+          "size_kb": 52.0
         },
         "big-1": {
           "file": "voice/tr/troll/big-1.mp3",
           "text": "Eee... zindan başı ile görüşmek istiyom.",
-          "duration_s": 4.92,
-          "size_kb": 58.2
+          "duration_s": 4.48,
+          "size_kb": 53.0
         },
         "big-2": {
           "file": "voice/tr/troll/big-2.mp3",
           "text": "Hey! Canavarın geri vuracağını söylemediler!",
-          "duration_s": 5.86,
-          "size_kb": 69.2
+          "duration_s": 4.47,
+          "size_kb": 53.0
         },
         "hexed-1": {
           "file": "voice/tr/troll/hexed-1.mp3",
           "text": "Hey! Çok ayıp!",
-          "duration_s": 2.88,
-          "size_kb": 34.3
+          "duration_s": 2.5,
+          "size_kb": 29.7
         },
         "hexed-2": {
           "file": "voice/tr/troll/hexed-2.mp3",
           "text": "Ayy! Parlak altınlarım bile acıdı!",
-          "duration_s": 5.83,
-          "size_kb": 68.9
+          "duration_s": 5.99,
+          "size_kb": 70.7
         },
         "duel-win-1": {
           "file": "voice/tr/troll/duel-win-1.mp3",
           "text": "Hehe! Ben kazandım! Güzel vurdum!",
-          "duration_s": 6.11,
-          "size_kb": 71.9
+          "duration_s": 6.51,
+          "size_kb": 76.8
         },
         "duel-win-2": {
           "file": "voice/tr/troll/duel-win-2.mp3",
           "text": "Gelecek tur yine kapışak mı dostum?",
-          "duration_s": 4.64,
-          "size_kb": 54.8
+          "duration_s": 3.56,
+          "size_kb": 42.2
         },
         "lost-1": {
           "file": "voice/tr/troll/lost-1.mp3",
           "text": "HEY! O benim en sevdiğim parlak şeydi!",
-          "duration_s": 6.69,
-          "size_kb": 79.0
+          "duration_s": 5.8,
+          "size_kb": 68.6
         },
         "lost-2": {
           "file": "voice/tr/troll/lost-2.mp3",
           "text": "Ayy... onu bana hediye etmişlerdi...",
-          "duration_s": 5.02,
-          "size_kb": 59.4
+          "duration_s": 5.1,
+          "size_kb": 60.3
         },
         "danger-1": {
           "file": "voice/tr/troll/danger-1.mp3",
           "text": "Biri şuna vursun! Ben yemek yiyom!",
-          "duration_s": 5.72,
-          "size_kb": 67.7
+          "duration_s": 5.78,
+          "size_kb": 68.3
         },
         "danger-2": {
           "file": "voice/tr/troll/danger-2.mp3",
           "text": "Eee... şunu durduracak mıyız yoksa?",
-          "duration_s": 4.8,
-          "size_kb": 56.6
+          "duration_s": 5.17,
+          "size_kb": 60.9
         },
         "think-1": {
           "file": "voice/tr/troll/think-1.mp3",
           "text": "Eeeee... hmmm...",
-          "duration_s": 4.91,
-          "size_kb": 57.9
+          "duration_s": 4.54,
+          "size_kb": 53.6
         },
         "think-2": {
           "file": "voice/tr/troll/think-2.mp3",
           "text": "Dur bakalım... büyük sayı hangisinde?",
-          "duration_s": 7.36,
-          "size_kb": 86.6
+          "duration_s": 5.46,
+          "size_kb": 64.3
         },
         "ko-1": {
           "file": "voice/tr/troll/ko-1.mp3",
           "text": "Uyku vakti... yemek gelince uyandır...",
-          "duration_s": 9.91,
-          "size_kb": 116.6
+          "duration_s": 7.06,
+          "size_kb": 83.3
         },
         "win-1": {
           "file": "voice/tr/troll/win-1.mp3",
           "text": "YAŞASIN! En iyi ben vurdum! Pasta nerde?",
-          "duration_s": 1.42,
-          "size_kb": 17.1
+          "duration_s": 5.3,
+          "size_kb": 62.4
         },
         "win-2": {
           "file": "voice/tr/troll/win-2.mp3",
           "text": "Hehe! Büyük kas her zaman kazanır!",
-          "duration_s": 5.84,
-          "size_kb": 68.9
+          "duration_s": 5.0,
+          "size_kb": 59.1
         },
         "door-kick": {
           "file": "voice/tr/troll/door-kick.mp3",
@@ -1089,32 +1089,32 @@
         "level-up": {
           "file": "voice/tr/troll/level-up.mp3",
           "text": "VAY! Daha da büyüdüm! Dur... zaten devdim!",
-          "duration_s": 7.64,
-          "size_kb": 90.0
+          "duration_s": 8.92,
+          "size_kb": 105.0
         },
         "loot-find": {
           "file": "voice/tr/troll/loot-find.mp3",
           "text": "OOOOH! Parlak şey! Kafama takıyom bunu!",
-          "duration_s": 7.35,
-          "size_kb": 86.6
+          "duration_s": 5.35,
+          "size_kb": 63.1
         },
         "flee": {
           "file": "voice/tr/troll/flee.mp3",
           "text": "YOK ARTIK! Çok sivri! Ayaklar koşun!",
-          "duration_s": 6.69,
-          "size_kb": 79.0
+          "duration_s": 6.64,
+          "size_kb": 78.4
         },
         "betray": {
           "file": "voice/tr/troll/betray.mp3",
           "text": "Hehe! Sürpriz canavar! Yakala dostum!",
-          "duration_s": 8.29,
-          "size_kb": 97.7
+          "duration_s": 6.06,
+          "size_kb": 71.3
         },
         "taunt": {
           "file": "voice/tr/troll/taunt.mp3",
           "text": "Hey! Senin şapkan çok komik duruyo! Hehe!",
-          "duration_s": 5.7,
-          "size_kb": 67.3
+          "duration_s": 6.36,
+          "size_kb": 75.0
         }
       }
     },
@@ -1599,158 +1599,158 @@
         "slow-1": {
           "file": "voice/tr/gnome/slow-1.mp3",
           "text": "Tik-tak! Cep saatimin sabrı taşıyor!",
-          "duration_s": 6.76,
-          "size_kb": 79.6
+          "duration_s": 4.58,
+          "size_kb": 54.2
         },
         "slow-2": {
           "file": "voice/tr/gnome/slow-2.mp3",
           "text": "Sakalım adına, beklerken üç icat yaptım!",
-          "duration_s": 2.43,
-          "size_kb": 28.8
+          "duration_s": 3.56,
+          "size_kb": 42.2
         },
         "slow-3": {
           "file": "voice/tr/gnome/slow-3.mp3",
           "text": "Aa, hiç acele etmeyin! Dilekçe yazarım!",
-          "duration_s": 3.17,
-          "size_kb": 37.7
+          "duration_s": 3.31,
+          "size_kb": 39.2
         },
         "low-1": {
           "file": "voice/tr/gnome/low-1.mp3",
           "text": "Eyvah, dişlilerim fazla ısındı...",
-          "duration_s": 3.61,
-          "size_kb": 42.9
+          "duration_s": 3.92,
+          "size_kb": 46.2
         },
         "low-2": {
           "file": "voice/tr/gnome/low-2.mp3",
           "text": "İlginç! Oda neden saat yönünde dönüyor?",
-          "duration_s": 3.91,
-          "size_kb": 46.2
+          "duration_s": 4.19,
+          "size_kb": 49.6
         },
         "big-1": {
           "file": "voice/tr/gnome/big-1.mp3",
           "text": "Saçmalık! Bu zindan yönetmeliğinin dördüncü maddesine aykırı!",
-          "duration_s": 5.79,
-          "size_kb": 68.3
+          "duration_s": 5.9,
+          "size_kb": 69.5
         },
         "big-2": {
           "file": "voice/tr/gnome/big-2.mp3",
           "text": "Skandal! Ben bilginim, kum torbası değil!",
-          "duration_s": 4.8,
-          "size_kb": 56.6
+          "duration_s": 4.86,
+          "size_kb": 57.6
         },
         "hexed-1": {
           "file": "voice/tr/gnome/hexed-1.mp3",
           "text": "Görgüsüzlük!",
-          "duration_s": 2.16,
-          "size_kb": 25.7
+          "duration_s": 1.49,
+          "size_kb": 18.1
         },
         "hexed-2": {
           "file": "voice/tr/gnome/hexed-2.mp3",
           "text": "Ah! İnce ince hesapladığım bütçem!",
-          "duration_s": 2.16,
-          "size_kb": 25.7
+          "duration_s": 3.28,
+          "size_kb": 38.9
         },
         "duel-win-1": {
           "file": "voice/tr/gnome/duel-win-1.mp3",
           "text": "Aha! Saf bilim! Biraz da şans.",
-          "duration_s": 2.23,
-          "size_kb": 26.6
+          "duration_s": 4.25,
+          "size_kb": 50.2
         },
         "duel-win-2": {
           "file": "voice/tr/gnome/duel-win-2.mp3",
           "text": "Harika deneme! Deneyi tekrarlayalım mı?",
-          "duration_s": 4.14,
-          "size_kb": 49.0
+          "duration_s": 2.79,
+          "size_kb": 33.1
         },
         "lost-1": {
           "file": "voice/tr/gnome/lost-1.mp3",
           "text": "DURUN! O prototipin patenti bile çıkmamıştı!",
-          "duration_s": 3.12,
-          "size_kb": 37.0
+          "duration_s": 3.57,
+          "size_kb": 42.2
         },
         "lost-2": {
           "file": "voice/tr/gnome/lost-2.mp3",
           "text": "Şaheserim! Kaç cıvata harcadım biliyor musun?!",
-          "duration_s": 6.84,
-          "size_kb": 80.5
+          "duration_s": 3.8,
+          "size_kb": 45.0
         },
         "danger-1": {
           "file": "voice/tr/gnome/danger-1.mp3",
           "text": "Alarm! Biri durdursun! Gözlüğümü düzeltmeliyim!",
-          "duration_s": 2.75,
-          "size_kb": 32.8
+          "duration_s": 3.88,
+          "size_kb": 45.9
         },
         "danger-2": {
           "file": "voice/tr/gnome/danger-2.mp3",
           "text": "Bu kadar hızlı kazanmaya karşı bir madde yok mu?!",
-          "duration_s": 2.72,
-          "size_kb": 32.4
+          "duration_s": 2.88,
+          "size_kb": 34.3
         },
         "think-1": {
           "file": "voice/tr/gnome/think-1.mp3",
           "text": "Aha... hmmm...",
-          "duration_s": 2.88,
-          "size_kb": 34.3
+          "duration_s": 2.51,
+          "size_kb": 30.0
         },
         "think-2": {
           "file": "voice/tr/gnome/think-2.mp3",
           "text": "İkiyi elde tut... şemaya bakalım...",
-          "duration_s": 2.05,
-          "size_kb": 24.5
+          "duration_s": 2.94,
+          "size_kb": 34.9
         },
         "ko-1": {
           "file": "voice/tr/gnome/ko-1.mp3",
           "text": "Bakım için... sistemi kapatıyorum...",
-          "duration_s": 3.57,
-          "size_kb": 42.2
+          "duration_s": 4.04,
+          "size_kb": 47.8
         },
         "win-1": {
           "file": "voice/tr/gnome/win-1.mp3",
           "text": "Evreka! Muhteşem planlarıma teşekkür ederim!",
-          "duration_s": 4.55,
-          "size_kb": 53.9
+          "duration_s": 4.13,
+          "size_kb": 49.0
         },
         "win-2": {
           "file": "voice/tr/gnome/win-2.mp3",
           "text": "Son ondalığına kadar hesaplandı! Elbette!",
-          "duration_s": 3.63,
-          "size_kb": 42.9
+          "duration_s": 3.48,
+          "size_kb": 41.3
         },
         "door-kick": {
           "file": "voice/tr/gnome/door-kick.mp3",
           "text": "Geri çekilin! Kinetik kapı açma protokolü devrede!",
-          "duration_s": 3.05,
-          "size_kb": 36.1
+          "duration_s": 3.21,
+          "size_kb": 38.0
         },
         "level-up": {
           "file": "voice/tr/gnome/level-up.mp3",
           "text": "Aha! İstatistiksel olarak kanıtlanmış gelişim!",
-          "duration_s": 2.78,
-          "size_kb": 33.1
+          "duration_s": 3.81,
+          "size_kb": 45.0
         },
         "loot-find": {
           "file": "voice/tr/gnome/loot-find.mp3",
           "text": "Muhteşem işçilik! Doğrudan kataloğuma!",
-          "duration_s": 2.13,
-          "size_kb": 25.4
+          "duration_s": 3.15,
+          "size_kb": 37.3
         },
         "flee": {
           "file": "voice/tr/gnome/flee.mp3",
           "text": "Hayatta kalma ihtimali... SIFIR! Kaçın!",
-          "duration_s": 3.07,
-          "size_kb": 36.4
+          "duration_s": 3.06,
+          "size_kb": 36.1
         },
         "betray": {
           "file": "voice/tr/gnome/betray.mp3",
           "text": "Deneye ufak bir değişken ekliyorum! Hehe!",
-          "duration_s": 2.45,
-          "size_kb": 29.1
+          "duration_s": 3.92,
+          "size_kb": 46.5
         },
         "taunt": {
           "file": "voice/tr/gnome/taunt.mp3",
           "text": "Taktiksel verimsizliğin açıkçası utanç verici!",
-          "duration_s": 2.74,
-          "size_kb": 32.4
+          "duration_s": 3.56,
+          "size_kb": 42.2
         }
       }
     },
@@ -2553,158 +2553,158 @@
         "slow-1": {
           "file": "voice/tr/skeleton/slow-1.mp3",
           "text": "Acele et biraz. Ölümsüzlük bile bu kadar sürmez.",
-          "duration_s": 5.53,
-          "size_kb": 65.2
+          "duration_s": 6.69,
+          "size_kb": 78.7
         },
         "slow-2": {
           "file": "voice/tr/skeleton/slow-2.mp3",
           "text": "Üç yüz yıl bekledim, bir saat daha beklerim.",
-          "duration_s": 5.64,
-          "size_kb": 66.4
+          "duration_s": 5.15,
+          "size_kb": 60.9
         },
         "slow-3": {
           "file": "voice/tr/skeleton/slow-3.mp3",
           "text": "Hiç acele etme. Kemiklerim zaten toz oldu.",
-          "duration_s": 6.01,
-          "size_kb": 71.0
+          "duration_s": 6.19,
+          "size_kb": 73.2
         },
         "low-1": {
           "file": "voice/tr/skeleton/low-1.mp3",
           "text": "Eyvah... galiba kaburgam düştü...",
-          "duration_s": 11.13,
-          "size_kb": 131.0
+          "duration_s": 8.24,
+          "size_kb": 97.0
         },
         "low-2": {
           "file": "voice/tr/skeleton/low-2.mp3",
           "text": "Kafatası mı yamuldu, yoksa zemin mi dönüyor?",
-          "duration_s": 4.49,
-          "size_kb": 53.0
+          "duration_s": 4.32,
+          "size_kb": 51.1
         },
         "big-1": {
           "file": "voice/tr/skeleton/big-1.mp3",
           "text": "Söyle bakalım... Üçüncü Romulus hâlâ buranın zindan müdürü mü?",
-          "duration_s": 8.26,
-          "size_kb": 97.3
+          "duration_s": 6.72,
+          "size_kb": 79.3
         },
         "big-2": {
           "file": "voice/tr/skeleton/big-2.mp3",
           "text": "Gerçekten! Mezardan bunun için kalkmadım!",
-          "duration_s": 5.73,
-          "size_kb": 67.7
+          "duration_s": 6.39,
+          "size_kb": 75.3
         },
         "hexed-1": {
           "file": "voice/tr/skeleton/hexed-1.mp3",
           "text": "Hiç yakışmadı!",
-          "duration_s": 2.57,
-          "size_kb": 30.6
+          "duration_s": 2.15,
+          "size_kb": 25.7
         },
         "hexed-2": {
           "file": "voice/tr/skeleton/hexed-2.mp3",
           "text": "Ah! Bunu ta kemiklerimde hissettim!",
-          "duration_s": 2.76,
-          "size_kb": 32.8
+          "duration_s": 5.96,
+          "size_kb": 70.4
         },
         "duel-win-1": {
           "file": "voice/tr/skeleton/duel-win-1.mp3",
           "text": "Kişisel değil. Sadece omurgan zayıftı.",
-          "duration_s": 1.52,
-          "size_kb": 18.4
+          "duration_s": 6.11,
+          "size_kb": 71.9
         },
         "duel-win-2": {
           "file": "voice/tr/skeleton/duel-win-2.mp3",
           "text": "Hoş düelloydu! Gelecek yüzyıl yine?",
-          "duration_s": 4.42,
-          "size_kb": 52.3
+          "duration_s": 5.14,
+          "size_kb": 60.6
         },
         "lost-1": {
           "file": "voice/tr/skeleton/lost-1.mp3",
           "text": "Bak sen! Onunla gömülmüştüm ben!",
-          "duration_s": 4.84,
-          "size_kb": 57.2
+          "duration_s": 5.25,
+          "size_kb": 62.1
         },
         "lost-2": {
           "file": "voice/tr/skeleton/lost-2.mp3",
           "text": "O Tunç Çağı'ndan yadigârdı!",
-          "duration_s": 5.38,
-          "size_kb": 63.7
+          "duration_s": 5.78,
+          "size_kb": 68.3
         },
         "danger-1": {
           "file": "voice/tr/skeleton/danger-1.mp3",
           "text": "Biri durdursun şunu! Dizlerim fena gıcırdıyor!",
-          "duration_s": 4.69,
-          "size_kb": 55.4
+          "duration_s": 5.5,
+          "size_kb": 64.9
         },
         "danger-2": {
           "file": "voice/tr/skeleton/danger-2.mp3",
           "text": "Benim zamanımda öndekini hemen durdururlardı!",
-          "duration_s": 2.69,
-          "size_kb": 31.8
+          "duration_s": 5.46,
+          "size_kb": 64.6
         },
         "think-1": {
           "file": "voice/tr/skeleton/think-1.mp3",
           "text": "Hmmm...",
-          "duration_s": 0.3,
-          "size_kb": 4.0
+          "duration_s": 2.44,
+          "size_kb": 29.1
         },
         "think-2": {
           "file": "voice/tr/skeleton/think-2.mp3",
           "text": "Kadim stratejimi nereye koymuştum...",
-          "duration_s": 6.48,
-          "size_kb": 76.5
+          "duration_s": 3.84,
+          "size_kb": 45.6
         },
         "ko-1": {
           "file": "voice/tr/skeleton/ko-1.mp3",
           "text": "Tabuta dönüş... beş on yıl daha...",
-          "duration_s": 5.63,
-          "size_kb": 66.4
+          "duration_s": 4.2,
+          "size_kb": 49.6
         },
         "win-1": {
           "file": "voice/tr/skeleton/win-1.mp3",
           "text": "Kalsiyuma ve harika eşyalarıma teşekkürler!",
-          "duration_s": 6.96,
-          "size_kb": 82.0
+          "duration_s": 6.74,
+          "size_kb": 79.6
         },
         "win-2": {
           "file": "voice/tr/skeleton/win-2.mp3",
           "text": "Asırlık bir ustadan şüphe mi ettin?",
-          "duration_s": 7.26,
-          "size_kb": 85.4
+          "duration_s": 4.91,
+          "size_kb": 57.9
         },
         "door-kick": {
           "file": "voice/tr/skeleton/door-kick.mp3",
           "text": "Tık tık! İçeride hâlâ yaşayan var mı?",
-          "duration_s": 3.88,
-          "size_kb": 45.9
+          "duration_s": 6.94,
+          "size_kb": 81.7
         },
         "level-up": {
           "file": "voice/tr/skeleton/level-up.mp3",
           "text": "Dört yüz yıl sonra hâlâ yeni numaralar!",
-          "duration_s": 8.24,
-          "size_kb": 97.0
+          "duration_s": 6.45,
+          "size_kb": 76.2
         },
         "loot-find": {
           "file": "voice/tr/skeleton/loot-find.mp3",
           "text": "Ha! Bunun yepyeni olduğu günleri hatırlıyorum!",
-          "duration_s": 10.25,
-          "size_kb": 120.6
+          "duration_s": 6.78,
+          "size_kb": 79.9
         },
         "flee": {
           "file": "voice/tr/skeleton/flee.mp3",
           "text": "Kaçın! Kalçam kırılırsa toplaması asır sürer!",
-          "duration_s": 5.06,
-          "size_kb": 59.7
+          "duration_s": 4.58,
+          "size_kb": 54.2
         },
         "betray": {
           "file": "voice/tr/skeleton/betray.mp3",
           "text": "Ah, klasik sırtından bıçaklama! Eski günler!",
-          "duration_s": 6.41,
-          "size_kb": 75.6
+          "duration_s": 7.03,
+          "size_kb": 83.0
         },
         "taunt": {
           "file": "voice/tr/skeleton/taunt.mp3",
           "text": "Neredeyse benim kadar kaskatı dövüşüyorsun!",
-          "duration_s": 5.66,
-          "size_kb": 66.7
+          "duration_s": 6.1,
+          "size_kb": 71.9
         }
       }
     }

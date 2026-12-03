@@ -763,37 +763,39 @@
   .rv.up { animation: glowup 0.8s ease-out; }
   .rv-bn { position: absolute; left: -10px; bottom: -5px; width: 19px; height: 19px; display: block; }
   .rv-bn img { width: 100%; height: 100%; display: block; margin: 0; }
-  .rv-gl { font-size: 0.6rem; color: var(--mustard); white-space: nowrap; margin-top: 1px; }
   .rv-max { display: none; font-size: 0.86em; font-weight: 700; opacity: 0.8; }
   #players.few .rv-max { display: inline; }
   .me-hand.over { color: var(--rust); }
   body.tbl #fx .pop { font-size: 0.95rem; padding: 4px 9px; }
   #view .tags { margin: 0 0 6px; }
-  .rv-ava { position: relative; display: block; width: 40px; height: 40px; flex: none; }
+  .rv-ava { position: relative; display: block; width: 46px; height: 46px; flex: none; }
   .rv-ava > img:first-child, .rv-ava > svg:first-child { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: var(--paper); border: 2px solid var(--ink); display: block; box-sizing: border-box; }
   .rv-lv { position: absolute; right: -9px; bottom: -4px; min-width: 20px; height: 20px; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); font-family: var(--font-display); font-style: normal; font-weight: 400; font-size: 0.72rem; line-height: 1; }
   .rv-mark { position: absolute; left: -10px; top: -8px; width: 22px; height: 22px; display: block; }
   .rv-mark img, .rv-mark svg { width: 100%; height: 100%; display: block; margin: 0; }
-  .rv-cr { position: absolute; right: -14px; top: -7px; padding: 1px 5px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 0.6rem; font-weight: 800; line-height: 1.2; }
-  .rv-nm { max-width: 100%; font-size: 0.66rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-  .rv-st { display: flex; align-items: center; gap: 2px; font-size: 0.68rem; font-weight: 800; line-height: 1; }
-  .rv-st img, .rv-st svg { width: 13px; height: 13px; margin: 0; }
-  .rv-st i { width: 3px; }
-  .rv-st + .rv-st { margin-top: 2px; }
-  .rv-st.a { flex-wrap: wrap; justify-content: center; row-gap: 2px; }
-  .rv-st.a .rv-pw { flex: 1 0 100%; text-align: center; }
-  #players.few .rv-st.a { flex-wrap: nowrap; }
-  #players.few .rv-st.a .rv-pw { flex: none; margin-right: 5px; }
-  .rv-pw { color: var(--mustard); font-weight: 800; font-size: 0.7rem; white-space: nowrap; }
+  .rv-gb { position: absolute; right: -12px; top: -7px; display: inline-flex; align-items: center; gap: 1px; padding: 1px 4px 1px 2px; border-radius: 999px; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); font-size: 0.62rem; font-weight: 900; line-height: 1; }
+  .rv-gb img, .rv-gb svg { width: 12px; height: 12px; margin: 0; }
+  .rv-cr { position: absolute; left: 11px; top: -7px; padding: 1px 5px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 0.6rem; font-weight: 800; line-height: 1.2; }
+  .rv-pf { position: absolute; right: -9px; bottom: -5px; width: 22px; height: 22px; display: block; box-sizing: border-box; border-radius: 50%; overflow: hidden; border: 2px solid var(--ink); background: var(--paper); }
+  .rv-pf img { width: 100%; height: 100%; display: block; object-fit: cover; margin: 0; border-radius: 0; }
+  .rv-nm { max-width: 100%; font-size: 0.66rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+  .rv-sts { display: flex; flex-direction: column; align-items: center; gap: 3px; max-width: 100%; margin-top: 2px; }
+  .rv-st { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 5px; font-size: 0.66rem; font-weight: 800; line-height: 1; }
+  .rv-s { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .rv-s img, .rv-s svg { width: 12px; height: 12px; margin: 0; flex: none; }
+  .rv-s.rv-pw, .rv-s.rv-gl { color: var(--mustard); }
+  .rv-s.over { color: var(--rust); }
   .rv-txt { display: contents; }
-  #players.few .rv { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 7px 10px; text-align: left; }
-  #players.few .rv-ava { width: 48px; height: 48px; }
-  #players.few .rv-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+  #players.few .rv { flex-direction: row; justify-content: flex-start; align-items: center; gap: 13px; padding: 7px 10px; text-align: left; }
+  #players.few .rv-ava { width: 50px; height: 50px; }
+  #players.few .rv-txt { min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
   #players.few .rv-nm { font-size: 0.8rem; margin: 0; }
-  #players.few .rv-st { font-size: 0.76rem; }
-  #players.few .rv-st + .rv-st { margin-top: 0; }
-  #players.few .rv-st img, #players.few .rv-st svg { width: 15px; height: 15px; }
-  #players.few .rv-pw { font-size: 0.84rem; }
+  #players.few .rv-sts { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 9px; margin: 0; }
+  #players.few .rv-st { display: contents; font-size: 0.76rem; }
+  #players.few .rv-s img, #players.few .rv-s svg { width: 15px; height: 15px; }
+  .vstats { display: flex; flex-wrap: wrap; gap: 9px 16px; margin: 2px 0 9px; font-weight: 800; font-size: 1rem; line-height: 1; }
+  .vstats .rv-s { gap: 5px; }
+  .vstats .rv-s img, .vstats .rv-s svg { width: 22px; height: 22px; }
   /* the middle: the only part that may scroll */
   body.tbl #table { grid-row: 3; grid-column: 1 / -1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 6px 10px; }
   body.tbl #table > * { flex: none; }
@@ -838,16 +840,21 @@
   /* you */
   body.tbl #mine { grid-row: 5; grid-column: 1 / -1; display: block; min-width: 0; background: rgba(12, 24, 21, 0.72); border-top: 2px solid var(--felt-line); }
   body.tbl #mine > .empty { padding: 14px 12px; margin: 0; }
-  .me { display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px; }
+  .me { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ava name btns" "ava stats stats"; align-items: center; column-gap: 9px; row-gap: 3px; padding: 6px 10px 2px; }
+  .me > .rv-ava { grid-area: ava; }
+  .me .me-txt { display: contents; }
+  .me .me-nm { grid-area: name; }
+  .me .me-st { grid-area: stats; }
+  .me .me-btns { grid-area: btns; }
   .me.turn .rv-ava > :first-child { border-color: var(--mustard); box-shadow: 0 0 0 2px var(--mustard); }
   .me { cursor: pointer; }
-  .me .rv-ava { width: 42px; height: 42px; }
+  .me .rv-ava { width: 46px; height: 46px; }
   .me-txt { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
   .me-nm { font-weight: 800; font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .me-nm small { font-weight: 700; margin-left: 5px; color: var(--mustard); }
-  .me-st { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: 0.8rem; font-weight: 800; line-height: 1; white-space: nowrap; }
-  .me-s { display: inline-flex; align-items: center; gap: 3px; }
-  .me-st img, .me-st svg { width: 16px; height: 16px; margin: 0; }
+  .me-st { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; font-size: 0.8rem; font-weight: 800; line-height: 1; white-space: nowrap; }
+  .me-st .rv-s { gap: 3px; }
+  .me-st .rv-s img, .me-st .rv-s svg { width: 15px; height: 15px; }
   .me-st i { width: 5px; }
   .me-btns { flex: none; display: flex; gap: 4px; }
   .me-btns button { padding: 4px 6px; font-size: 0.66rem; line-height: 1.15; min-height: 40px; min-width: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
@@ -909,13 +916,14 @@
   #cardbox { display: flex; justify-content: center; padding: 4px 0 8px; }
   #cardbox .card { width: 170px; zoom: 1.35; margin: 0; }
   @media (max-height: 700px) {
-    body.tbl .rv-ava { width: 28px; height: 28px; }
+    body.tbl .rv-ava { width: 36px; height: 36px; }
+    body.tbl .rv-pf { width: 19px; height: 19px; right: -8px; bottom: -4px; }
+    body.tbl .rv-sts { gap: 2px; margin-top: 1px; }
     body.tbl .rv { padding: 3px 1px 3px; }
     body.tbl .rv-nm { margin-top: 1px; }
-    body.tbl .rv-st + .rv-st { margin-top: 1px; }
     body.tbl #players { padding-bottom: 3px; }
-    body.tbl #players.few .rv-ava { width: 38px; height: 38px; }
-    body.tbl .me .rv-ava { width: 38px; height: 38px; }
+    body.tbl #players.few .rv-ava { width: 42px; height: 42px; }
+    body.tbl .me .rv-ava { width: 40px; height: 40px; }
     body.tbl .mhand .hc .card { zoom: 0.54; }
     body.tbl .mhand { padding-top: 26px; padding-bottom: 6px; }
     body.tbl #table { padding-top: 2px; padding-bottom: 2px; gap: 6px; }
@@ -1149,7 +1157,7 @@
   // how long things stay on screen: every pause after a computer player's action and every animation is multiplied by this
   const PACE = { relaxed: 2.6, normal: 1.7, quick: 1 }, PACE_NAME = { relaxed: 'Relaxed', normal: 'Normal', quick: 'Quick' };
   const pace = () => PACE[CFG.pace] || 1;
-  const VERSION = 77;   // goes into every saved game, so results can be told apart by rules version
+  const VERSION = 78;   // goes into every saved game, so results can be told apart by rules version
   const CFG = { n: 3, ai: 1, rec: true, recap: true, fx: true, sound: true, sfx: true, music: true, voice: true, talk: true, hints: true, scenes: true, table: false, room: true, pace: 'relaxed', rules: RULES, seats: BOTS.map((b, k) => ({ name: k === 0 ? 'Player 1' : b, human: k === 0, ai: 1 })) };
 
   // ---------- professions, classes, races ----------
@@ -3648,7 +3656,7 @@
   }
   preloadPics();
   /* card backs: rascals-art/web/back/<deck>.webp once it is listed in UI_ART; until then a simple drawing */
-  const TOKEN_IDS = ['heart', 'heart-empty', 'energy', 'energy-empty', 'gold', 'level-star', 'crown', 'bounty', 'deadly', 'ghost', 'knocked-out', 'card', 'backpack', 'helper', 'turn'];
+  const TOKEN_IDS = ['heart', 'heart-empty', 'energy', 'energy-empty', 'gold', 'level-star', 'crown', 'bounty', 'deadly', 'ghost', 'knocked-out', 'card', 'backpack', 'helper', 'turn', 'power', 'gear', 'goal', 'shield'];   // the last four were asked for on 3 Dec 2026: until they are painted, small drawings stand in
   const TYPE_IDS = ['monster', 'trap', 'quiet-room', 'lucky-find', 'gear-head', 'gear-body', 'gear-feet', 'gear-one-hand', 'gear-two-hands', 'one-shot', 'reaction', 'trick', 'hex', 'level-up', 'healing', 'energy', 'escape', 'class', 'race', 'underdog'];
   const UI_ART = new Set(['back/door', 'back/loot', 'back/underdog', 'back/origins'].concat(TOKEN_IDS.map(t => 'token/' + t), TYPE_IDS.map(t => 'type/' + t)));   // the pictures that have been delivered
   const BACKS = {
@@ -3669,10 +3677,13 @@
     return svg('0 -2 100 54', (ICONS[c.kind] || ICONS.draw)(c));
   }
   const mini = body => `<svg class="mini" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g stroke="${INK}" stroke-width="2" stroke-linejoin="round">${body}</g></svg>`;
-  const ICON_DRAWN = { heart: mini(pa('M10 17 L3 9 Q1 4 6 3 Q9 3 10 6 Q11 3 14 3 Q19 4 17 9 Z', RED)), coin: mini(ci(10, 10, 7, GOLD)), star: mini(pa('M10 2 L12.5 7.5 L18 8 L14 12 L15 18 L10 15 L5 18 L6 12 L2 8 L7.5 7.5 Z', SUN)), card: mini(re(5, 2, 10, 16, PAPER, 2)), crown: mini(pa('M3 16 L2 6 L7 10 L10 4 L13 10 L18 6 L17 16 Z', GOLD)) };
+  const ICON_DRAWN = { heart: mini(pa('M10 17 L3 9 Q1 4 6 3 Q9 3 10 6 Q11 3 14 3 Q19 4 17 9 Z', RED)), coin: mini(ci(10, 10, 7, GOLD)), star: mini(pa('M10 2 L12.5 7.5 L18 8 L14 12 L15 18 L10 15 L5 18 L6 12 L2 8 L7.5 7.5 Z', SUN)), card: mini(re(5, 2, 10, 16, PAPER, 2)), crown: mini(pa('M3 16 L2 6 L7 10 L10 4 L13 10 L18 6 L17 16 Z', GOLD)),
+    power: mini(pa('M10 1.5 L13.5 11 H6.5 Z', PAPER) + pa('M4.5 12 H15.5', '', ' stroke-width="2.8" stroke-linecap="round"') + pa('M10 13 V18', '', ' stroke-width="3" stroke-linecap="round"')), gear: mini(pa('M4 16 V11 Q4 4 10 4 Q16 4 16 11 V16 H12.5 V11 H7.5 V16 Z', '#b9c4c9')),
+    goal: mini(pa('M6 5 H16 L13.5 8 L16 11 H6 Z', RED) + pa('M6 18 V3', '', ' stroke-linecap="round"')), shield: mini(pa('M10 3 L16 5 V10 Q16 15 10 17 Q4 15 4 10 V5 Z', SKY)), pack: mini(pa('M5 8 Q5 4 10 4 Q15 4 15 8 V16 H5 Z', '#a5761c') + pa('M7.5 11 H12.5')) };
   /* tokens: rascals-art/web/token/<id>.webp once it is listed in UI_ART; until then the small drawing, or nothing */
   const tok = (id, fallback = '') => UI_ART.has('token/' + id) ? `<img class="mini tok" src="rascals-art/web/token/${id}.webp" alt="" decoding="sync" draggable="false">` : fallback;
-  const ICON = { get heart() { return tok('heart', ICON_DRAWN.heart); }, get coin() { return tok('gold', ICON_DRAWN.coin); }, get star() { return tok('level-star', ICON_DRAWN.star); }, get card() { return tok('card', ICON_DRAWN.card); }, get crown() { return tok('crown', ICON_DRAWN.crown); } };
+  const ICON = { get heart() { return tok('heart', ICON_DRAWN.heart); }, get coin() { return tok('gold', ICON_DRAWN.coin); }, get star() { return tok('level-star', ICON_DRAWN.star); }, get card() { return tok('card', ICON_DRAWN.card); }, get crown() { return tok('crown', ICON_DRAWN.crown); },
+    get power() { return tok('power', ICON_DRAWN.power); }, get gear() { return tok('gear', ICON_DRAWN.gear); }, get goal() { return tok('goal', ICON_DRAWN.goal); }, get shield() { return tok('shield', ICON_DRAWN.shield); }, get pack() { return tok('backpack', ICON_DRAWN.pack); }, get energy() { return tok('energy', '⚡'); } };
   const tokArt = () => document.documentElement.classList.toggle('tokart', ['heart', 'heart-empty', 'energy', 'energy-empty'].every(t => UI_ART.has('token/' + t)));   // the heart and energy pips are painted from the style sheet
   for (const id of TOKEN_IDS) { const im = new Image(); im.onerror = () => { UI_ART.delete('token/' + id); tokArt(); }; im.src = `rascals-art/web/token/${id}.webp`; PIC_KEEP.push(im); }
   tokArt();
@@ -4487,14 +4498,14 @@
     }
     return '';
   }
-  function tagsOf(p, i) {   // what everyone may know about a player beyond the numbers: the Crown's count, the bounty, protection, knocked out or ghost, goals done
+  function tagsOf(p, i, noGoals) {   // what everyone may know about a player beyond the numbers: the Crown's count, the bounty, protection, knocked out or ghost, goals done
     const tags = [];
     if (S.crown === i) tags.push(`<span class="tag crown">${tok('crown')}${tx('Crown')} ${p.crownTurns}/${crownNeed()}</span>`);
     if (RULES.bounty && leader() === i) tags.push(`<span class="tag bounty">${tok('bounty')}${tx('Bounty')}</span>`);
     if (p.armor) tags.push(`<span class="tag">${p.armor}</span>`);
     if (p.state === 'ko') tags.push(`<span class="tag bad">${tok('knocked-out')}${tx('Knocked out')}</span>`);
     if (p.state === 'ghost') tags.push(`<span class="tag bad">${tok('ghost')}${tx('Ghost')}</span>`);
-    if (p.done.length) tags.push(`<span class="tag">${tx('Goals')} ${p.done.length}/3</span>`);
+    if (p.done.length && !noGoals) tags.push(`<span class="tag">${tx('Goals')} ${p.done.length}/3</span>`);
     return tags;
   }
   function playerHTML(p, i) {
@@ -4533,7 +4544,7 @@
     const cards = (list, none) => list.length ? `<div class="hand">${list.map(c => cardHTML(c, gb(p, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(p, c)} on ${p.name}`}</span>` : '')).join('')}</div>` : `<p class="empty">${none}</p>`;
     const who = [pf && `<b>${pf.name}</b>: ${pf.passive} ${skillsHTML(pf)}`, p.cls && `<b>${p.cls.name}</b>: ${p.cls.text}`, p.race && `<b>${p.race.name}</b>: ${p.race.text}`].filter(Boolean);
     return `<div class="panel">` +
-      tl`<p>Level <b>${p.level}</b>, power <b>${power(p)}</b>, <b>${p.hearts} of ${maxHearts(p)} hearts</b>, <b>${p.gold} gold</b>, <b>${plural(p.hand.length, 'card')}</b> in hand (kept secret).</p>` + (tagsOf(p, VIEW).length ? `<div class="tags">${tagsOf(p, VIEW).join('')}</div>` : '') +
+      `<div class="vstats">${statsOf(p, true).join('')}</div>` + (tagsOf(p, VIEW, true).length ? `<div class="tags">${tagsOf(p, VIEW, true).join('')}</div>` : '') +
       `<h3>${tx('Wearing')}</h3>${wornHTML(p, false)}<h3>${tx('Backpack, face up')}</h3>${cards(p.pack, tx('Empty.'))}` +
       (who.length ? `<h3>${tl`Who ${p.name} is`}</h3>${who.map(t => `<p>${t}</p>`).join('')}` : '') + '</div>';
   }
@@ -4600,16 +4611,25 @@
   const TALL = window.matchMedia ? matchMedia('(min-height: 520px)') : { matches: true };
   const tableOn = () => !!S && (CFG.table || TABLE_URL) && TALL.matches;   // a phone on its side has no room for the fixed table: there the long page comes back
   if (TALL.addEventListener) TALL.addEventListener('change', () => { if (S) render(); });
-  const rvBounty = i => RULES.bounty && leader() === i ? `<span class="rv-bn" title="${tx('Bounty')}">${tok('bounty', '$')}</span>` : '';
+  // one number with its picture; what it is can be read by a screen reader and by a long press
+  const statPic = (icon, n, what, cls) => `<span class="rv-s${cls ? ' ' + cls : ''}" title="${esc(what)}" role="img" aria-label="${esc(what)}: ${String(n).replace(/<[^>]*>/g, '')}">${icon}${n}</span>`;
+  const profPin = p => p.prof && (p.cls || p.race) && faceImg(avaKey({ prof: p.prof })) ? `<span class="rv-pf" title="${esc(PROFS[p.prof].name)}">${faceImg(avaKey({ prof: p.prof }))}</span>` : '';   // the face shows class and race; the small round picture at its corner is the profession
+  const statsOf = (p, full) => {   // level and power; hearts and energy; cards, backpack and gear; gold and goals done. full: for the pop-up, where there is room for hearts out of their most and for goals not yet begun
+    const S1 = statPic(ICON.star, p.level, A('Level', 'Seviye')) + statPic(ICON.power, power(p), A('Power', 'Güç'), 'rv-pw');
+    const S2 = statPic(ICON.heart, p.hearts + (full ? '/' + maxHearts(p) : `<small class="rv-max">/${maxHearts(p)}</small>`), A('Hearts', 'Kalp')) + statPic(ICON.energy, p.energy, A('Energy', 'Enerji'));
+    const S3 = statPic(ICON.card, p.hand.length, A('Cards in hand', 'Eldeki kart')) + statPic(ICON.pack, p.pack.length, A('In the backpack', 'Çantada'));
+    const gear = statPic(ICON.gear, p.gear.length, A('Gear on', 'Üstündeki eşya')), gold = statPic(ICON.coin, p.gold, A('Gold', 'Altın')), goals = RULES.goals ? statPic(ICON.goal, p.done.length + '/3', A('Goals done', 'Tamamlanan hedef'), 'rv-gl') : '';
+    return full ? [S1, S2, S3 + gear, gold + goals] : [S1, S2, S3, gear + gold];   // on a chip, gold comes last and takes a line of its own when it is a large sum
+  };
+  const rvBounty = i => (RULES.bounty && leader() === i ? `<span class="rv-bn" title="${tx('Bounty')}">${tok('bounty', '$')}</span>` : '') + (RULES.goals && P(i).done.length ? `<span class="rv-gb" title="${A('Goals done', 'Tamamlanan hedef')}">${ICON.goal}${P(i).done.length}</span>` : '');   // the bounty at the foot of the picture; goals done as a flag at its top, because three of them win the game
   function placeMenu(inSheet) { const nav = $('nav.menu'), home = inSheet ? $('#pane-menu') : $('.wrap > header'); if (nav && home && nav.parentNode !== home) home.appendChild(nav); }
   const rvMark = i => { const p = P(i); return S.crown === i ? `<span class="rv-mark">${ICON.crown}</span><span class="rv-cr">${p.crownTurns}/${crownNeed()}</span>` : p.state === 'ko' ? `<span class="rv-mark">${tok('knocked-out', '✕')}</span>` : p.state === 'ghost' ? `<span class="rv-mark">${tok('ghost', '☁')}</span>` : S.winner == null && i < S.turn && ui('seat-ready') ? `<span class="rv-mark">${ui('seat-ready', 'seal')}</span>` : ''; };
   function rivalsHTML() {
     const n = S.players.length, v = S.viewer, order = S.players.map((_, k) => (v + 1 + k) % n).filter(i => i !== v);   // in seat order, starting with whoever plays after you
     const picks = PICK ? pickOpts(S.prompt, PICK) : [];
     return order.map(i => { const p = P(i), po = picks.find(o => o.a === PICK + ':' + i);
-      return `<button type="button" class="rv${S.turn === i && S.winner == null ? ' turn' : ''}${p.state !== 'ok' ? ' out' : ''}${po ? ' pick' : PICK ? ' dim' : ''}" data-view="${i}"${po ? ` data-pick="${po.a}"` : ''} aria-label="${esc(p.name)}"><span class="rv-ava">${avatar(look(p))}<i class="rv-lv">${p.level}</i>${rvMark(i)}${rvBounty(i)}</span>` +
-        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-st a"><b class="rv-pw">${tl`power ${power(p)}`}</b>${ICON.heart}${p.hearts}<small class="rv-max">/${maxHearts(p)}</small><i></i>${tok('energy', '⚡')}${p.energy}</span><span class="rv-st">${ICON.card}${p.hand.length}<i></i>${ICON.coin}${p.gold}</span>` +
-        `${RULES.goals && p.done.length ? `<span class="rv-st rv-gl">${tx('Goals')} ${p.done.length}/3</span>` : ''}</span></button>`; }).join('');   // three goals done win the game, so everyone sees how far a rival is
+      return `<button type="button" class="rv${S.turn === i && S.winner == null ? ' turn' : ''}${p.state !== 'ok' ? ' out' : ''}${po ? ' pick' : PICK ? ' dim' : ''}" data-view="${i}"${po ? ` data-pick="${po.a}"` : ''} aria-label="${esc(p.name)}"><span class="rv-ava">${avatar(look(p))}${rvMark(i)}${rvBounty(i)}${profPin(p)}</span>` +
+        `<span class="rv-txt"><span class="rv-nm">${p.name}</span><span class="rv-sts">${statsOf(p).map(l => `<span class="rv-st">${l}</span>`).join('')}</span></span></button>`; }).join('');   // everything about a rival without a tap: who they are, level and power, hearts and energy, cards, backpack, gear, gold, goals done
   }
   function tableMineHTML() {
     const m = mineHTML(true), box = (id, h) => { $(id).innerHTML = h; };
@@ -4624,8 +4644,8 @@
     const b = (sh, n, label, live) => `<button type="button" class="ghost${live ? ' live' : ''}" data-sheet="${sh}"><b>${n}</b>${label}</button>`;
     const shop = S.market.length || (RULES.stall && S.stall && S.stall.length);
     const btns = b('gear', v.gear.length, A('Gear', 'Eşya')) + b('pack', v.pack.length, tx('Backpack'), v.pack.some(c => of(c).length)) + (RULES.goals ? b('goals', v.done.length + '/3', tx('Goals')) : '') + (shop ? b('shop', ICON.coin, A('Market', 'Pazar'), m.swap || m.buy) : '');
-    const me = `<div class="me${S.turn === i && S.winner == null ? ' turn' : ''}" data-view="${i}" role="button" tabindex="0" aria-label="${esc(v.name)}"><span class="rv-ava">${avatar(look(v))}<i class="rv-lv">${v.level}</i>${rvMark(i)}${rvBounty(i)}</span>` +
-      `<div class="me-txt"><span class="me-nm">${v.name}<small>${tl`power ${power(v)}`}</small></span><span class="me-st"><span class="me-s">${ICON.heart}${v.hearts}/${maxHearts(v)}</span><span class="me-s">${tok('energy', '⚡')}${v.energy}</span><span class="me-s">${ICON.coin}${v.gold}</span><span class="me-s me-hand${v.hand.length > handLimit(v) ? ' over' : ''}" title="${tl`${v.name}'s hand (${v.hand.length} of ${handLimit(v)})`}">${ICON.card}${v.hand.length}/${handLimit(v)}</span></span></div><div class="me-btns">${btns}</div></div>`;
+    const me = `<div class="me${S.turn === i && S.winner == null ? ' turn' : ''}" data-view="${i}" role="button" tabindex="0" aria-label="${esc(v.name)}"><span class="rv-ava">${avatar(look(v))}${rvMark(i)}${rvBounty(i)}${profPin(v)}</span>` +
+      `<div class="me-txt"><span class="me-nm">${v.name}</span><span class="me-st">${statPic(ICON.star, v.level, A('Level', 'Seviye'))}${statPic(ICON.power, power(v), A('Power', 'Güç'), 'rv-pw')}${statPic(ICON.heart, v.hearts + '/' + maxHearts(v), A('Hearts', 'Kalp'))}${statPic(ICON.energy, v.energy, A('Energy', 'Enerji'))}${statPic(ICON.coin, v.gold, A('Gold', 'Altın'))}${statPic(ICON.card, v.hand.length + '/' + handLimit(v), A('Cards in hand, of the most you may keep', 'Eldeki kart, tutabileceğin en fazla sayıya göre'), v.hand.length > handLimit(v) ? 'over' : '')}</span></div><div class="me-btns">${btns}</div></div>`;
     const tag = pickAny ? A('choose', 'seç') : A('playable', 'oynanır');
     const hand = v.hand.length ? v.hand.map(c => `<button type="button" class="hc${can(c) ? ' can' : ''}" data-hc="${c.id}" aria-label="${esc(c.name)}">${can(c) ? `<span class="tagp">${tag}</span>` : ''}${cardHTML(c)}</button>`).join('') : tx('<p class="empty">No cards. Go and find some.</p>');
     return me + `<div class="mhand">${hand}</div>`;
