@@ -334,7 +334,8 @@
           "rooms": [
             "tavern",
             "staffroom"
-          ]
+          ],
+          "after": "run"
         },
         {
           "id": "bard-diss-cursed-dice",
@@ -346,7 +347,8 @@
             "tavern",
             "guildhall",
             "staffroom"
-          ]
+          ],
+          "after": "one"
         },
         {
           "id": "bard-diss-hoarder",
@@ -357,7 +359,8 @@
           "rooms": [
             "tavern",
             "guildhall"
-          ]
+          ],
+          "after": "hoard"
         }
       ]
     }
@@ -383,7 +386,13 @@
           "glow": "#d99b26",
           "glow-climax": "#c93b2b"
         },
-        "edge": "rascals-art/web/atmo/order/edge.webp"
+        "edge": "rascals-art/web/atmo/order/edge.webp",
+        "dice": "rascals-art/web/atmo/order/",
+        "props": [
+          "rascals-art/web/atmo/order/prop-1.webp",
+          "rascals-art/web/atmo/order/prop-2.webp",
+          "rascals-art/web/atmo/order/prop-3.webp"
+        ]
       }
     },
     {
@@ -406,7 +415,13 @@
           "glow": "#e07a24",
           "glow-climax": "#d6421f"
         },
-        "edge": "rascals-art/web/atmo/tankard/edge.webp"
+        "edge": "rascals-art/web/atmo/tankard/edge.webp",
+        "dice": "rascals-art/web/atmo/tankard/",
+        "props": [
+          "rascals-art/web/atmo/tankard/prop-1.webp",
+          "rascals-art/web/atmo/tankard/prop-2.webp",
+          "rascals-art/web/atmo/tankard/prop-3.webp"
+        ]
       }
     },
     {
@@ -429,7 +444,13 @@
           "glow": "#e68e32",
           "glow-climax": "#d44626"
         },
-        "edge": "rascals-art/web/atmo/fiddler/edge.webp"
+        "edge": "rascals-art/web/atmo/fiddler/edge.webp",
+        "dice": "rascals-art/web/atmo/fiddler/",
+        "props": [
+          "rascals-art/web/atmo/fiddler/prop-1.webp",
+          "rascals-art/web/atmo/fiddler/prop-2.webp",
+          "rascals-art/web/atmo/fiddler/prop-3.webp"
+        ]
       }
     },
     {
@@ -452,7 +473,13 @@
           "glow": "#c96a48",
           "glow-climax": "#d12d3b"
         },
-        "edge": "rascals-art/web/atmo/long-table/edge.webp"
+        "edge": "rascals-art/web/atmo/long-table/edge.webp",
+        "dice": "rascals-art/web/atmo/long-table/",
+        "props": [
+          "rascals-art/web/atmo/long-table/prop-1.webp",
+          "rascals-art/web/atmo/long-table/prop-2.webp",
+          "rascals-art/web/atmo/long-table/prop-3.webp"
+        ]
       }
     },
     {
@@ -475,7 +502,13 @@
           "glow": "#d6a03b",
           "glow-climax": "#c93b42"
         },
-        "edge": "rascals-art/web/atmo/brass/edge.webp"
+        "edge": "rascals-art/web/atmo/brass/edge.webp",
+        "dice": "rascals-art/web/atmo/brass/",
+        "props": [
+          "rascals-art/web/atmo/brass/prop-1.webp",
+          "rascals-art/web/atmo/brass/prop-2.webp",
+          "rascals-art/web/atmo/brass/prop-3.webp"
+        ]
       }
     },
     {
@@ -498,7 +531,13 @@
           "glow": "#d8a84a",
           "glow-climax": "#c8462c"
         },
-        "edge": "rascals-art/web/atmo/staff/edge.webp"
+        "edge": "rascals-art/web/atmo/staff/edge.webp",
+        "dice": "rascals-art/web/atmo/staff/",
+        "props": [
+          "rascals-art/web/atmo/staff/prop-1.webp",
+          "rascals-art/web/atmo/staff/prop-2.webp",
+          "rascals-art/web/atmo/staff/prop-3.webp"
+        ]
       }
     },
     {
@@ -521,7 +560,13 @@
           "glow": "#6a95b5",
           "glow-climax": "#b84438"
         },
-        "edge": "rascals-art/web/atmo/cellar/edge.webp"
+        "edge": "rascals-art/web/atmo/cellar/edge.webp",
+        "dice": "rascals-art/web/atmo/cellar/",
+        "props": [
+          "rascals-art/web/atmo/cellar/prop-1.webp",
+          "rascals-art/web/atmo/cellar/prop-2.webp",
+          "rascals-art/web/atmo/cellar/prop-3.webp"
+        ]
       }
     },
     {

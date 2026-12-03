@@ -803,6 +803,18 @@
   .vs span { font-size: 0.8rem; font-weight: 700; opacity: 0.82; }
   /* the middle: the only part that may scroll */
   body.tbl #table { grid-row: 3; grid-column: 1 / -1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 6px 10px; }
+  #atmoprops { display: none; }
+  body.tbl #atmoprops { display: block; grid-row: 3; grid-column: 1 / -1; position: relative; z-index: -1; min-height: 0; pointer-events: none; }   /* behind the stage's own things */
+  #atmoprops img { position: absolute; width: 64px; height: 64px; }
+  #atmoprops .p0 { left: 4px; bottom: 2px; }
+  #atmoprops .p1 { right: 4px; bottom: 2px; }
+  #atmoprops .p2 { display: none; }
+  @media (min-width: 920px) {
+    #atmoprops img { width: 110px; height: 110px; }
+    #atmoprops .p0 { left: -140px; bottom: 16%; }
+    #atmoprops .p1 { right: -140px; bottom: 5%; }
+    #atmoprops .p2 { display: block; right: -152px; top: 9%; }
+  }
   body.tbl #table > * { flex: none; }
   body.tbl #table > :first-child { margin-top: auto; }
   body.tbl #table > :last-child { margin-bottom: auto; }
@@ -1045,6 +1057,7 @@
     <section class="players" id="players" aria-label="Players"></section>
     <button class="ticker" id="ticker" type="button" data-sheet="log"></button>
     <button class="ghost ib" id="tblopts" type="button" data-sheet="opts" hidden></button>
+    <div id="atmoprops" aria-hidden="true"></div>
     <section class="table" id="table" aria-live="polite"></section>
     <div id="tblacts" hidden></div>
     <section class="mine" id="mine"></section>
@@ -3941,12 +3954,23 @@
   const ATM_ART = /^rascals-art\/web\/atmo\/[\w\-]+\/[\w\-]+\.webp$/, ATM_HEX = /^#[0-9a-f]{6}$/i;
   const atmArt = (id, k) => { const b = ATM.d && ATM.d.atmospheres.find(q => q.id === id), f = b && (k === 'crest' ? b.crest : obj(b.kit)[k]); return typeof f === 'string' && ATM_ART.test(f) ? f : ''; };
   const crestHTML = id => { const c = atmArt(id, 'crest'); return c ? `<i class="crest" style="background-image:url(${c})"></i>` : ''; };
-  let lookKey = null, atmoPane = null;
+  // Dice and props of the chosen atmosphere, on this device only and only while looks are on. The dice take the place of the plain
+  // ones wherever a die is shown; a face that fails to load falls back to the plain die. The props are decoration behind everything
+  // else on the fixed table: two in the lower corners of the stage on a phone, three beside the table on a wide screen.
+  const ATM_DIR = /^rascals-art\/web\/atmo\/[\w\-]+\/$/;
+  const atmKit = () => { const id = ATM.d && !ADMIN_MODE && atmGen().look ? atmId() : 'off', b = id !== 'off' && ATM.d.atmospheres.find(q => q.id === id); return b ? obj(b.kit) : null; };
+  const atmDice = () => { const k = atmKit(), d = k && k.dice; return typeof d === 'string' && ATM_DIR.test(d) ? d : ''; };
+  const atmProps = () => { const k = atmKit(); return k && Array.isArray(k.props) ? k.props.filter(p => typeof p === 'string' && ATM_ART.test(p)) : []; };
+  let lookKey = null, atmoPane = null, propKey = null, diceKey = null;
   function atmLook() {
     const root = document.documentElement, id = ATM.d && !ADMIN_MODE && atmGen().look ? atmId() : 'off', b = id !== 'off' && ATM.d.atmospheres.find(q => q.id === id), c = obj(obj(b && b.kit).colours);
     const hex = k => ATM_HEX.test(c[k] || '') ? c[k] : '', on = !!b && !!hex('felt') && !!hex('felt-deep') && !!hex('felt-line');
     const glow = !on ? '' : (S && S.winner == null && atmStage() === 'climax' && hex('glow-climax')) || hex('glow');   // near the end of a game the light at the edge turns
     const key = on ? id + '|' + glow + '|' + calm() : '';
+    const pk = on && S && tableOn() ? id + '|' + GEN : '', box = $('#atmoprops');   // the props change with the atmosphere and are dealt anew for every game
+    if (box && pk !== propKey) { propKey = pk; const ps = pk ? atmProps() : []; box.innerHTML = ps.slice(0, 3).map((_, k) => `<img class="p${k}" src="${ps[(GEN + k) % ps.length]}" alt="" draggable="false" onerror="this.remove()">`).join(''); }
+    const dk = atmDice();
+    if (dk !== diceKey) { diceKey = dk; if (dk) for (let n = 1; n <= 6; n++) { const im = new Image(); im.src = dk + 'die-' + n + '.webp'; } }   // the six faces are fetched now, so a rolling die never shows a gap
     if (key === lookKey) return;
     lookKey = key;
     const set = (k, v) => { if (v) root.style.setProperty(k, v); else root.style.removeProperty(k); };
@@ -4290,7 +4314,7 @@
     if (d.deck === 'door') { stamp('door-creak', 'card', { size: 150, wait: 420, ms: 700 }); setTimeout(() => snd('door-creak'), 300 * pace()); }   // warm light as the door opens
   }
   const PIPS = [[], [[20, 20]], [[11, 11], [29, 29]], [[11, 11], [20, 20], [29, 29]], [[11, 11], [29, 11], [11, 29], [29, 29]], [[11, 11], [29, 11], [20, 20], [11, 29], [29, 29]], [[11, 11], [29, 11], [11, 20], [29, 20], [11, 29], [29, 29]]];
-  const dieFace = n => UI_ART.has('die/die-' + n) ? `<img src="rascals-art/web/die/die-${n}.webp" alt="" decoding="sync" draggable="false">` : `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${PIPS[n].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="${INK}"/>`).join('')}</svg>`;
+  const dieFace = n => atmDice() ? `<img src="${atmDice()}die-${n}.webp" alt="" decoding="sync" draggable="false" onerror="this.onerror=null;this.src='rascals-art/web/die/die-${n}.webp'">` : UI_ART.has('die/die-' + n) ? `<img src="rascals-art/web/die/die-${n}.webp" alt="" decoding="sync" draggable="false">` : `<svg viewBox="0 0 40 40"><rect x="2" y="2" width="36" height="36" rx="8" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>${PIPS[n].map(q => `<circle cx="${q[0]}" cy="${q[1]}" r="3.4" fill="${INK}"/>`).join('')}</svg>`;
   function rollDie(d) {
     const r = rectOf('table'); if (!r) return;
     const x = r.left + r.width / 2, y = r.top + Math.min(r.height / 2, 120), e = spawn('roll ' + (d.ok ? 'ok' : 'no'), dieFace(1));
