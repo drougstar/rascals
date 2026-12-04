@@ -967,6 +967,13 @@
   @keyframes atmoglow { from { opacity: 0.55; } to { opacity: 1; } }
   html.atmo-still body::after { animation: none; }
   /* the near edge of the table, with the atmosphere's things on it: the very end of the long page, under the hand. The fixed table has no room for it. */
+  .whobox { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: relative; }
+  .seatpic { display: none; }
+  @media (min-width: 900px) {
+    .whobox { padding-right: 330px; min-height: 300px; }
+    .seatpic { display: block; position: absolute; right: 10px; top: 0; width: 300px; height: 300px; pointer-events: none; }
+    .seatpic img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  }
   #atmoedge { display: none; }
   #atmosides { display: none; }
   @media (min-width: 1500px) {   /* only where there is an empty band of 220 px or more on each side of the game; never on a phone */
@@ -4823,8 +4830,8 @@
     if (FOLD_OPEN.online == null && netKind() && netRecall()) FOLD_OPEN.online = true;   // a room to come back to: show the way in at once
     $('#setup').innerHTML = `<div class="panel">` + resumeHTML() +
       (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
-      `<h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
-      (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap Human or Computer to change who sits in a seat. Tap a computer player\'s level to change it: Beginner, Medium, Hard or Mastermind.')}</p>` : '') +
+      `<div class="whobox"><div class="seatpic" aria-hidden="true"><img src="rascals-art/web/ui/start-seats.webp" alt="" draggable="false" onerror="this.parentNode.remove()">${Array.from({ length: CFG.n }, (_, k) => `<img src="rascals-art/web/ui/start-seat-${k + 1}.webp" alt="" draggable="false" onerror="this.remove()">`).join('')}</div><h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
+      (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap Human or Computer to change who sits in a seat. Tap a computer player\'s level to change it: Beginner, Medium, Hard or Mastermind.')}</p>` : '') + '</div>' +
       dangerFold + `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
       fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
         `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
