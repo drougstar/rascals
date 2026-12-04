@@ -816,6 +816,18 @@
   .vstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 9px 14px; margin: 2px 0 11px; line-height: 1.1; }
   #pane-how [data-ic] img, #pane-how [data-ic] svg { width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px 0 1px; }
   .cardgloss { max-width: 70ch; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.5; }
+  .card .num .eold { opacity: 0.65; font-size: 0.8em; margin-right: 2px; }
+  .card .num .e.mine { background: #2f9e55; color: #fff; }
+  .card.short .num .e { background: var(--heart); color: #fff; }
+  .card.cant { filter: saturate(0.5) brightness(0.82); }
+  .card .foot .ptag { display: inline-flex; align-items: center; gap: 4px; font-size: 1.1rem; font-weight: 900; }
+  .card .foot .ptag img, .card .foot .ptag svg { width: 18px; height: 18px; }
+  .enrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .enchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 6px; border-radius: 999px; background: var(--mustard); color: var(--ink); font-weight: 800; font-size: 0.82rem; }
+  .enchip img, .enchip svg { width: 16px; height: 16px; }
+  .enchip b { font-size: 1rem; }
+  .offbtn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 2px dashed var(--felt-line); opacity: 0.75; font-weight: 800; font-size: 0.8rem; }
+  .offbtn small { font-weight: 700; opacity: 0.85; }
   .vs { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .vs img, .vs svg { width: 22px; height: 22px; flex: none; margin: 0; }
   .vs b { font-size: 1.02rem; font-weight: 900; }
@@ -1597,6 +1609,7 @@
     'A rival wears the Crown. Challenging them to a duel costs less energy than any other duel and gives you +2.': 'Taç bir rakibin başında. Onu düelloya çağırmak öbür düellolardan az enerji tutar ve sana +2 verir.',
     'Gear you cannot use yet can go into your backpack, which holds 3 items. Everyone can see what is in it.': 'Henüz kullanamadığın eşya çantana girebilir; çanta 3 eşya alır. İçindekini herkes görür.',
     'You have gold to spend. Look at the gear market and the origins market.': 'Harcayacak altının var. Eşya pazarına ve köken pazarına bak.',
+    'Your profession has two skills, but you may use only one of them between one of your turns and the next. If you expect a fight or a duel, keep the one that helps you there.': 'Mesleğinin iki yeteneği var ama bir turundan sonrakine kadar yalnızca birini kullanabilirsin. Bir dövüş ya da düello bekliyorsan orada işine yarayanı sakla.',
     'Tap a card in your hand to read it and play it. Tap a rival at the top to see what they wear. The line at the very top is the latest event: tap it for the whole story.': 'Elindeki bir karta dokun: okur ve oynarsın. Ne kuşandığını görmek için üstteki bir rakibe dokun. En üstteki satır son olaydır: tamamını okumak için ona dokun.',
     'You hold secret goals that only you can see. Do what one says and it is done; three done wins the game. Read them under Goals.': 'Yalnızca senin gördüğün gizli hedeflerin var. Birinin dediğini yapınca o hedef tamamlanır; üç hedef oyunu kazandırır. Hedef bölümünden okuyabilirsin.',
     'A duel is power against power and is settled at once. The winner takes one piece of gear from the loser, and the loser loses a heart. You can lose it too.': 'Düello güce karşı güçtür ve hemen sonuçlanır. Kazanan, kaybedenden bir eşya alır; kaybeden bir kalp kaybeder. Sen de kaybedebilirsin.',
@@ -4499,7 +4512,18 @@
       num = (c.bonus ? '+' + c.bonus : '') + EN(c.cost);
       foot = c.kind === 'trait' ? tl`Never sold. Swapped at the market for ${SWAP_GOLD} gold.` : tl`Sells for ${c.gold} gold`;
     }
-    return `<div class="card ${c.kind}${TRICKS.has(c.kind) ? ' boost' : ''}${big ? ' big' : ''}"${c.id ? ` data-id="${c.id}"` : ''}><div class="band">${typeMark(c)}<span${band.replace(/<[^>]*>/g, '').length > 11 ? ' class="long"' : ''}>${band}</span><span class="num">${num}</span></div>` +
+    const me = S && S.players && S.viewer != null ? S.players[S.viewer] : null, mine = !!me && c.id != null && me.hand.some(h => h.id === c.id);
+    const pr0 = S && S.prompt, myMove = !!pr0 && pr0.i === S.viewer && ['main', 'end', 'fight', 'react'].includes(pr0.kind);
+    let own = '';
+    if (mine && c.kind !== 'trait' && c.cost != null) {
+      const n = costOf(me, c);
+      if (n !== c.cost) num = (c.bonus ? '+' + c.bonus : '') + ` <s class="eold">${c.cost}</s><i class="e mine">${n}</i>`;   // cheaper for you: the Trickster's cards, the Blacksmith's first gear of a turn
+      if (myMove && n > me.energy) own += ' short';
+    }
+    if (mine && myMove && !pr0.opts.some(o => o.card === c.id && !/^sell/.test(String(o.a)))) own += ' cant';   // selling it does not count as playing it
+    if (me && S.stall && S.stall.includes(c)) foot = `<b class="ptag">${ICON.coin}${priceFor(me, c)}</b>`;
+    else if (me && S.market && S.market.includes(c)) foot = `<b class="ptag">${ICON.coin}${swapCost(me)}</b>`;
+    return `<div class="card ${c.kind}${TRICKS.has(c.kind) ? ' boost' : ''}${big ? ' big' : ''}${own}"${c.id ? ` data-id="${c.id}"` : ''}><div class="band">${typeMark(c)}<span${band.replace(/<[^>]*>/g, '').length > 11 ? ' class="long"' : ''}>${band}</span><span class="num">${num}</span></div>` +
       `<div class="pic">${artFor(c)}</div><div class="body"><div class="title">${c.name}</div>${when ? `<div class="when">${when}</div>` : ''}<div class="txt">${text}</div><div class="foot">${foot}</div></div>` +
       (acts ? `<div class="acts">${acts}</div>` : '') + '</div>';
   }
@@ -4532,6 +4556,7 @@
     ['buylevel', pr => (pr.kind === 'main' || pr.kind === 'end') && pr.opts.some(o => o.a === 'buylevel'), 'You have enough gold to buy a level. Gold never buys the last level: that one only comes from winning a fight.'],
     ['crown', pr => pr.kind === 'main' && S.crownAwake && S.crown == null, 'The Crown is on the table. Beat a monster to pick it up. If it stays on your head while 10 turns are played, you win.'],
     ['crownheld', pr => pr.kind === 'main' && S.crown != null && S.crown !== pr.i, 'A rival wears the Crown. Challenging them to a duel costs less energy than any other duel and gives you +2.'],
+    ['oneskill', pr => (pr.kind === 'main' || pr.kind === 'end') && pr.opts.some(o => String(o.a).startsWith('skill2')), 'Your profession has two skills, but you may use only one of them between one of your turns and the next. If you expect a fight or a duel, keep the one that helps you there.'],
     ['duel', pr => pr.kind === 'main' && pr.opts.some(o => String(o.a).startsWith('duel:')), 'A duel is power against power and is settled at once. The winner takes one piece of gear from the loser, and the loser loses a heart. You can lose it too.'],
     ['discard', pr => pr.kind === 'discard', 'Gear you cannot use yet can go into your backpack, which holds 3 items. Everyone can see what is in it.'],
     ['gold', (pr, p) => (pr.kind === 'main' || pr.kind === 'end') && p.gold >= 400 && !p.prep, 'You have gold to spend. Look at the gear market and the origins market.']
@@ -4582,7 +4607,16 @@
     MEET_PRE = true;
     for (const f of ['meeting-offer', 'meeting-unworthy', 'meeting-nod', 'meeting-pass', 'backdrop-meeting']) { const im = new Image(); im.src = 'rascals-art/web/ui/' + f + '.webp'; PIC_KEEP.push(im); }
   }
-  function panelHTML() { const h = panelHTML0(); return h + (h ? lastHTML() + hintHTML() : ''); }
+  function whyHTML() {   // your energy, and each of your two skills that is not among the buttons, greyed, with why
+    const pr = S && S.prompt;
+    if (!pr || S.winner != null || !['main', 'end', 'fight', 'react'].includes(pr.kind) || (NET.role && pr.i !== S.viewer)) return '';
+    const p = P(pr.i), pf = p.human && p.prof ? PROFS[p.prof] : null;
+    if (!pf || p.state === 'ghost') return '';
+    const off = (name, cost, has) => has ? '' : `<span class="offbtn">${name}${EN(cost)}<small>${p.skillUsed ? A('used this turn', 'bu tur kullanıldı') : p.energy < cost ? A('no energy', 'enerji yok') : A('not now', 'şimdi değil')}</small></span>`;
+    const s1 = pr.opts.some(o => /^skill(:|$)/.test(o.a)), s2 = pr.opts.some(o => /^skill2/.test(o.a));
+    return `<div class="enrow"><span class="enchip">${tok('energy', '⚡')}<b>${p.energy}</b>${A('energy', 'enerji')}</span>${off(pf.skill, pf.cost, s1)}${RULES.oneSkill ? '' : off(pf.skill2, pf.cost2, s2)}</div>`;
+  }
+  function panelHTML() { const h = panelHTML0(); return h + (h ? lastHTML() + whyHTML() + hintHTML() : ''); }
   function panelHTML0() {
     const asked = S.prompt, away = NET.role && asked && asked.i !== S.viewer, pr = away ? null : asked, F = S.fight;   // online, a question for someone else is theirs to answer
     if (S.winner != null) {
@@ -4703,7 +4737,8 @@
     if (!RULES.stall || !S.stall || !S.stall.length) return '';
     const pr = S.prompt, opts = pr && (pr.kind === 'main' || pr.kind === 'end') && (!NET.role || pr.i === S.viewer) ? pr.opts : [], v = P(S.viewer);
     return `<h3>${tx('Gear market: once on your turn you may buy one of these. It goes to your hand.')}</h3><div class="hand">` +
-      S.stall.map((c, k) => cardHTML(c, facesHTML(k) + `<span class="price">${tl`${stallPrice(c)} gold`}</span>` + (!canWear(v, c) ? `<span class="note">${tl`${v.name} cannot wear this`}</span>` : gb(v, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(v, c)} on ${v.name}`}</span>` : '') +
+      S.stall.map((c, k) => cardHTML(c, facesHTML(k) + (!canWear(v, c) ? `<span class="note">${tl`${v.name} cannot wear this`}</span>` : gb(v, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(v, c)} on ${v.name}`}</span>` : '') +
+        (pr && pr.i === S.viewer && (pr.kind === 'main' || pr.kind === 'end') && !opts.some(o => o.card === c.id && String(o.a).startsWith('buygear')) ? `<span class="note">${v.stallUsed ? A('You already bought here this turn', 'Bu tur buradan bir şey aldın') : v.gold < priceFor(v, c) ? A(`You need ${priceFor(v, c) - v.gold} more gold`, `${priceFor(v, c) - v.gold} altın daha lazım`) : ''}</span>` : '') +
         opts.filter(o => o.card === c.id).map(o => btn(o.a, o.label, o.cls)).join(''))).join('') + '</div>' + shakeHTML(opts, 'stall');
   }
   function mineHTML(parts) {
