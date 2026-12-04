@@ -968,6 +968,13 @@
   html.atmo-still body::after { animation: none; }
   /* the near edge of the table, with the atmosphere's things on it: the very end of the long page, under the hand. The fixed table has no room for it. */
   #atmoedge { display: none; }
+  #atmosides { display: none; }
+  @media (min-width: 1500px) {   /* only where there is an empty band of 220 px or more on each side of the game; never on a phone */
+    html.atmo-sides #atmosides { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    #atmosides i { position: absolute; top: 0; bottom: 0; width: min(40vh, calc((100vw - 1060px) / 2)); background-repeat: no-repeat; background-size: auto 100%; }
+    #atmosides .l { left: 0; background-image: var(--atmo-side-l); background-position: right center; }   /* each picture is held by its inner edge, where it melts into the page */
+    #atmosides .r { right: 0; background-image: var(--atmo-side-r); background-position: left center; }
+  }
   html.atmo-edge body:not(.tbl) #atmoedge { display: block; aspect-ratio: 1040 / 220; margin: 8px 0 -40px; background: var(--atmo-edge) center bottom / 100% 100% no-repeat; pointer-events: none; }
   @media (max-width: 1072px) { html.atmo-edge body:not(.tbl) #atmoedge { margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); } }
   @media (prefers-reduced-motion: reduce) { html.atmo-glow body::after { animation: none; } }
@@ -1000,6 +1007,7 @@
   }
 </style>
 
+<div id="atmosides" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
 <div class="wrap">
   <header>
     <div>
@@ -4002,7 +4010,9 @@
     set('--atmo-glow', glow && [1, 3, 5].map(k => parseInt(glow.slice(k, k + 2), 16)).join(', '));
     const edge = on ? atmArt(id, 'edge') : '';   // the near edge of the table with the atmosphere's things on it: only on the long page, and only where it has been painted
     set('--atmo-edge', edge && `url(${edge})`);
-    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm()); root.classList.toggle('atmo-edge', !!edge);
+    const sd = on ? obj(obj(b.kit).sides) : {}, sl = typeof sd.left === 'string' && ATM_ART.test(sd.left) ? sd.left : '', sr = typeof sd.right === 'string' && ATM_ART.test(sd.right) ? sd.right : '';   // the two bands beside the game on a wide screen
+    set('--atmo-side-l', sl && `url(${sl})`); set('--atmo-side-r', sr && `url(${sr})`);
+    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm()); root.classList.toggle('atmo-edge', !!edge); root.classList.toggle('atmo-sides', !!(sl && sr));
   }
   function atmoPaneHTML() {   // the atmospheres as picture cards: each with its place and its crest
     if (!ATM.d) return '';
