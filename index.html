@@ -131,7 +131,9 @@
   #seatroll .face img, #seatroll .face svg { width: 100%; height: 100%; display: block; }
   #seatroll .nm { font-weight: 800; font-size: 0.9rem; overflow-wrap: anywhere; }
   #seatroll .dice { display: flex; gap: 4px; min-height: 40px; justify-content: center; }
+  #seatroll .dice { flex-wrap: wrap; align-items: center; max-width: 112px; }
   #seatroll .dice > span { width: 42px; height: 42px; display: block; }
+  #seatroll .dice > span:not(:last-child) { width: 24px; height: 24px; opacity: 0.65; }   /* earlier rolls of a tie shrink, so three or four rolls still fit the tile */
   #seatroll .dice img, #seatroll .dice svg { width: 100%; height: 100%; display: block; }
   #seatroll .dice .spin { animation: seatspin 0.35s linear infinite; }
   @keyframes seatspin { to { transform: rotate(360deg); } }
@@ -820,6 +822,9 @@
   .card .num .e.mine { background: #2f9e55; color: #fff; }
   .card.short .num .e { background: var(--heart); color: #fff; }
   .card.cant { filter: saturate(0.5) brightness(0.82); }
+  .card .pic { position: relative; }
+  .card .uses { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 3px; pointer-events: none; }
+  .card .uses i { font-style: normal; font-size: 0.72rem; line-height: 1; padding: 3px; border-radius: 999px; background: rgba(28, 35, 33, 0.78); box-shadow: 0 0 0 1.5px #f3e9d2; }
   .card .foot .ptag { display: inline-flex; align-items: center; gap: 4px; font-size: 1.1rem; font-weight: 900; }
   .card .foot .ptag img, .card .foot .ptag svg { width: 18px; height: 18px; }
   .enrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -917,8 +922,8 @@
   .mhand .hc .card > * { flex-shrink: 0; }
   .mhand .hc .card { width: 150px; height: 204px; overflow: hidden; zoom: 0.62; margin: 0; pointer-events: none; }
   .mhand .hc.can { transform: translateY(-8px); }
-  .mhand .hc.can::after { content: ""; position: absolute; inset: -3px; border: 3px solid var(--mustard); border-radius: 11px; pointer-events: none; }
-  .mhand .hc .tagp { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); z-index: 1; padding: 2px 9px; line-height: 1.25; border-radius: 999px; background: var(--mustard); color: var(--ink); font-size: 0.64rem; font-weight: 800; white-space: nowrap; }
+  .mhand .hc.can::after { content: ""; position: absolute; inset: -3px; border: 3px solid #37b765; border-radius: 11px; box-shadow: 0 0 16px 3px rgba(55, 183, 101, 0.7); pointer-events: none; }   /* green means go: the same green as your own cost on a card */
+  .mhand .hc .tagp { position: absolute; left: 50%; top: -11px; transform: translateX(-50%); z-index: 1; padding: 2px 9px; line-height: 1.25; border-radius: 999px; background: #37b765; color: #fff; font-size: 0.64rem; font-weight: 800; white-space: nowrap; }
   /* in the pop-up: the menu, and one hand card at full size */
   #pane-menu .menu { flex-direction: column; flex-wrap: nowrap; gap: 8px; }
   #pane-menu .menu button { padding: 10px 14px; font-size: 0.95rem; text-align: left; }
@@ -3786,6 +3791,9 @@
     power: mini(pa('M10 1.5 L13.5 11 H6.5 Z', PAPER) + pa('M4.5 12 H15.5', '', ' stroke-width="2.8" stroke-linecap="round"') + pa('M10 13 V18', '', ' stroke-width="3" stroke-linecap="round"')), gear: mini(pa('M4 16 V11 Q4 4 10 4 Q16 4 16 11 V16 H12.5 V11 H7.5 V16 Z', '#b9c4c9')),
     goal: mini(pa('M6 5 H16 L13.5 8 L16 11 H6 Z', RED) + pa('M6 18 V3', '', ' stroke-linecap="round"')), shield: mini(pa('M10 3 L16 5 V10 Q16 15 10 17 Q4 15 4 10 V5 Z', SKY)), pack: mini(pa('M5 8 Q5 4 10 4 Q15 4 15 8 V16 H5 Z', '#a5761c') + pa('M7.5 11 H12.5')) };
   /* tokens: rascals-art/web/token/<id>.webp once it is listed in UI_ART; until then the small drawing, or nothing */
+  // where a hand card works at all (the option list in optionsFor is the rule; this only labels the card)
+  const USE_MON = new Set(['heal', 'spark', 'draw', 'armor', 'boost', 'smoke', 'swap', 'bribe', 'nope', 'hex', 'stage', 'mirror', 'double', 'butter', 'decoy', 'tape', 'coupon', 'partner', 'group', 'flip']);
+  const USE_DUEL = new Set(['boost', 'nope', 'hex', 'spark', 'mirror', 'butter', 'tape', 'coupon', 'group', 'flip']);
   const tok = (id, fallback = '') => UI_ART.has('token/' + id) ? `<img class="mini tok" src="rascals-art/web/token/${id}.webp" alt="" decoding="sync" draggable="false">` : fallback;
   const ICON = { get heart() { return tok('heart', ICON_DRAWN.heart); }, get coin() { return tok('gold', ICON_DRAWN.coin); }, get star() { return tok('level-star', ICON_DRAWN.star); }, get card() { return tok('card', ICON_DRAWN.card); }, get crown() { return tok('crown', ICON_DRAWN.crown); },
     get power() { return tok('power', ICON_DRAWN.power); }, get gear() { return tok('gear', ICON_DRAWN.gear); }, get goal() { return tok('goal', ICON_DRAWN.goal); }, get shield() { return tok('shield', ICON_DRAWN.shield); }, get pack() { return tok('backpack', ICON_DRAWN.pack); }, get energy() { return tok('energy', '⚡'); } };
@@ -4520,11 +4528,16 @@
       if (n !== c.cost) num = (c.bonus ? '+' + c.bonus : '') + ` <s class="eold">${c.cost}</s><i class="e mine">${n}</i>`;   // cheaper for you: the Trickster's cards, the Blacksmith's first gear of a turn
       if (myMove && n > me.energy) own += ' short';
     }
-    if (mine && myMove && !pr0.opts.some(o => o.card === c.id && !/^sell/.test(String(o.a)))) own += ' cant';   // selling it does not count as playing it
+    if (mine && myMove) own += pr0.opts.some(o => o.card === c.id && !/^(sell|stash)/.test(String(o.a))) ? ' can' : ' cant';   // selling it or packing it away does not count as playing it
+    let uses = '';
+    if (mine) {
+      const um = USE_MON.has(c.kind), ud = RULES.duels && USE_DUEL.has(c.kind);
+      if (um || ud) uses = `<span class="uses">${um ? `<i title="${A('Works in a monster fight', 'Canavar dövüşünde işe yarar')}">\u{1F479}</i>` : ''}${ud ? `<i title="${A('Works in a duel', 'Düelloda işe yarar')}">\u2694\uFE0F</i>` : ''}</span>`;
+    }
     if (me && S.stall && S.stall.includes(c)) foot = `<b class="ptag">${ICON.coin}${priceFor(me, c)}</b>`;
     else if (me && S.market && S.market.includes(c)) foot = `<b class="ptag">${ICON.coin}${swapCost(me)}</b>`;
     return `<div class="card ${c.kind}${TRICKS.has(c.kind) ? ' boost' : ''}${big ? ' big' : ''}${own}"${c.id ? ` data-id="${c.id}"` : ''}><div class="band">${typeMark(c)}<span${band.replace(/<[^>]*>/g, '').length > 11 ? ' class="long"' : ''}>${band}</span><span class="num">${num}</span></div>` +
-      `<div class="pic">${artFor(c)}</div><div class="body"><div class="title">${c.name}</div>${when ? `<div class="when">${when}</div>` : ''}<div class="txt">${text}</div><div class="foot">${foot}</div></div>` +
+      `<div class="pic">${artFor(c)}${uses}</div><div class="body"><div class="title">${c.name}</div>${when ? `<div class="when">${when}</div>` : ''}<div class="txt">${text}</div><div class="foot">${foot}</div></div>` +
       (acts ? `<div class="acts">${acts}</div>` : '') + '</div>';
   }
   function fightHTML(F) {
