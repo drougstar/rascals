@@ -1218,7 +1218,7 @@
     { k: 'short', g: 'win', on: false, name: 'Short game', text: 'The game is won at level 7, not 10. The last level still only comes from winning a fight.' },
     { k: 'duels', g: 'duel', on: true, hide0: true, name: 'Duels', text: 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.' },
     { k: 'duelPower', g: 'duel', needs: 'duels', on: true, hide0: true, name: 'Duel limit', text: 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.' },
-    { k: 'freeDef', g: 'duel', needs: 'duels', on: true, hide0: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
+    { k: 'freeDef', g: 'duel', needs: 'duels', on: false, since: 6, hide0: true, name: 'Free first defence', text: 'When you are challenged to a duel, the first card you play in it costs no energy.' },
     { k: 'prep', g: 'start', on: true, hide0: true, name: 'Preparation round', text: 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.' },
     { k: 'seatGold', g: 'start', on: true, hide0: true, name: 'Head start for later seats', text: 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.' },
     { k: 'seatRoll', g: 'start', on: true, name: 'Roll for seats', text: 'Before the game everyone rolls a die: the highest roll goes first, the next highest second, and ties roll again. Off: players go in the order they were entered.' },
@@ -5287,7 +5287,7 @@
   try { if (!window.__noAdmin) applyAdmin(JSON.parse(localStorage.getItem(ADMIN_KEY))); } catch (e) { /* nothing kept */ }
   if (ONLINE.supabaseUrl) loadAdmin();
   const admDraft = () => {
-    const d = { v: 5, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {}, sound: JSON.parse(JSON.stringify(obj(ATM.o))) };
+    const d = { v: 6, danger: DANGER_START, rules: {}, opts: { n: OPT_NOW.n, pace: OPT_NOW.pace, lang: START_LANG }, hideOpts: {}, cards: {}, skills: {}, sound: JSON.parse(JSON.stringify(obj(ATM.o))) };
     for (const f of HIDE_KEYS) if (OPT_HIDE[f]) d.hideOpts[f] = true;
     for (const r of RULE_DEFS) d.rules[r.k] = { on: r.onA == null ? r.on : r.onA, hide: r.hideA == null ? !!r.hide : r.hideA };
     for (const f of OPT_KEYS) d.opts[f] = OPT_NOW[f];
