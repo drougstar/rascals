@@ -818,8 +818,8 @@
   .vstats { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 9px 14px; margin: 2px 0 11px; line-height: 1.1; }
   #pane-how [data-ic] img, #pane-how [data-ic] svg { width: 18px; height: 18px; vertical-align: -4px; margin: 0 3px 0 1px; }
   .cardgloss { max-width: 70ch; margin: 0 0 10px; font-size: 0.9rem; line-height: 1.5; }
-  .card .num .eold { opacity: 0.65; font-size: 0.8em; margin-right: 2px; }
-  .card .num .e.mine { background: #2f9e55; color: #fff; }
+  .card .num .eold { opacity: 0.75; font-family: var(--font-body, sans-serif); font-weight: 800; font-size: 0.8em; margin-right: -2px; }
+  .card .num .e.mine { background: #37b765; color: #fff; font-family: var(--font-body, sans-serif); font-size: 0.8em; min-width: 1.5em; height: 1.5em; padding: 0; }   /* plain digits: the display font's 0 reads as a blob at this size */
   .card.short .num .e { background: var(--heart); color: #fff; }
   .card.cant { filter: saturate(0.5) brightness(0.82); }
   .card .pic { position: relative; }
@@ -831,7 +831,8 @@
   .enchip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 6px; border-radius: 999px; background: var(--mustard); color: var(--ink); font-weight: 800; font-size: 0.82rem; }
   .enchip img, .enchip svg { width: 16px; height: 16px; }
   .enchip b { font-size: 1rem; }
-  .offbtn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; border: 2px dashed var(--felt-line); opacity: 0.75; font-weight: 800; font-size: 0.8rem; }
+  .offbtn { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 2px 0; opacity: 0.7; font-weight: 800; font-size: 0.8rem; }
+  .offbtn small::before { content: "— "; }
   .offbtn small { font-weight: 700; opacity: 0.85; }
   .vs { display: flex; align-items: center; gap: 6px; min-width: 0; }
   .vs img, .vs svg { width: 22px; height: 22px; flex: none; margin: 0; }
@@ -4625,9 +4626,28 @@
     if (!pr || S.winner != null || !['main', 'end', 'fight', 'react'].includes(pr.kind) || (NET.role && pr.i !== S.viewer)) return '';
     const p = P(pr.i), pf = p.human && p.prof ? PROFS[p.prof] : null;
     if (!pf || p.state === 'ghost') return '';
-    const off = (name, cost, has) => has ? '' : `<span class="offbtn">${name}${EN(cost)}<small>${p.skillUsed ? A('used this turn', 'bu tur kullanıldı') : p.energy < cost ? A('no energy', 'enerji yok') : A('not now', 'şimdi değil')}</small></span>`;
+    const free = pr.kind === 'main' || pr.kind === 'end', F = S.fight, turnOnly = A('only on your own turn', 'yalnızca kendi turunda');
+    const why1 = () => {   // the first skill of each profession: what is missing right now
+      if (p.prof === 'cook') return pr.kind === 'react' ? A('not while watching a fight', 'dövüşü izlerken olmaz') : A('nobody is hurt', 'yaralı kimse yok');
+      if (p.prof === 'lock') return pr.kind === 'main' ? A('no door to peek at', 'bakılacak kapı yok') : A('only before you open a door', 'yalnızca kapıyı açmadan önce');
+      if (p.prof === 'bard') return A('only in a fight', 'yalnızca dövüşte');
+      if (p.prof === 'tax') return turnOnly;
+      if (p.prof === 'smith') return A('only in your fight or your duel', 'yalnızca kendi dövüşünde ya da düellonda');
+      if (p.prof === 'pick') return !free ? turnOnly : TUNE.steal === 'more' ? A('no rival holds more cards than you', 'kimsenin elinde senden çok kart yok') : A('nobody to steal from', 'çalınacak kimse yok');
+      return A('not now', 'şimdi değil');
+    };
+    const why2 = () => {
+      if (p.prof === 'lock') return A('only after you opened a door', 'yalnızca bir kapı açtıktan sonra');
+      if (p.prof === 'bard') return A('only right after you play a card in a fight', 'yalnızca dövüşte kart oynadıktan hemen sonra');
+      if (!free) return turnOnly;
+      if (p.prof === 'smith') return A('no worn gear left to reforge', 'dövülecek kuşanılmış eşya yok');
+      if (p.prof === 'pick') return A('no card to sell', 'satacak kart yok');
+      if (p.prof === 'tax') return A('no backpack item you can afford', 'alabileceğin çanta eşyası yok');
+      return A('not now', 'şimdi değil');
+    };
+    const off = (name, cost, has, why) => has ? '' : `<span class="offbtn">${name}${EN(cost)}<small>${p.skillUsed ? A('one skill per turn, used', 'her tur tek yetenek, kullandın') : p.energy < cost ? A('not enough energy', 'enerji yetmiyor') : why()}</small></span>`;
     const s1 = pr.opts.some(o => /^skill(:|$)/.test(o.a)), s2 = pr.opts.some(o => /^skill2/.test(o.a));
-    return `<div class="enrow"><span class="enchip">${tok('energy', '⚡')}<b>${p.energy}</b>${A('energy', 'enerji')}</span>${off(pf.skill, pf.cost, s1)}${RULES.oneSkill ? '' : off(pf.skill2, pf.cost2, s2)}</div>`;
+    return `<div class="enrow"><span class="enchip">${tok('energy', '⚡')}<b>${p.energy}</b>${A('energy left', 'enerji kaldı')}</span>${off(pf.skill, pf.cost, s1, why1)}${RULES.oneSkill ? '' : off(pf.skill2, pf.cost2, s2, why2)}</div>`;
   }
   function panelHTML() { const h = panelHTML0(); return h + (h ? lastHTML() + whyHTML() + hintHTML() : ''); }
   function panelHTML0() {
