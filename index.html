@@ -1591,6 +1591,7 @@
     ' [{} energy]': ' [{0} enerji]', ' [free]': ' [bedava]',
     'level': 'seviye', 'card': 'kart', 'loot card': 'ganimet kartı', 'heart': 'kalp', 'more card': 'kart daha', 'rascal': 'haylaz',
     'On': 'Açık', 'Off': 'Kapalı', 'on': 'açık', 'off': 'kapalı',
+    'Put on, in place of {}': 'Kuşan, şunun yerine: {0}',
     'Free first defence': 'İlk savunma bedava', 'When you are challenged to a duel, the first card you play in it costs no energy.': 'Düelloya davet edildiğinde o düelloda oynadığın ilk kart enerji harcamaz.',
     'Duel limit': 'Düello sınırı', 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.': 'Yalnızca düello gücü seninkine eşit ya da daha yüksek olan bir rakibi düelloya davet edebilirsin. Kapalıyken herkes herkesi davet edebilir.',
     'The Crown': 'Taç', 'A second way to win. Off: there is no Crown in the game.': 'Kazanmanın ikinci yolu. Kapalıyken oyunda Taç yoktur.',
@@ -2254,7 +2255,9 @@
       say(tl`${p.name} discards ${c.name}.`);
     }
   }
-  function equip(p, card) {
+  function equip(p, card, out) {   // out: the hand item the player chose to take off, if any
+    const oi = card.slot === 'hand' && out ? p.gear.findIndex(c => c.id === out && c.slot === 'hand') : -1;
+    if (oi >= 0) p.hand.push(p.gear.splice(oi, 1)[0]);
     if (card.slot !== 'hand') {
       const i = p.gear.findIndex(c => c.slot === card.slot);
       if (i >= 0) p.hand.push(p.gear.splice(i, 1)[0]);
@@ -2571,10 +2574,16 @@
     const mon = F && F.type === 'monster', top = F && F.stack[F.stack.length - 1];
     const inFight = kind === 'fight' || (kind === 'react' && p.state !== 'ghost');
     const foes = F ? [F.who, F.def].filter(k => k != null && k !== i && P(k).state !== 'ghost') : [];
+    // a person with both hands full of one-hand items chooses which one makes room; a computer player lets the weaker one go
+    const putOn = (c, e) => {
+      const held = p.gear.filter(g => g.slot === 'hand');
+      if (p.human && c.slot === 'hand' && handsOf(p, c) === 1 && held.length === 2) for (const g of held) add(`equip:${c.id}:${g.id}`, tl`Put on, in place of ${g.name}` + e, c.id);
+      else add('equip:' + c.id, tx('Put on') + e, c.id);
+    };
     for (const c of p.hand) {
       const cost = costOf(p, c), ok = p.energy >= cost, e = EN(cost);
       if (free) {
-        if (c.kind === 'gear' && ok && canWear(p, c)) add('equip:' + c.id, tx('Put on') + e, c.id);
+        if (c.kind === 'gear' && ok && canWear(p, c)) putOn(c, e);
         if (c.eat && p.hearts < maxHearts(p) && p.state !== 'ghost') add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
         if (c.kind === 'gear' && p.pack.length < PACK) add('stash:' + c.id, tx('To backpack'), c.id, 'ghost');
         if (c.kind === 'level' && ok && p.level < TOP() - 1) add('level:' + c.id, tx('Level up') + e, c.id);
@@ -2619,7 +2628,7 @@
       if (free) add('sell:' + c.id, sellFor(c), c.id, 'ghost');
     }
     if (free) for (const c of p.pack) {
-      if (p.energy >= costOf(p, c) && canWear(p, c)) add('equip:' + c.id, tx('Put on') + EN(costOf(p, c)), c.id);
+      if (p.energy >= costOf(p, c) && canWear(p, c)) putOn(c, EN(costOf(p, c)));
       if (c.eat && p.hearts < maxHearts(p) && p.state !== 'ghost') add('eat:' + c.id, tl`Eat it: heal ${c.eat}`, c.id);
       add('sell:' + c.id, sellFor(c), c.id, 'ghost');
     }
@@ -2693,7 +2702,7 @@
     }
     if (name === 'equip') {
       const c = take(p, id), n = costOf(p, c), perk = p.prof === 'smith' && !p.smithUsed;
-      p.energy -= n; p.smithUsed = true; equip(p, c); stat('gear:on');
+      p.energy -= n; p.smithUsed = true; equip(p, c, Number(y)); stat('gear:on');
       say(tl`${p.name} puts on the ${c.name} (+${gb(p, c)})${n ? EC(n) : perk ? tx(' [first gear of the turn is free for a Blacksmith]') : EC(0)}.`);
       if (c.en && c.en[0] === 'Just a Ladder') say(tx('It is still just a ladder.'));
     }
