@@ -3559,7 +3559,7 @@
     }
     S.prompt = { i, kind, opts, ctx, n: ++NET.askId }; draw();
     // a human who takes a while gets a remark from one of the computer players; it changes nothing
-    const nag = calm() ? 0 : setTimeout(() => { if (g === GEN && S && S.prompt) { bark(otherBot(i), 'slow', true); playFx(); } }, 20000);
+    const nag = calm() ? 0 : setTimeout(() => { if (g === GEN && S && S.prompt && Date.now() - slowAt > 120000) { slowAt = Date.now(); bark(otherBot(i), 'slow', true); playFx(); } }, 30000);
     const a = await wait(g);
     clearTimeout(nag);
     S.prompt = null;
@@ -3881,7 +3881,8 @@
   // Extra remarks that exist only as recordings (voice/manifest.json): no recording in this device's language, no bubble.
   const BARK_EXTRA = { doorKick: 'door-kick', levelUp: 'level-up', lootFind: 'loot-find', flee: 'flee', betray: 'betray', taunt: 'taunt' };
   const barkAt = {};
-  let barkLast = 0, talkUntil = 0;
+  const barkSaid = {};   // per kind of remark, the lines said lately: a line comes back only after the others had their turn
+  let barkLast = 0, talkUntil = 0, slowAt = 0;
   const otherBot = i => { const b = S.players.map((p, k) => k).filter(k => k !== i && !P(k).human && P(k).state !== 'ghost'); return b.length ? b[rnd(b.length)] : -1; };
   function bark(i, key, sure, chance) {   // never a rule and never in the log: only a bubble, and not too often
     if (SIM) return;
@@ -3892,8 +3893,9 @@
     const set = BARKS[key], race = P(i).race ? avaFile(P(i).race.key) : 'shared', id = k => key.replace(/[A-Z]/g, c => '-' + c.toLowerCase()) + '-' + (k + 1);
     // a race whose voice is only partly recorded says the lines it has in its own voice, before borrowing the shared one
     const own = set && VOICE && VOICE[race] && VOICE[race][LANG] ? set.map((x, k) => k).filter(k => VOICE[race][LANG][id(k)]) : [];
-    const n = own.length ? own[rnd(own.length)] : set ? rnd(set.length) : 0, line = set ? id(n) : BARK_EXTRA[key], clip = voiceClip(race, line);
+    const all = own.length ? own : set ? set.map((x, k) => k) : [0], said = barkSaid[key] || [], left = all.filter(k => !said.includes(k)), n = (left.length ? left : all)[rnd((left.length ? left : all).length)], line = set ? id(n) : BARK_EXTRA[key], clip = voiceClip(race, line);
     if (!set && !clip) return;
+    barkSaid[key] = said.concat(n).slice(-Math.max(1, all.length - 1));
     barkLast = now; barkAt[i] = now; talkUntil = clip && voiceOn() ? now + clip.duration_s * 1000 + 400 : 0;
     fx('bark', set ? { by: i, text: set[n][LANG === 'tr' ? 1 : 0], alt: set[n][LANG === 'tr' ? 0 : 1], line, race } : { by: i, text: '', alt: '', line, race });
   }
@@ -3954,8 +3956,8 @@
   // The player picks an atmosphere for this device. One that has not picked gets the owner's starting atmosphere, as shipped the
   // Quiet Cellar: the music and room the game always had. "Off" is silence: no music and no room; effects and voices still play.
   // Where atmosphere.json is missing (the Claude page) there is no picker and the game keeps its old music player.
-  const ATM = { d: null, none: false, o: {}, pick: null, force: null, stage: '', aid: '', n: null, loops: {}, want: {}, shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, momUntil: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, voiceUntil: 0, bards: 0, lastSong: '', game: null, fg: 0, lidHz: 20000, lv: {}, ep: 0, hot: null, sung: new Set(), evt: null };
-  const ATM_KEY = 'rrAtmo2', ATM_START = 'cellar', ATM_FILE = /^(music|room|moments|bard|sfx)\/[\w\-/]+\.mp3$/, ATM_STAGES = ['menu', 'lobby', 'game', 'climax', 'end'], TALK_GAP = 8;
+  const ATM = { d: null, none: false, o: {}, pick: null, force: null, stage: '', aid: '', n: null, loops: {}, want: {}, shots: new Set(), played: new Map(), used: new Set(), nextMoment: 0, momUntil: 0, phase: 'play', phaseEnd: 0, busyUntil: 0, voiceUntil: 0, bards: 0, lastSong: '', game: null, fg: 0, lidHz: 20000, lv: {}, ep: 0, hot: null, sung: new Set(), evt: null, bardAt: 0, bardId: null, bardUntil: 0, tailDue: false };
+  const ATM_KEY = 'rrAtmo2', ATM_START = 'cellar', ATM_FILE = /^(music|room|moments|bard|sfx)\/[\w\-/]+\.mp3$/, ATM_STAGES = ['menu', 'lobby', 'game', 'climax', 'end'], TALK_GAP = 8, BARD_LEAD = 4.5, BARD_TAIL = 20;   // BARD_LEAD: seconds from the music stepping back to the bard's first note (the fade, then a breath of quiet); BARD_TAIL: seconds of room only after a song
   try { ATM.pick = localStorage.getItem(ATM_KEY) || null; } catch (e) { /* no storage: the starting one */ }
   fetch('atmosphere.json').then(r => r.ok ? r.json() : null).then(j => {
     if (!j || !Array.isArray(j.atmospheres) || !j.worlds || !j.rooms || !j.moments || !j.defaults) { ATM.none = true; music(); return; }
@@ -4014,7 +4016,7 @@
     g = g || obj(atmO().gen);
     const D = obj(ATM.d && ATM.d.defaults), r = obj(D.music_rest), b = obj(D.bard), k = obj(D.ducking);
     return { musicPct: pctOf(g.music), music: (Number(D.music_volume) || 0.38) * pctOf(g.music), play: numOr(g.play, 30, 900, Number(r.game_play_s) || 180), rest: numOr(g.rest, 0, 300, Number.isFinite(r.game_rest_s) ? r.game_rest_s : 60),
-      bards: numOr(g.bards, 0, 5, 1), chance: numOr(g.chance, 0, 100, Math.round((Number.isFinite(b.rest_song_probability) ? b.rest_song_probability : 0.5) * 100)) / 100, bardVol: (Number(b.volume) || 0.44) * pctOf(g.bard),
+      bards: numOr(g.bards, 0, 5, 1), chance: numOr(g.chance, 0, 100, 100) / 100, bardVol: (Number(b.volume) || 0.44) * pctOf(g.bard),
       duck: numOr(g.duck, 3, 99, Math.round((Number(k.voice_scene_music_gain) || 0.18) * 100)) / 100, repeat: numOr(g.repeat, 1, 60, 10) * 60, again: numOr(g.again, 0, 120, 0) * 60, talk: numOr(g.talk, 0, 60, TALK_GAP), thanks: g.thanks === true, look: g.look !== false };   // thanks: the bard's spoken "thank you" is one man's voice and some songs are sung by a woman, so it stays off unless the owner asks for it
   }
   // --- how it looks: the chosen atmosphere also dresses the table. Its art is named in atmosphere.json (crest, and a kit of
@@ -4066,8 +4068,8 @@
     const gain = v => { const x = AC.createGain(); x.gain.value = v; return x; };
     const out = AC.createBiquadFilter(); out.type = 'lowpass'; out.frequency.value = 20000; out.Q.value = 0.7; out.connect(AC.destination);
     const shelf = AC.createBiquadFilter(); shelf.type = 'highshelf'; shelf.frequency.value = 5200; shelf.gain.value = 0; shelf.connect(out);
-    const n = ATM.n = { out, shelf, mbus: gain(0), mduck: gain(1), rbus: gain(0), fbus: gain(0), vbus: gain(0), vduck: gain(1) };
-    n.mbus.connect(n.mduck); n.mduck.connect(out); n.rbus.connect(shelf); n.fbus.connect(shelf); n.vbus.connect(n.vduck); n.vduck.connect(shelf);
+    const n = ATM.n = { out, shelf, mbus: gain(0), msoft: gain(1), mduck: gain(1), rbus: gain(0), fbus: gain(0), vbus: gain(0), vduck: gain(1), bbus: gain(1) };
+    n.mbus.connect(n.msoft); n.msoft.connect(n.mduck); n.mduck.connect(out); n.bbus.connect(out); n.rbus.connect(shelf); n.fbus.connect(shelf); n.vbus.connect(n.vduck); n.vduck.connect(shelf);
     ATM.loops = {}; ATM.want = {}; ATM.shots.clear(); ATM.lv = {}; ATM.lidHz = 20000;   // whatever belonged to an earlier sound device is gone with it
     return n;
   }
@@ -4109,8 +4111,8 @@
     for (const k in ATM.loops) { const L = ATM.loops[k]; if (!L) continue; try { const v = L.g.gain.value; L.g.gain.cancelScheduledValues(now); L.g.gain.setValueAtTime(v, now); L.g.gain.linearRampToValueAtTime(0, now + 0.25); L.src.stop(now + 0.3); } catch (e) { /* already over */ } }
     for (const s of ATM.shots) { try { s.stop(); } catch (e) { /* already over */ } }
     ATM.loops = {}; ATM.want = {}; ATM.shots.clear(); ATM.ep++;   // ep: whatever is still loading belongs to what was stopped, and is dropped when it arrives
-    ATM.stage = ''; ATM.aid = ''; ATM.busyUntil = 0; ATM.momUntil = 0; ATM.phase = 'play'; ATM.phaseEnd = 0; ATM.fg = 0; ATM.voiceUntil = 0;
-    if (ATM.n) for (const p of [ATM.n.mduck.gain, ATM.n.vduck.gain]) { try { p.cancelScheduledValues(now); p.setValueAtTime(1, now); } catch (e) { /* no sound device */ } }
+    ATM.stage = ''; ATM.aid = ''; ATM.busyUntil = 0; ATM.momUntil = 0; ATM.phase = 'play'; ATM.phaseEnd = 0; ATM.fg = 0; ATM.voiceUntil = 0; ATM.bardAt = 0; ATM.bardUntil = 0; ATM.tailDue = false;
+    if (ATM.n) for (const p of [ATM.n.mduck.gain, ATM.n.vduck.gain, ATM.n.msoft.gain]) { try { p.cancelScheduledValues(now); p.setValueAtTime(1, now); } catch (e) { /* no sound device */ } }
   }
   // A character speaks or a scene picture shows: the music drops to about -15 dB at once, stays there for as long as the sound
   // runs and a quarter of a second more, and is back within two thirds of a second. The voices at the next table drop further
@@ -4121,7 +4123,7 @@
     const dip = (p, to, hold, back) => { const v = p.value; p.cancelScheduledValues(now); p.setValueAtTime(v, now); p.linearRampToValueAtTime(to, now + 0.05); p.setValueAtTime(to, now + hold); p.linearRampToValueAtTime(1, now + hold + back); };
     ATM.fg = Math.max(ATM.fg, now + secs + (soft ? 1 : Number(k.quiet_after_fg_s) || 1.8));
     if (soft && now < ATM.voiceUntil) return;   // a voice is holding the next table down: an effect does not lift it
-    dip(n.vduck.gain, soft ? Number(k.sfx_moment_gain) || 0.35 : Number(k.voice_scene_moment_gain) || 0.05, Math.max(0.85, secs + (soft ? 0.15 : 0.45)), 0.55);
+    dip(n.vduck.gain, soft ? Math.max(0.6, Number(k.sfx_moment_gain) || 0.6) : Number(k.voice_scene_moment_gain) || 0.05, Math.max(0.85, secs + (soft ? 0.15 : 0.45)), 0.55);
     if (!soft) { ATM.voiceUntil = now + Math.max(0.85, secs + 0.45); dip(n.mduck.gain, atmGen().duck, Math.max(1.35, secs + 0.25), 0.65); }
   }
   function atmLid() {   // with the Options open, everything is heard through the lid of the box: at once, and every time
@@ -4162,11 +4164,12 @@
       if (ep !== ATM.ep || !ATM.n || !CFG.sound || (!only && !CFG.room)) { ATM.momUntil = 0; return; }
       const s = AC.createBufferSource(), gn = AC.createGain();
       s.buffer = buf; s.playbackRate.value = 0.975 + Math.random() * 0.05;   // never quite the same voice twice
-      gn.gain.value = only ? 0.45 : st === 'game' ? 0.88 : st === 'climax' ? 0.95 : 1;
+      gn.gain.value = only ? 0.45 : inGame ? 1.15 : 1;
       s.connect(gn);
       if (AC.createStereoPanner) { const pan = AC.createStereoPanner(); pan.pan.value = (Math.random() < 0.5 ? -1 : 1) * (0.28 + Math.random() * 0.36); gn.connect(pan); pan.connect(only ? n.shelf : n.vbus); }   // from the booth on the left, or the one on the right
       else gn.connect(only ? n.shelf : n.vbus);
       s.start(); ATM.shots.add(s); s.onended = () => ATM.shots.delete(s);
+      if (!only && inGame && !m.wordless) { const p = n.msoft.gain, t = AC.currentTime; p.cancelScheduledValues(t); p.setTargetAtTime(0.55, t, 0.3); p.setTargetAtTime(1, t + buf.duration / s.playbackRate.value, 0.5); }
       if (!only) { ATM.used.add(id); ATM.played.set(id, AC.currentTime); }   // counted as said only once it is really heard
       ATM.momUntil = AC.currentTime + buf.duration / s.playbackRate.value + 0.3;
     }).catch(() => { ATM.momUntil = 0; });
@@ -4174,17 +4177,17 @@
   function atmBard(rid, G, only, counted) {   // in a rest of the music the bard may sing; the rest lasts until the song and the room's answer are over. only: this song; counted: it is one of the game's songs, not the owner's own ▶
     const b = obj(ATM.d.defaults.bard), songs = (Array.isArray(b.songs) ? b.songs : []).filter(s => s && (only ? s.id === only : atmSongIn(rid, s) && !atmSongAfter(s))), free = !!only && !counted;
     if (!songs.length || (!free && ATM.bards >= G.bards) || (!only && Math.random() >= G.chance)) return;
-    const fresh = songs.filter(s => s.id !== ATM.lastSong), s = (fresh.length ? fresh : songs)[Math.floor(Math.random() * (fresh.length || songs.length))], r = obj(b.reactions), ep = ATM.ep, to = ATM.n.mduck;
+    const fresh = songs.filter(s => s.id !== ATM.lastSong), s = (fresh.length ? fresh : songs)[Math.floor(Math.random() * (fresh.length || songs.length))], r = obj(b.reactions), ep = ATM.ep, to = ATM.n.bbus;
     if (!free) { ATM.bards++; ATM.sung.add(s.id); }
-    ATM.lastSong = s.id; ATM.busyUntil = AC.currentTime + 20;   // until the file has loaded and its length is known
-    const undo = () => { if (ep === ATM.ep) ATM.busyUntil = 0; if (!free) { ATM.bards = Math.max(0, ATM.bards - 1); ATM.sung.delete(s.id); } };
+    ATM.lastSong = s.id; ATM.busyUntil = ATM.bardUntil = AC.currentTime + 20; ATM.tailDue = true; hush();   // while the bard sings no character speaks   // until the file has loaded and its length is known
+    const undo = () => { if (ep === ATM.ep) { ATM.busyUntil = 0; ATM.bardUntil = 0; ATM.tailDue = false; } if (!free) { ATM.bards = Math.max(0, ATM.bards - 1); ATM.sung.delete(s.id); } };
     atmShot(s.wordless ? `bard/${s.id}.mp3` : `bard/${LANG}/${s.id}.mp3`, G.bardVol, to).then(secs => {
       if (!secs) { undo(); return; }
-      ATM.busyUntil = AC.currentTime + secs + 9;
+      ATM.busyUntil = AC.currentTime + secs + 9; ATM.bardUntil = AC.currentTime + secs + 0.6;
       const ends = [r.cheer, r.table_thump].concat(s.mood === 'funny' ? [r.groan] : [], G.thanks && Array.isArray(r['thanks_' + LANG]) ? r['thanks_' + LANG] : []).filter(Boolean), end = ends[Math.floor(Math.random() * ends.length)];
       setTimeout(() => {
         if (ep !== ATM.ep) return;
-        if (end) atmShot(end, G.bardVol, to).then(k => { if (ep === ATM.ep) ATM.busyUntil = AC.currentTime + k + 1.5; }).catch(() => { if (ep === ATM.ep) ATM.busyUntil = 0; }); else ATM.busyUntil = 0;
+        if (end) atmShot(end, G.bardVol, to).then(k => { if (ep === ATM.ep) { ATM.busyUntil = AC.currentTime + k + 1.5; ATM.bardUntil = AC.currentTime + k; } }).catch(() => { if (ep === ATM.ep) ATM.busyUntil = 0; }); else ATM.busyUntil = 0;
       }, secs * 1000 + 250);
     }).catch(undo);
   }
@@ -4197,7 +4200,7 @@
     if (fresh || moved) {
       ATM.stage = st; ATM.aid = a.id;
       ATM.nextMoment = fresh ? now + 3.5 + Math.random() * 3 : Math.min(Math.max(ATM.nextMoment, now + 2), now + sc.every[1]);
-      if (!singing) { ATM.phase = 'play'; ATM.phaseEnd = now + G.play; }
+      if (!singing) { ATM.phase = 'play'; ATM.phaseEnd = now + G.play; ATM.bardAt = 0; }
     }
     atmLid();
     const rOn = CFG.room && sc.roomOn;
@@ -4205,15 +4208,19 @@
     if (st === 'game' && !listen && G.rest > 0) {
       const ev = ATM.evt && ATM.evt.g === gno && now - ATM.evt.at < 240 ? ATM.evt : null, evs = ev && rOn ? atmEventSong(room.id, ev.kind) : null;   // a song about what has just happened at the table
       const sing = id => { const b0 = ATM.busyUntil; atmBard(room.id, G, id, true); if (ATM.busyUntil > b0) ATM.evt = null; };
-      if (now >= ATM.phaseEnd && now >= ATM.busyUntil) {
-        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + G.rest; if (rOn) { if (evs) sing(evs.id); else atmBard(room.id, G); } }
+      if (ATM.tailDue && now >= ATM.busyUntil) { ATM.tailDue = false; ATM.phaseEnd = Math.max(ATM.phaseEnd, now + BARD_TAIL); }   // the song is over: the room has the floor for a while before the music is back
+      if (ATM.bardAt) {   // the music has stepped back for a song: it starts once the fade and a breath of quiet are over
+        if (now >= ATM.bardAt) { const id = ATM.bardId; ATM.bardAt = 0; if (rOn) { if (id) sing(id); else atmBard(room.id, G); } }
+      } else if (now >= ATM.phaseEnd && now >= ATM.busyUntil) {
+        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + G.rest; if (rOn) { ATM.bardAt = now + (ATM.lv.m > 0 ? BARD_LEAD : 0.5); ATM.bardId = evs ? evs.id : null; } }
         else { ATM.phase = 'play'; ATM.phaseEnd = now + G.play; }
-      } else if (evs && now >= ATM.busyUntil && now - ev.at < 25 && ATM.bards < G.bards && (ATM.phase === 'rest' || G.play - (ATM.phaseEnd - now) >= 45)) {
-        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + G.rest; }   // fresh news: the music steps back at once, as at the start of any rest
-        sing(evs.id);
+      } else if (evs && now >= ATM.busyUntil && now - ev.at < 25 && ATM.bards < G.bards && (ATM.phase === 'rest' || G.play - (ATM.phaseEnd - now) >= 20)) {
+        if (ATM.phase === 'play') { ATM.phase = 'rest'; ATM.phaseEnd = now + G.rest; ATM.bardAt = now + (ATM.lv.m > 0 ? BARD_LEAD : 0.5); }   // fresh news: the music steps back at once, as at the start of any rest
+        else ATM.bardAt = now + 0.5;
+        ATM.bardId = evs.id;
       }
       resting = ATM.phase === 'rest';
-    } else if (ATM.phase === 'rest') { if (now < ATM.busyUntil) resting = true; else ATM.phase = 'play'; }   // the stage changed, or the owner asked for a song: the music waits for its end
+    } else if (ATM.phase === 'rest') { ATM.bardAt = 0; if (now < ATM.busyUntil) resting = true; else ATM.phase = 'play'; }   // the stage changed, or the owner asked for a song: the music waits for its end
     const file = CFG.music && sc.musicOn ? atmMusicFile(a, st) : null, level = resting ? 0 : G.music * sc.music;
     atmSet('m', n.mbus.gain, level, level === 0 || ATM.lv.m === 0 ? 0.9 : 0.25);
     if (file !== ATM.want.music) {
@@ -4228,7 +4235,7 @@
     atmLoop('fire', rOn ? room.fire : null, n.fbus, 0.9, 0, true);
     const mv = room.momVol * sc.mom;
     atmSet('r', n.rbus.gain, room.bedVol * sc.bed, 0.35); atmSet('f', n.fbus.gain, room.fireVol * sc.fire, 0.35); atmSet('v', n.vbus.gain, mv, 0.2); atmSet('s', n.shelf.gain, room.shelf + sc.shelf, 0.35);
-    if (rOn && mv >= 0.03 && now >= ATM.nextMoment && now >= ATM.momUntil && now >= ATM.busyUntil && now >= ATM.fg) { ATM.nextMoment = now + sc.every[0] + Math.random() * (sc.every[1] - sc.every[0]); atmMoment(room.id, st, G); }
+    if (rOn && mv >= 0.03 && now >= ATM.nextMoment && now >= ATM.momUntil && now >= ATM.busyUntil && !ATM.bardAt && now >= ATM.fg) { ATM.nextMoment = now + sc.every[0] + Math.random() * (sc.every[1] - sc.every[0]); atmMoment(room.id, st, G); }
   }
   setInterval(() => { if (ATM.d && (ATM.stage || atmNow())) { try { atmTick(); } catch (e) { /* sound never stops the game */ } } }, 1000);
   const voiceOn = () => CFG.sound && CFG.voice && !!AC && !(NET.role === 'guest' && NET.solo);   // at one table the host's device speaks for everyone; a guest still gets the speech bubbles
@@ -4245,7 +4252,7 @@
   function hush() { talkNo++; if (talking) { try { talking.stop(); } catch (e) { /* already over */ } talking = null; } }
   function speak(clip, by) {   // plays a recorded line; the answer is how many seconds it runs
     hush();
-    if (!clip || !voiceOn() || calm()) return 0;
+    if (!clip || !voiceOn() || calm() || (AC && AC.currentTime < ATM.bardUntil)) return 0;   // the bard is singing: the bubble shows, nobody speaks over the song
     // every seat speaks a touch higher or lower, so two players of one race, or two who share the common voice, do not sound identical
     const own = clip.file.split('/').length > 3, rate = 1 + ((Number(by) * 3) % 5 - 2) * (own ? 0.015 : 0.035), no = talkNo;
     const go = buf => { if (no === talkNo && voiceOn()) { const s = talking = playBuf(buf, 1, rate); s.onended = () => { if (talking === s) talking = null; }; atmDuck(buf.duration / rate); } };
