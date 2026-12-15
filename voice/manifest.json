@@ -34,6 +34,11 @@
     "slow-1",
     "slow-2",
     "slow-3",
+    "slow-4",
+    "slow-5",
+    "slow-6",
+    "slow-7",
+    "slow-8",
     "low-1",
     "low-2",
     "big-1",
@@ -64,6 +69,11 @@
     "slow-1",
     "slow-2",
     "slow-3",
+    "slow-4",
+    "slow-5",
+    "slow-6",
+    "slow-7",
+    "slow-8",
     "low-1",
     "low-2",
     "big-1",
@@ -90,76 +100,44 @@
   ],
   "coverage": {
     "shared": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "giant": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "troll": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "goblin": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "gnome": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "molefolk": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "fairy": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     },
     "skeleton": {
-      "core_en": "20/20",
-      "core_tr": "20/20",
-      "bonus_en": "6/6",
-      "bonus_tr": "6/6",
-      "core_complete": true,
-      "all_complete": true
+      "en": "31/31",
+      "tr": "31/31"
     }
   },
   "stats": {
-    "packaged_files": 416,
-    "target_files": 416,
+    "packaged_files": 496,
+    "target_files": 496,
     "pending_files": 0,
-    "total_mb": 20.11,
-    "avg_duration_s": 4.18,
+    "total_mb": 22.62,
+    "avg_duration_s": 3.95,
     "min_duration_s": 0.62,
     "max_duration_s": 9.21
   },
@@ -321,6 +299,36 @@
           "text": "Bold strategy. Let's see how badly it fails.",
           "duration_s": 3.66,
           "size_kb": 43.5
+        },
+        "slow-4": {
+          "file": "voice/en/slow-4.mp3",
+          "text": "Are we playing chess now?",
+          "duration_s": 1.6,
+          "size_kb": 19.3
+        },
+        "slow-5": {
+          "file": "voice/en/slow-5.mp3",
+          "text": "My ale is getting warm.",
+          "duration_s": 1.53,
+          "size_kb": 18.4
+        },
+        "slow-6": {
+          "file": "voice/en/slow-6.mp3",
+          "text": "Should I order dinner?",
+          "duration_s": 1.38,
+          "size_kb": 16.5
+        },
+        "slow-7": {
+          "file": "voice/en/slow-7.mp3",
+          "text": "Even the monsters are yawning.",
+          "duration_s": 1.54,
+          "size_kb": 18.4
+        },
+        "slow-8": {
+          "file": "voice/en/slow-8.mp3",
+          "text": "Still thinking, or asleep?",
+          "duration_s": 1.75,
+          "size_kb": 20.8
         }
       },
       "tr": {
@@ -479,6 +487,36 @@
           "text": "Cesur strateji. Bakalım ne kadar fena batacak.",
           "duration_s": 3.33,
           "size_kb": 39.5
+        },
+        "slow-4": {
+          "file": "voice/tr/slow-4.mp3",
+          "text": "Satranç mı oynuyoruz şimdi?",
+          "duration_s": 1.35,
+          "size_kb": 16.2
+        },
+        "slow-5": {
+          "file": "voice/tr/slow-5.mp3",
+          "text": "Biram ılıdı burada.",
+          "duration_s": 1.16,
+          "size_kb": 14.1
+        },
+        "slow-6": {
+          "file": "voice/tr/slow-6.mp3",
+          "text": "Akşam yemeği söyleyeyim mi?",
+          "duration_s": 1.11,
+          "size_kb": 13.5
+        },
+        "slow-7": {
+          "file": "voice/tr/slow-7.mp3",
+          "text": "Canavarlar bile esniyor artık.",
+          "duration_s": 2.1,
+          "size_kb": 25.1
+        },
+        "slow-8": {
+          "file": "voice/tr/slow-8.mp3",
+          "text": "Düşünüyor musun, uyudun mu?",
+          "duration_s": 2.07,
+          "size_kb": 24.8
         }
       }
     },
@@ -639,6 +677,36 @@
           "text": "You call THAT an adventurer?! Laughable!",
           "duration_s": 6.06,
           "size_kb": 71.3
+        },
+        "slow-4": {
+          "file": "voice/en/giant/slow-4.mp3",
+          "text": "Is this chess, tiny one?",
+          "duration_s": 3.92,
+          "size_kb": 46.2
+        },
+        "slow-5": {
+          "file": "voice/en/giant/slow-5.mp3",
+          "text": "My tankard is getting warm!",
+          "duration_s": 3.68,
+          "size_kb": 43.5
+        },
+        "slow-6": {
+          "file": "voice/en/giant/slow-6.mp3",
+          "text": "Shall I roast a boar meanwhile?",
+          "duration_s": 4.22,
+          "size_kb": 49.9
+        },
+        "slow-7": {
+          "file": "voice/en/giant/slow-7.mp3",
+          "text": "Even the dragons are yawning.",
+          "duration_s": 4.45,
+          "size_kb": 52.7
+        },
+        "slow-8": {
+          "file": "voice/en/giant/slow-8.mp3",
+          "text": "Thinking, or turned to stone?",
+          "duration_s": 5.22,
+          "size_kb": 61.5
         }
       },
       "tr": {
@@ -797,6 +865,36 @@
           "text": "Buna mı maceracı diyorsun?! Gülünç!",
           "duration_s": 4.95,
           "size_kb": 58.5
+        },
+        "slow-4": {
+          "file": "voice/tr/giant/slow-4.mp3",
+          "text": "Satranç mı bu, ufaklık?",
+          "duration_s": 3.52,
+          "size_kb": 41.6
+        },
+        "slow-5": {
+          "file": "voice/tr/giant/slow-5.mp3",
+          "text": "Kupam ılıdı burada!",
+          "duration_s": 2.62,
+          "size_kb": 31.2
+        },
+        "slow-6": {
+          "file": "voice/tr/giant/slow-6.mp3",
+          "text": "Beklerken yemek mi söylesem?",
+          "duration_s": 3.68,
+          "size_kb": 43.5
+        },
+        "slow-7": {
+          "file": "voice/tr/giant/slow-7.mp3",
+          "text": "Ejderhalar bile esniyor artık.",
+          "duration_s": 4.55,
+          "size_kb": 53.9
+        },
+        "slow-8": {
+          "file": "voice/tr/giant/slow-8.mp3",
+          "text": "Düşünüyor musun, taş mı kesildin?",
+          "duration_s": 4.46,
+          "size_kb": 52.7
         }
       }
     },
@@ -957,6 +1055,36 @@
           "text": "Hey! Your shiny hat looks funny! Hehe!",
           "duration_s": 4.95,
           "size_kb": 58.5
+        },
+        "slow-4": {
+          "file": "voice/en/troll/slow-4.mp3",
+          "text": "Ooh, are we playing chess now?",
+          "duration_s": 3.19,
+          "size_kb": 38.0
+        },
+        "slow-5": {
+          "file": "voice/en/troll/slow-5.mp3",
+          "text": "Aww, my mug got warm...",
+          "duration_s": 3.82,
+          "size_kb": 45.3
+        },
+        "slow-6": {
+          "file": "voice/en/troll/slow-6.mp3",
+          "text": "Should I grab a snack?",
+          "duration_s": 1.6,
+          "size_kb": 19.3
+        },
+        "slow-7": {
+          "file": "voice/en/troll/slow-7.mp3",
+          "text": "Even the monsters look sleepy.",
+          "duration_s": 3.75,
+          "size_kb": 44.4
+        },
+        "slow-8": {
+          "file": "voice/en/troll/slow-8.mp3",
+          "text": "Hey... did you fall asleep?",
+          "duration_s": 2.49,
+          "size_kb": 29.7
         }
       },
       "tr": {
@@ -1115,6 +1243,36 @@
           "text": "Hey! Senin şapkan çok komik duruyo! Hehe!",
           "duration_s": 6.36,
           "size_kb": 75.0
+        },
+        "slow-4": {
+          "file": "voice/tr/troll/slow-4.mp3",
+          "text": "Ooo, satranç mı oynuyoruz şimdi?",
+          "duration_s": 4.16,
+          "size_kb": 49.3
+        },
+        "slow-5": {
+          "file": "voice/tr/troll/slow-5.mp3",
+          "text": "Yaa, içeceğim ılıdı burada...",
+          "duration_s": 4.13,
+          "size_kb": 49.0
+        },
+        "slow-6": {
+          "file": "voice/tr/troll/slow-6.mp3",
+          "text": "Atıştırmalık söyleyeyim mi?",
+          "duration_s": 2.32,
+          "size_kb": 27.6
+        },
+        "slow-7": {
+          "file": "voice/tr/troll/slow-7.mp3",
+          "text": "Canavarlar bile uykulu artık.",
+          "duration_s": 4.11,
+          "size_kb": 48.7
+        },
+        "slow-8": {
+          "file": "voice/tr/troll/slow-8.mp3",
+          "text": "Heeey... uyudun mu yoksa?",
+          "duration_s": 3.48,
+          "size_kb": 41.3
         }
       }
     },
@@ -1275,6 +1433,36 @@
           "text": "Nice gear! Wanna sell it for two copper?",
           "duration_s": 4.38,
           "size_kb": 51.7
+        },
+        "slow-4": {
+          "file": "voice/en/goblin/slow-4.mp3",
+          "text": "Oi, is this chess all of a sudden?",
+          "duration_s": 2.3,
+          "size_kb": 27.2
+        },
+        "slow-5": {
+          "file": "voice/en/goblin/slow-5.mp3",
+          "text": "Great, my ale's gone lukewarm!",
+          "duration_s": 2.95,
+          "size_kb": 34.9
+        },
+        "slow-6": {
+          "file": "voice/en/goblin/slow-6.mp3",
+          "text": "Want me to order dinner too?",
+          "duration_s": 1.6,
+          "size_kb": 19.3
+        },
+        "slow-7": {
+          "file": "voice/en/goblin/slow-7.mp3",
+          "text": "Even the monsters are nodding off!",
+          "duration_s": 1.86,
+          "size_kb": 22.3
+        },
+        "slow-8": {
+          "file": "voice/en/goblin/slow-8.mp3",
+          "text": "Still scheming, or snoozing?",
+          "duration_s": 2.46,
+          "size_kb": 29.4
         }
       },
       "tr": {
@@ -1433,6 +1621,36 @@
           "text": "Güzel eşya! İki bakıra satar mısın?",
           "duration_s": 3.99,
           "size_kb": 47.1
+        },
+        "slow-4": {
+          "file": "voice/tr/goblin/slow-4.mp3",
+          "text": "Hooop, satranç mı oynuyoruz şimdi?",
+          "duration_s": 1.83,
+          "size_kb": 22.0
+        },
+        "slow-5": {
+          "file": "voice/tr/goblin/slow-5.mp3",
+          "text": "Harika, biram ılıdı burada!",
+          "duration_s": 2.15,
+          "size_kb": 25.7
+        },
+        "slow-6": {
+          "file": "voice/tr/goblin/slow-6.mp3",
+          "text": "Akşam yemeği de söyleyeyim mi?",
+          "duration_s": 1.33,
+          "size_kb": 15.9
+        },
+        "slow-7": {
+          "file": "voice/tr/goblin/slow-7.mp3",
+          "text": "Canavarlar bile esniyor artık!",
+          "duration_s": 1.98,
+          "size_kb": 23.6
+        },
+        "slow-8": {
+          "file": "voice/tr/goblin/slow-8.mp3",
+          "text": "Plan mı yapıyorsun, uyudun mu?",
+          "duration_s": 1.75,
+          "size_kb": 21.1
         }
       }
     },
@@ -1593,6 +1811,36 @@
           "text": "Your tactical inefficiency is frankly embarrassing!",
           "duration_s": 3.78,
           "size_kb": 44.7
+        },
+        "slow-4": {
+          "file": "voice/en/gnome/slow-4.mp3",
+          "text": "Goodness, is this chess now?",
+          "duration_s": 2.54,
+          "size_kb": 30.3
+        },
+        "slow-5": {
+          "file": "voice/en/gnome/slow-5.mp3",
+          "text": "Dear me, my tea is getting cold!",
+          "duration_s": 3.71,
+          "size_kb": 43.8
+        },
+        "slow-6": {
+          "file": "voice/en/gnome/slow-6.mp3",
+          "text": "Shall I ring for dinner then?",
+          "duration_s": 1.95,
+          "size_kb": 23.3
+        },
+        "slow-7": {
+          "file": "voice/en/gnome/slow-7.mp3",
+          "text": "Even the monsters are yawning!",
+          "duration_s": 2.34,
+          "size_kb": 27.9
+        },
+        "slow-8": {
+          "file": "voice/en/gnome/slow-8.mp3",
+          "text": "Pondering, or having a nap?",
+          "duration_s": 1.99,
+          "size_kb": 23.9
         }
       },
       "tr": {
@@ -1751,6 +1999,36 @@
           "text": "Taktiksel verimsizliğin açıkçası utanç verici!",
           "duration_s": 3.56,
           "size_kb": 42.2
+        },
+        "slow-4": {
+          "file": "voice/tr/gnome/slow-4.mp3",
+          "text": "Amanın, satranç mı oynuyoruz şimdi?",
+          "duration_s": 2.13,
+          "size_kb": 25.4
+        },
+        "slow-5": {
+          "file": "voice/tr/gnome/slow-5.mp3",
+          "text": "Vah vah, çayım soğudu burada!",
+          "duration_s": 2.38,
+          "size_kb": 28.5
+        },
+        "slow-6": {
+          "file": "voice/tr/gnome/slow-6.mp3",
+          "text": "Akşam yemeği söyleyeyim mi bari?",
+          "duration_s": 1.94,
+          "size_kb": 23.3
+        },
+        "slow-7": {
+          "file": "voice/tr/gnome/slow-7.mp3",
+          "text": "Canavarlar bile esniyor artık!",
+          "duration_s": 4.13,
+          "size_kb": 49.0
+        },
+        "slow-8": {
+          "file": "voice/tr/gnome/slow-8.mp3",
+          "text": "Düşünüyor musun, şekerleme mi?",
+          "duration_s": 1.77,
+          "size_kb": 21.1
         }
       }
     },
@@ -1911,6 +2189,36 @@
           "text": "Oh, you're doing your very best, bless your heart!",
           "duration_s": 3.66,
           "size_kb": 43.5
+        },
+        "slow-4": {
+          "file": "voice/en/molefolk/slow-4.mp3",
+          "text": "Oh... are we playing chess now?",
+          "duration_s": 3.31,
+          "size_kb": 39.2
+        },
+        "slow-5": {
+          "file": "voice/en/molefolk/slow-5.mp3",
+          "text": "Oh dear, my cup is lukewarm...",
+          "duration_s": 4.39,
+          "size_kb": 52.0
+        },
+        "slow-6": {
+          "file": "voice/en/molefolk/slow-6.mp3",
+          "text": "Should I put the kettle on?",
+          "duration_s": 1.56,
+          "size_kb": 18.7
+        },
+        "slow-7": {
+          "file": "voice/en/molefolk/slow-7.mp3",
+          "text": "Even the monsters look tired...",
+          "duration_s": 2.24,
+          "size_kb": 26.6
+        },
+        "slow-8": {
+          "file": "voice/en/molefolk/slow-8.mp3",
+          "text": "Still thinking, dear, or napping?",
+          "duration_s": 3.17,
+          "size_kb": 37.7
         }
       },
       "tr": {
@@ -2069,6 +2377,36 @@
           "text": "Ah, elinden geleni yapıyorsun, canım benim!",
           "duration_s": 3.39,
           "size_kb": 40.1
+        },
+        "slow-4": {
+          "file": "voice/tr/molefolk/slow-4.mp3",
+          "text": "Ah... satranç mı oynuyoruz şimdi?",
+          "duration_s": 3.67,
+          "size_kb": 43.5
+        },
+        "slow-5": {
+          "file": "voice/tr/molefolk/slow-5.mp3",
+          "text": "Ay, fincanım ılıdı burada...",
+          "duration_s": 2.78,
+          "size_kb": 33.1
+        },
+        "slow-6": {
+          "file": "voice/tr/molefolk/slow-6.mp3",
+          "text": "Akşam yemeği söyleyeyim mi canım?",
+          "duration_s": 2.5,
+          "size_kb": 29.7
+        },
+        "slow-7": {
+          "file": "voice/tr/molefolk/slow-7.mp3",
+          "text": "Canavarlar bile esniyor artık...",
+          "duration_s": 2.49,
+          "size_kb": 29.7
+        },
+        "slow-8": {
+          "file": "voice/tr/molefolk/slow-8.mp3",
+          "text": "Düşünüyor musun canım, uyudun mu?",
+          "duration_s": 2.71,
+          "size_kb": 32.1
         }
       }
     },
@@ -2229,6 +2567,36 @@
           "text": "Cute outfit! Did you find it in a trash mimic?",
           "duration_s": 3.74,
           "size_kb": 44.4
+        },
+        "slow-4": {
+          "file": "voice/en/fairy/slow-4.mp3",
+          "text": "Ugh, are we playing chess now?",
+          "duration_s": 2.16,
+          "size_kb": 25.7
+        },
+        "slow-5": {
+          "file": "voice/en/fairy/slow-5.mp3",
+          "text": "My nectar is getting warm.",
+          "duration_s": 2.37,
+          "size_kb": 28.2
+        },
+        "slow-6": {
+          "file": "voice/en/fairy/slow-6.mp3",
+          "text": "Should I order dinner, darling?",
+          "duration_s": 1.95,
+          "size_kb": 23.3
+        },
+        "slow-7": {
+          "file": "voice/en/fairy/slow-7.mp3",
+          "text": "Even the monsters are yawning.",
+          "duration_s": 2.82,
+          "size_kb": 33.7
+        },
+        "slow-8": {
+          "file": "voice/en/fairy/slow-8.mp3",
+          "text": "Still thinking, or beauty sleep?",
+          "duration_s": 2.21,
+          "size_kb": 26.3
         }
       },
       "tr": {
@@ -2387,6 +2755,36 @@
           "text": "Tatlı kıyafet! Çöp kutusundan mı buldun?",
           "duration_s": 3.43,
           "size_kb": 40.7
+        },
+        "slow-4": {
+          "file": "voice/tr/fairy/slow-4.mp3",
+          "text": "Öf, satranç mı oynuyoruz şimdi?",
+          "duration_s": 2.6,
+          "size_kb": 30.9
+        },
+        "slow-5": {
+          "file": "voice/tr/fairy/slow-5.mp3",
+          "text": "İçeceğim ılıdı burada.",
+          "duration_s": 1.57,
+          "size_kb": 19.0
+        },
+        "slow-6": {
+          "file": "voice/tr/fairy/slow-6.mp3",
+          "text": "Akşam yemeği söyleyeyim mi tatlım?",
+          "duration_s": 1.81,
+          "size_kb": 21.7
+        },
+        "slow-7": {
+          "file": "voice/tr/fairy/slow-7.mp3",
+          "text": "Canavarlar bile esniyor artık.",
+          "duration_s": 3.23,
+          "size_kb": 38.3
+        },
+        "slow-8": {
+          "file": "voice/tr/fairy/slow-8.mp3",
+          "text": "Düşünüyor musun, uyudun mu?",
+          "duration_s": 2.34,
+          "size_kb": 27.9
         }
       }
     },
@@ -2547,6 +2945,36 @@
           "text": "You fight almost as stiffly as I do!",
           "duration_s": 3.55,
           "size_kb": 41.9
+        },
+        "slow-4": {
+          "file": "voice/en/skeleton/slow-4.mp3",
+          "text": "Ah, chess now, is it?",
+          "duration_s": 2.64,
+          "size_kb": 31.5
+        },
+        "slow-5": {
+          "file": "voice/en/skeleton/slow-5.mp3",
+          "text": "Even my bones are cooling off.",
+          "duration_s": 3.56,
+          "size_kb": 42.2
+        },
+        "slow-6": {
+          "file": "voice/en/skeleton/slow-6.mp3",
+          "text": "Shall I summon supper?",
+          "duration_s": 1.8,
+          "size_kb": 21.7
+        },
+        "slow-7": {
+          "file": "voice/en/skeleton/slow-7.mp3",
+          "text": "Even the monsters are yawning.",
+          "duration_s": 2.64,
+          "size_kb": 31.2
+        },
+        "slow-8": {
+          "file": "voice/en/skeleton/slow-8.mp3",
+          "text": "Pondering, or eternally resting?",
+          "duration_s": 3.6,
+          "size_kb": 42.6
         }
       },
       "tr": {
@@ -2705,6 +3133,36 @@
           "text": "Neredeyse benim kadar kaskatı dövüşüyorsun!",
           "duration_s": 6.1,
           "size_kb": 71.9
+        },
+        "slow-4": {
+          "file": "voice/tr/skeleton/slow-4.mp3",
+          "text": "Ah, satranç mı oynuyoruz şimdi?",
+          "duration_s": 3.27,
+          "size_kb": 38.9
+        },
+        "slow-5": {
+          "file": "voice/tr/skeleton/slow-5.mp3",
+          "text": "Biram ılıdı, kemiklerim soğudu.",
+          "duration_s": 4.6,
+          "size_kb": 54.5
+        },
+        "slow-6": {
+          "file": "voice/tr/skeleton/slow-6.mp3",
+          "text": "Akşam yemeği söyleyeyim mi?",
+          "duration_s": 2.52,
+          "size_kb": 30.0
+        },
+        "slow-7": {
+          "file": "voice/tr/skeleton/slow-7.mp3",
+          "text": "Canavarlar bile esniyor artık.",
+          "duration_s": 3.67,
+          "size_kb": 43.5
+        },
+        "slow-8": {
+          "file": "voice/tr/skeleton/slow-8.mp3",
+          "text": "Düşünüyor musun, uyudun mu?",
+          "duration_s": 2.58,
+          "size_kb": 30.6
         }
       }
     }

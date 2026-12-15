@@ -396,7 +396,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/order/side-left.webp",
           "right": "rascals-art/web/atmo/order/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/order/backdrop.webp"
       }
     },
     {
@@ -429,7 +430,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/tankard/side-left.webp",
           "right": "rascals-art/web/atmo/tankard/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/tankard/backdrop.webp"
       }
     },
     {
@@ -462,7 +464,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/fiddler/side-left.webp",
           "right": "rascals-art/web/atmo/fiddler/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/fiddler/backdrop.webp"
       }
     },
     {
@@ -495,7 +498,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/long-table/side-left.webp",
           "right": "rascals-art/web/atmo/long-table/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/long-table/backdrop.webp"
       }
     },
     {
@@ -528,7 +532,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/brass/side-left.webp",
           "right": "rascals-art/web/atmo/brass/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/brass/backdrop.webp"
       }
     },
     {
@@ -561,7 +566,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/staff/side-left.webp",
           "right": "rascals-art/web/atmo/staff/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/staff/backdrop.webp"
       }
     },
     {
@@ -594,7 +600,8 @@
         "sides": {
           "left": "rascals-art/web/atmo/cellar/side-left.webp",
           "right": "rascals-art/web/atmo/cellar/side-right.webp"
-        }
+        },
+        "backdrop": "rascals-art/web/atmo/cellar/backdrop.webp"
       }
     },
     {

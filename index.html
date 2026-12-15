@@ -999,6 +999,8 @@
     #atmosides i { position: absolute; top: 0; bottom: 0; width: min(40vh, calc((100vw - 1060px) / 2)); background-repeat: no-repeat; background-size: auto 100%; }
     #atmosides .l { left: 0; background-image: var(--atmo-side-l); background-position: right center; }   /* each picture is held by its inner edge, where it melts into the page */
     #atmosides .r { right: 0; background-image: var(--atmo-side-r); background-position: left center; }
+    html.atmo-back #atmosides { background: var(--atmo-back) center / cover no-repeat; }   /* one picture of the whole room behind the game, where it has been painted; it replaces the two bands */
+    html.atmo-back #atmosides i { display: none; }
   }
   html.atmo-edge body:not(.tbl) #atmoedge { display: block; aspect-ratio: 1040 / 220; margin: 8px 0 -40px; background: var(--atmo-edge) center bottom / 100% 100% no-repeat; pointer-events: none; }
   @media (max-width: 1072px) { html.atmo-edge body:not(.tbl) #atmoedge { margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); } }
@@ -1508,7 +1510,7 @@
     'Decoy Duck': ['Yem Ördek', 'Herhangi bir canavar dövüşünde: canavar çekip gider, kimse kazanmaz ya da kaybetmez, kapı kartı desteye geri karıştırılır.'],
     'A Modest Bribe': ['Mütevazı Bir Rüşvet', `Kendi canavar dövüşünde: ${BRIBE_GOLD} altın öde, dövüş barışla bitsin; seviye yok, 1 ganimet kartı var.`],
     'Group Discount': ['Toplu İndirim', 'Herhangi bir dövüşte: dövüş bitince, o dövüşe kart oynayan herkes 1 ganimet kartı çeker.'],
-    'Snatch and Scarper': ['Kap Kaç', 'Kendi turunda: bir rakibin çantasından seçtiğin bir eşyayı eline al.'],
+    'Snatch and Scarper': ['Kap Kaç', 'Kendi sıranda: bir rakibin çantasından seçtiğin bir eşyayı eline al.'],
     'Not So Fast': ['Ağır Ol Bakalım', 'Bu dövüşte bir rakibin oynadığı son kartı, yaptığı her şeyle birlikte iptal et.'],
     'Hex of Stubbed Toes': ['Ayak Parmağı Çarpma Laneti', 'Bir rakip 1 seviye kaybeder.'],
     'Butterfingers Hex': ['Sakar Parmak Laneti', 'Bir rakibin kuşandığı en iyi eşya çantasına düşer; herkes görür.'],
@@ -1520,22 +1522,22 @@
     'Second Breakfast': ['İkinci Kahvaltı', 'Hemen 2 enerji kazan.'],
     'Banana Peel': ['Muz Kabuğu', 'Bir rakip kaçmak için zar atarken oyna: zarına -2.'],
     'Golem of the Unfinished Blueprint': ['Bitmemiş Planın Golemi', 'Son sayfayı gören olmadı. Her yenilmeyişinde kalıcı olarak 1 büyür ve saklanacak bir deste kaldıysa kapı destesine geri döner.'],
-    'Torch of Suspicious Enlightenment': ['Şüpheli Aydınlanma Meşalesi', 'Görmek istemediğin şeyleri gösterir. Turunda bir kez, kapını açmadan önce sıradaki kapı kartına bakabilirsin. Sonra onu açmak zorundasın.'],
+    'Torch of Suspicious Enlightenment': ['Şüpheli Aydınlanma Meşalesi', 'Görmek istemediğin şeyleri gösterir. Sıranda bir kez, kapını açmadan önce sıradaki kapı kartına bakabilirsin. Sonra onu açmak zorundasın.'],
     'Compass and Square of Exact Retaliation': ['Kısasa Kısas Pergeli ve Gönyesi', 'İki kere ölç, bir kere öcünü al. Bir dövüşte rakiplerin sana karşı oynadığı her tek kullanımlık kart için o dövüşte +1.'],
-    'Ring of Endless Meetings': ['Bitmeyen Toplantılar Yüzüğü', 'Gündemde hep bir madde daha vardır. Bir elini tutar. Enerjin turda 5\'e değil 6\'ya kadar çıkabilir.'],
+    'Ring of Endless Meetings': ['Bitmeyen Toplantılar Yüzüğü', 'Gündemde hep bir madde daha vardır. Bir elini tutar. Enerjin 5\'e değil 6\'ya kadar çıkabilir.'],
     'Solid Gold Trowel': ['Som Altın Mala', 'Silah olarak işe yaramaz. Belli zaten.'],
-    'Ceremonial Sash': ['Tören Kuşağı', 'Kuşandığın her turun başında değeri 100 altın artar, en çok 900 olur.'],
+    'Ceremonial Sash': ['Tören Kuşağı', 'Kuşandığın her sıranın başında değeri 100 altın artar, en çok 900 olur.'],
     'Founder\'s Portrait': ['Kurucunun Portresi', 'Dövüşe tabloyla giriyorsun. Kurucu hayal kırıklığı içinde bakıyor.'],
     'Dungeon Manager': ['Zindan Müdürü', 'Bunun için bir formu var. Ona karşı seviyen sayılmaz, yardımcınınki de: yalnızca eşya, kart ve dostlar.'],
     'Fork in the Corridor': ['Koridorda Yol Ayrımı', 'Sıradaki iki kapıya bak ve birini aç. Öbürü destenin altına gider.'],
     'Duct Tape of Destiny': ['Kader Bandı', 'Kendi dövüşünde ya da düellonda: kuşandığın bir eşya o dövüşte iki kat sayılır.'],
     'Combo Meal Coupon': ['Menü Kuponu', 'Daha önce kart oynadığın bir dövüşte: seçtiğin tarafa +3 ve 1 ganimet kartı çekersin.'],
     'Partner in Crime': ['Suç Ortağı', 'Bir canavar dövüşüne yardımcı katıldığında oyna: dövüşen de yardımcı da +2 alır, kazanırlarsa birer ganimet kartı daha çekerler.'],
-    'The Other Sock': ['Çorabın Teki', 'Kendi turunda: Çorap Üstü Sandalet kartını ganimet destesinden eline al. Bir rakip giyiyorsa onunkini al.'],
-    'Borrowed Without Asking': ['Sormadan Ödünç', 'Kendi turunda: kuşandığın bir eşyayı, bir rakibin vücudunun aynı yerine kuşandığı eşyayla değiştir. Kalıcıdır.'],
-    'Group Photo': ['Toplu Fotoğraf', 'Kendi turunda: elinde kart olan herkes seçtiği bir kartı sıradaki oyuncuya verir.'],
-    'Receipt': ['Fiş', 'Kendi turunda: kuşandığın bir eşyayı iade et, eşya pazarındaki fiyatı kadar altın al: satış fiyatı artı 200.'],
-    'Strongly Worded Letter': ['Sert Bir Mektup', 'Kendi turunda: bir rakip sana elinden seçtiği bir kartı verir ya da 1 kalp kaybeder (son kalbi gitmez). Seçim onun.'],
+    'The Other Sock': ['Çorabın Teki', 'Kendi sıranda: Çorap Üstü Sandalet kartını ganimet destesinden eline al. Bir rakip giyiyorsa onunkini al.'],
+    'Borrowed Without Asking': ['Sormadan Ödünç', 'Kendi sıranda: kuşandığın bir eşyayı, bir rakibin vücudunun aynı yerine kuşandığı eşyayla değiştir. Kalıcıdır.'],
+    'Group Photo': ['Toplu Fotoğraf', 'Kendi sıranda: elinde kart olan herkes seçtiği bir kartı sıradaki oyuncuya verir.'],
+    'Receipt': ['Fiş', 'Kendi sıranda: kuşandığın bir eşyayı iade et, eşya pazarındaki fiyatı kadar altın al: satış fiyatı artı 200.'],
+    'Strongly Worded Letter': ['Sert Bir Mektup', 'Kendi sıranda: bir rakip sana elinden seçtiği bir kartı verir ya da 1 kalp kaybeder (son kalbi gitmez). Seçim onun.'],
     'Underdog Spirit': ['Mazlum Ruhu', 'Herkes geri dönüş hikâyesini sever.'],
     'Pity Promotion': ['Acıma Terfisi', '1 seviye atla. Sana acıdılar.'],
     'Hand-Me-Downs': ['Elden Düşmeler', '2 ganimet kartı çek.'],
@@ -1543,20 +1545,20 @@
     'Evil Eye, Borrowed': ['Ödünç Nazar', 'Bir rakibin kuşandığı en iyi eşya eline geri düşer.'],
     'Convenient Trapdoor': ['Tam Yerinde Tuzak Kapağı', 'Kendi canavar dövüşünden kaç. Zar atmak gerekmez.'],
     'No Hat, No Problem': ['Şapka Yok, Dert Yok', 'Başında hiçbir şey yokken 4. seviye ya da üstü bir canavarı yen.'],
-    'Deep Pockets': ['Derin Cepler', 'Turunu 900 ya da daha fazla altınla bitir.'],
+    'Deep Pockets': ['Derin Cepler', 'Sıranı 900 ya da daha fazla altınla bitir.'],
     'Good Neighbour': ['İyi Komşu', 'Başka bir oyuncunun dövüşü kazanmasına yardım et.'],
     'Pick a Fight': ['Kavga Çıkar', 'Kendi başlattığın bir düelloyu kazan.'],
     'Stand Your Ground': ['Yerinden Kıpırdama', 'Başkasının başlattığı bir düelloyu kazan.'],
     'Brave Sir Runaway': ['Cesur Kaçak Efendi', '6. seviye ya da üstü bir canavardan kaç.'],
     'Giant Slayer': ['Dev Avcısı', '10. seviye ya da üstü bir canavarı yen.'],
-    'Dressed to Kill': ['İki Dirhem Bir Çekirdek', 'Turunu başında, gövdende, ayağında ve elinde eşya varken bitir.'],
+    'Dressed to Kill': ['İki Dirhem Bir Çekirdek', 'Sıranı başında, gövdende, ayağında ve elinde eşya varken bitir.'],
     'Photo Finish': ['Burun Farkı', 'Bir canavarı tam 1 farkla yen.'],
     'Spoilsport': ['Oyunbozan', 'Bir rakibin canavar dövüşüne kart oyna ve rakip o dövüşü kaybetsin.'],
     'Nap Time': ['Şekerleme Vakti', 'Bayıl.'],
-    'Clearance Sale': ['Sezon Sonu İndirimi', 'Tek turda 4 kart sat.'],
+    'Clearance Sale': ['Sezon Sonu İndirimi', 'Tek sırada 4 kart sat.'],
     'Both Hands Full': ['İki El Dolu', 'İki elle tutulan bir eşya taşırken 4. seviye ya da üstü bir canavarı yen.'],
-    'Long Live Me': ['Çok Yaşa Ben', 'Turuna Taç başındayken başla.'],
-    'Travelling Light': ['Hafif Yolcu', 'Hiçbir şey satmadığın bir turu, elinde hiç kart olmadan bitir.'],
+    'Long Live Me': ['Çok Yaşa Ben', 'Sırana Taç başındayken başla.'],
+    'Travelling Light': ['Hafif Yolcu', 'Hiçbir şey satmadığın bir sıranı, elinde hiç kart olmadan bitir.'],
     'Fair and Square': ['Dürüstçe', 'Yardımsız ve tek kullanımlıksız, 6. seviye ya da üstü bir canavarı yen.'],
     'New Me': ['Yeni Ben', 'Pazarda sınıfını ya da ırkını başka biriyle değiştir.'],
     'Half a Tin of Paint': ['Yarım Kutu Boya', 'Biri merdivenin üstünde unutmuş.'],
@@ -1564,9 +1566,9 @@
     'Plot Armor': ['Senaryo Zırhı', 'Önünde açık dursun: bir dahaki sefer kalp kaybedecekken hiç kaybetmezsin.'],
     'Mimic with Imposter Syndrome': ['Kendinden Şüphe Eden Taklitçi', 'Gerçek bir canavar olduğundan emin değil.'],
     'Knight': ['Şövalye', 'Sınıf. Beraberlikleri sen kazanırsın.'],
-    'Wizard': ['Büyücü', 'Sınıf. İlk turundan sonraki her tur 1 fazla enerji alırsın.'],
+    'Wizard': ['Büyücü', 'Sınıf. İlk sırandan sonra her sıranda 1 fazla enerji alırsın.'],
     'Duelist': ['Düellocu', 'Sınıf. Düellolarda +1 güç.'],
-    'Hypochondriac': ['Hastalık Hastası', 'Sınıf. Turunun başında 1 kalp iyileş.'],
+    'Hypochondriac': ['Hastalık Hastası', 'Sınıf. Sıranın başında 1 kalp iyileş.'],
     'Berserker': ['Gözü Dönmüş', 'Sınıf. 3 ya da daha az kalbin varken +3 güç.'],
     'Haggler': ['Pazarlıkçı', 'Sınıf. Seviyeyi 1.000 değil, her 500 altına alırsın.'],
     'Trickster': ['Düzenbaz', 'Sınıf. Ağır Ol Bakalım, Muz Kabuğu ve bütün hile kartları sana 1 enerji ucuza gelir.'],
@@ -1580,10 +1582,10 @@
   };
   const PROFS_TR = {
     cook: { name: 'Aşçı', passive: 'Bir fazla kalbin var; kalplerin doluyken +1 güç.', skill: 'Kepçe', stext: '2 kalp iyileştir: kendininkini ya da bir başkasınınkini. Ya da bir rakibi zehirle: 1 kalp kaybeder, ama son kalbini asla.', skill2: 'Ziyafet', stext2: 'Her oyuncu 1 kalp iyileşir, sen de 1 ganimet kartı çekersin.' },
-    lock: { name: 'Çilingir', passive: 'Bir canavarı yendiğinde 1 fazla ganimet kartı çek.', skill: 'Anahtar Deliği', stext: 'Sıradaki kapıya bak. İstersen en alta gömebilirsin.', skill2: 'Levye', stext2: 'Kapından sonra bu tur ikinci bir kapı aç. Dinlenirken ya da baygınken olmaz.' },
+    lock: { name: 'Çilingir', passive: 'Bir canavarı yendiğinde 1 fazla ganimet kartı çek.', skill: 'Anahtar Deliği', stext: 'Sıradaki kapıya bak. İstersen en alta gömebilirsin.', skill2: 'Levye', stext2: 'Kapından sonra bu sıranda ikinci bir kapı aç. Dinlenirken ya da baygınken olmaz.' },
     bard: { name: 'Ozan', passive: 'Tek kullanımlık kartların 1 fazla eder.', skill: 'Laf Atma', stext: 'Herhangi bir dövüşte, istediğin an: istediğin tarafa +2.', skill2: 'Bis', stext2: 'Bu dövüşte az önce oynadığın tek kullanımlığı eline geri al. Etkisi kalır.' },
-    tax: { name: 'Vergi Tahsildarı', passive: 'Her kartı 100 altın fazlasına satarsın. Her tur bir kez 400 altın ödeyip bir ganimet kartı çekebilirsin.', skill: 'Denetim', stext: 'Bankadan 100 altın, en zengin rakipten de en çok 200 altın tahsil et.', skill2: 'Haciz', stext2: 'Bir rakibe çantasındaki bir eşyanın satış fiyatını öde ve eşyayı al. Reddedemez.' },
-    smith: { name: 'Demirci', passive: 'Her tur kuşandığın ilk eşya enerji harcamaz.', skill: 'Bileme', stext: 'Kendi dövüşünde: senin tarafına +3.', skill2: 'Yeniden Dövme', stext2: 'Üstündeki bir eşya kalıcı olarak +1 kazanır. Her eşyaya bir kez.' },
+    tax: { name: 'Vergi Tahsildarı', passive: 'Her kartı 100 altın fazlasına satarsın. Her sıranda bir kez 400 altın ödeyip bir ganimet kartı çekebilirsin.', skill: 'Denetim', stext: 'Bankadan 100 altın, en zengin rakipten de en çok 200 altın tahsil et.', skill2: 'Haciz', stext2: 'Bir rakibe çantasındaki bir eşyanın satış fiyatını öde ve eşyayı al. Reddedemez.' },
+    smith: { name: 'Demirci', passive: 'Her sıranda kuşandığın ilk eşya enerji harcamaz.', skill: 'Bileme', stext: 'Kendi dövüşünde: senin tarafına +3.', skill2: 'Yeniden Dövme', stext2: 'Üstündeki bir eşya kalıcı olarak +1 kazanır. Her eşyaya bir kez.' },
     pick: { name: 'Yankesici', passive: 'Kaçmak için attığın her zara +1.', skill: 'Eli Çabuk', stext: 'Elinde senden çok kart olan bir rakibin elinden rastgele bir kart çal.', skill2: 'Karaborsa', stext2: 'Bir kartı iki katı altına sat.' }
   };
   // every other text, by its English: {} in a key stands for a value, in the order it appears
@@ -1596,11 +1598,11 @@
     'Duel limit': 'Düello sınırı', 'You may only challenge a rival whose duel power is equal to or higher than yours. Off: anyone may challenge anyone.': 'Yalnızca düello gücü seninkine eşit ya da daha yüksek olan bir rakibi düelloya davet edebilirsin. Kapalıyken herkes herkesi davet edebilir.',
     'The Crown': 'Taç', 'A second way to win. Off: there is no Crown in the game.': 'Kazanmanın ikinci yolu. Kapalıyken oyunda Taç yoktur.',
     'Secret goals': 'Gizli hedefler', 'A third way to win. Off: nobody gets goals.': 'Kazanmanın üçüncü yolu. Kapalıyken kimseye hedef dağıtılmaz.',
-    'Underdog cards': 'Mazlum kartları', 'Players who fall behind draw a free underdog card at the start of their turn.': 'Geride kalan oyuncular turlarının başında bedava bir mazlum kartı çeker.',
+    'Underdog cards': 'Mazlum kartları', 'Players who fall behind draw a free underdog card at the start of their turn.': 'Geride kalan oyuncular sıralarının başında bedava bir mazlum kartı çeker.',
     'Disarming hexes': 'Eşya düşüren lanetler', "Hexes that knock a rival's best item back into their hand are in the decks. Off: they are taken out.": 'Rakibin en iyi eşyasını eline geri düşüren lanetler destelerde bulunur. Kapalıyken çıkarılır.',
     'Bounty on the leader': 'Lidere ödül', "Gold for spoiling the leader's fight or for beating them in a duel.": 'Liderin dövüşünü bozana ya da onu düelloda yenene altın verilir.',
-    'Trading': 'Takas', "Once per turn you may offer gold or gear for an item in a rival's backpack.": 'Her tur bir kez, bir rakibin çantasındaki eşya için altın ya da eşya teklif edebilirsin.',
-    'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
+    'Trading': 'Takas', "Once per turn you may offer gold or gear for an item in a rival's backpack.": 'Her sıranda bir kez, bir rakibin çantasındaki eşya için altın ya da eşya teklif edebilirsin.',
+    'Gear market': 'Eşya pazarı', 'Three gear cards lie face up for sale. Once on your turn you may buy one for its sale price plus 200 gold.': 'Üç eşya kartı satılık olarak açık durur. Kendi sıranda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin.',
     'Market dice': 'Pazar zarı', 'Open this door': 'Bu kapıyı aç', ' Partner in Crime: one more loot card each.': ' Suç Ortağı: herkese birer ganimet kartı daha.',
     '{} comes to a {}, but both ways are bricked up. A loot card lies in the rubble.': '{0} bir yere vardı: {1}. Ama iki yol da örülmüş. Molozun içinde bir ganimet kartı duruyor.',
     '{} comes to a {} and looks down both passages.': '{0} bir yere vardı: {1}. İki geçide de baktı.', '{} takes one passage. The other door goes to the bottom of the deck.': '{0} geçitlerden birine girdi. Öbür kapı destenin altına gitti.',
@@ -1616,7 +1618,7 @@
     'A rival wears the Crown. Challenging them to a duel costs less energy than any other duel and gives you +2.': 'Taç bir rakibin başında. Onu düelloya çağırmak öbür düellolardan az enerji tutar ve sana +2 verir.',
     'Gear you cannot use yet can go into your backpack, which holds 3 items. Everyone can see what is in it.': 'Henüz kullanamadığın eşya çantana girebilir; çanta 3 eşya alır. İçindekini herkes görür.',
     'You have gold to spend. Look at the gear market and the origins market.': 'Harcayacak altının var. Eşya pazarına ve köken pazarına bak.',
-    'Your profession has two skills, but you may use only one of them between one of your turns and the next. If you expect a fight or a duel, keep the one that helps you there.': 'Mesleğinin iki yeteneği var ama bir turundan sonrakine kadar yalnızca birini kullanabilirsin. Bir dövüş ya da düello bekliyorsan orada işine yarayanı sakla.',
+    'Your profession has two skills, but you may use only one of them between one of your turns and the next. If you expect a fight or a duel, keep the one that helps you there.': 'Mesleğinin iki yeteneği var ama bir sırandan sonrakine kadar yalnızca birini kullanabilirsin. Bir dövüş ya da düello bekliyorsan orada işine yarayanı sakla.',
     'Tap a card in your hand to read it and play it. Tap a rival at the top to see what they wear. The line at the very top is the latest event: tap it for the whole story.': 'Elindeki bir karta dokun: okur ve oynarsın. Ne kuşandığını görmek için üstteki bir rakibe dokun. En üstteki satır son olaydır: tamamını okumak için ona dokun.',
     'You hold secret goals that only you can see. Do what one says and it is done; three done wins the game. Read them under Goals.': 'Yalnızca senin gördüğün gizli hedeflerin var. Birinin dediğini yapınca o hedef tamamlanır; üç hedef oyunu kazandırır. Hedef bölümünden okuyabilirsin.',
     'A duel is power against power and is settled at once. The winner takes one piece of gear from the loser, and the loser loses a heart. You can lose it too.': 'Düello güce karşı güçtür ve hemen sonuçlanır. Kazanan, kaybedenden bir eşya alır; kaybeden bir kalp kaybeder. Sen de kaybedebilirsin.',
@@ -1632,7 +1634,7 @@
     'Found unworthy by the most voices: {}. Their offering counts half.': 'En çok sesle layık görülmeyen: {0}. Getirdiği yarım sayılır.',
     'The Chairman nods at {}: up to level {}.': 'Başkan {0:dat} başını salladı: {1}. seviyeye çıktı.', 'The Chairman looks past {}: down to level {}.': 'Başkan {0:acc} görmezden geldi: {1}. seviyeye düştü.',
     'Every offering weighs the same. The Chairman is not impressed by anyone.': 'Getirilenlerin hepsi aynı ağırlıkta. Başkan kimseden etkilenmedi.',
-    'One more turn each, and the meeting is adjourned. Whoever stands highest then has won; power breaks a tie.': 'Herkese birer tur daha, sonra toplantı kapanır. O zaman en yüksekte duran kazanır; eşitliği güç bozar.',
+    'One more turn each, and the meeting is adjourned. Whoever stands highest then has won; power breaks a tie.': 'Herkese birer sıra daha, sonra toplantı kapanır. O zaman en yüksekte duran kazanır; eşitliği güç bozar.',
     '{} wins: the meeting is adjourned, and nobody stands higher.': '{0} kazandı: toplantı kapandı ve ondan yüksekte kimse yok.',
     'The meeting is adjourned. The minutes name one rascal, and it is not any of you.': 'Toplantı kapandı. Tutanakta tek bir haylazın adı var, o da siz değilsiniz.',
     'Somewhere far below, a chair scrapes on stone.': 'Çok aşağılarda bir sandalye taşa sürtündü.', 'Somewhere below, a small bell rings. Twice.': 'Aşağıda bir yerde küçük bir zil çaldı. İki kez.',
@@ -1669,20 +1671,20 @@
     'Very hard': 'Üstat', 'As Hard, and it thinks a move ahead: it levels up just before its door, not after; it fights first and duels with what is left; and it keeps energy back when the next player could win.': 'Usta gibi oynar, üstüne bir hamle ilerisini düşünür: seviyesini kapısından sonra değil hemen önce yükseltir; önce dövüşür, düelloyu kalan enerjisiyle yapar; sıradaki oyuncu kazanabilecekken enerji saklar.',
     '<h2>{}, pass a card on</h2><p>Group Photo: choose one card from your hand below. It goes to {}.</p>': '<h2>{0}, bir kart devret</h2><p>Toplu Fotoğraf: aşağıdaki elinden bir kart seç. {1:dat} gidecek.</p>',
     '<h2>{}, you have mail</h2><p>{} has sent you a Strongly Worded Letter. Give them one card from your hand below, or lose 1 heart. You cannot lose your last heart this way.</p>{}': '<h2>{0}, mektubun var</h2><p>{1} sana Sert Bir Mektup gönderdi. Ona aşağıdaki elinden bir kart ver ya da 1 kalp kaybet. Son kalbini bu yolla kaybedemezsin.</p>{2}',
-    '<h2>By torchlight</h2><p>{}, this is the next door. You have seen it, so now you have to open it.</p>{}': '<h2>Meşale ışığında</h2><p>{0}, sıradaki kapı bu. Gördüğüne göre artık açmak zorundasın.</p>{1}', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Fixed table': 'Sabit masa', 'Room sound': 'Ortam sesi', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar turundan sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi turunda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur oradaki ilk alışverişin 200 altın ucuz olur.',
+    '<h2>By torchlight</h2><p>{}, this is the next door. You have seen it, so now you have to open it.</p>{}': '<h2>Meşale ışığında</h2><p>{0}, sıradaki kapı bu. Gördüğüne göre artık açmak zorundasın.</p>{1}', 'Monster difficulty: {}': 'Canavar zorluğu: {0}', 'Voices': 'Seslendirme', 'Animations': 'Animasyonlar', 'Fixed table': 'Sabit masa', 'Room sound': 'Ortam sesi', 'Speed': 'Hız', 'Computer players talk': 'Bilgisayar oyuncuları konuşsun', 'Pause after each computer turn': 'Her bilgisayar sırasından sonra dur', 'Save finished games': 'Biten oyunları kaydet', 'In an online game the language can be changed once the game is over.': 'Çevrim içi oyunda dil, oyun bitince değiştirilebilir.', 'Sound': 'Ses', 'Screen': 'Ekran', 'Saved games': 'Kayıtlı oyunlar', 'The language can be changed before a game starts, not in the middle of one.': 'Dil oyun başlamadan önce değiştirilebilir, oyunun ortasında değil.', 'Sound is on. Tap to mute.': 'Ses açık. Kapatmak için dokun.', 'Sound is off. Tap to switch it on.': 'Ses kapalı. Açmak için dokun.', 'Paused. Tap to go on.': 'Duraklatıldı. Devam etmek için dokun.', 'Pause the computer players': 'Bilgisayar oyuncularını duraklat', 'These are for this device only. They change nothing in the rules.': 'Bunlar yalnızca bu cihaz içindir. Kurallarda hiçbir şeyi değiştirmez.', 'Paused. Tap the play button in the menu to go on.': 'Duraklatıldı. Devam etmek için menüdeki oynat düğmesine dokun.', 'Once on your turn, 100 gold buys a roll of the die at a market. 1, 2 or 3: that card leaves and a new one comes. 4: nothing changes and the gold comes back. 5: all three are replaced. 6: all three, and your next purchase there this turn costs 200 gold less.': 'Kendi sıranda bir kez, 100 altına bir pazarda zar atarsın. 1, 2 ya da 3: o sıradaki kart gider, yenisi gelir. 4: hiçbir şey değişmez, altın geri gelir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu sıranda oradaki ilk alışverişin 200 altın ucuz olur.',
     '{} cannot wear this': '{0} bunu kuşanamaz', 'Buy for {} gold': '{0} altına satın al', 'Roll the die, {} gold': 'Zar at, {0} altın', 'You can buy now': 'Şimdi satın alabilirsin', 'The gear market opens with {}.': 'Eşya pazarı şu kartlarla açıldı: {0}.',
     '{} buys the {} at the gear market for {} gold. The {} takes its place.': '{0} eşya pazarından {2} altına şunu aldı: {1}. Yerine gelen: {3}.',
     '{} pays {} gold and rolls a {}, but the deck has nothing new: the {} stays.': '{0} {1} altın ödeyip {2} attı ama destede yeni bir şey yok: {3} yerinde kaldı.',
     '{} pays {} gold and rolls a {} at the gear market: the {} goes, the {} arrives.': '{0} {1} altın ödeyip eşya pazarında {2} attı. Giden: {3}. Gelen: {4}.',
     '{} pays {} gold and rolls a {} at the origins market: {} goes, {} arrives.': '{0} {1} altın ödeyip köken pazarında {2} attı. Giden: {3}. Gelen: {4}.',
-    'Market dice, once on your turn: pay {} gold and roll. 1, 2 or 3: the card with that face leaves and a new one comes. 4: nothing changes and you get the gold back. 5: all three are replaced. 6: all three are replaced, and your next purchase here this turn costs {} gold less.': 'Pazar zarı, kendi turunda bir kez: {0} altın öde ve zar at. 1, 2 ya da 3: o yüzü gösteren kart gider, yenisi gelir. 4: hiçbir şey değişmez, altının geri verilir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu tur buradaki ilk alışverişin {1} altın ucuz olur.', '{} pays {} gold and rolls a 4 at the market: nothing changes, and the gold comes back.': '{0} {1} altın ödeyip pazarda 4 attı: hiçbir şey değişmedi, altını geri aldı.', '{} pays {} gold and rolls a {} at the gear market: all three cards are replaced.': '{0} {1} altın ödeyip eşya pazarında {2} attı: üç kart da yenilendi.', '{} pays {} gold and rolls a {} at the origins market: all three cards are replaced.': '{0} {1} altın ödeyip köken pazarında {2} attı: üç kart da yenilendi.', ' The next purchase there this turn costs {} gold less.': ' Bu tur oradaki ilk alışveriş {0} altın ucuz.',
-    'Gear market: once on your turn you may buy one of these. It goes to your hand.': 'Eşya pazarı: kendi turunda bir kez bunlardan birini satın alabilirsin. Kart eline gelir.',
+    'Market dice, once on your turn: pay {} gold and roll. 1, 2 or 3: the card with that face leaves and a new one comes. 4: nothing changes and you get the gold back. 5: all three are replaced. 6: all three are replaced, and your next purchase here this turn costs {} gold less.': 'Pazar zarı, kendi sıranda bir kez: {0} altın öde ve zar at. 1, 2 ya da 3: o yüzü gösteren kart gider, yenisi gelir. 4: hiçbir şey değişmez, altının geri verilir. 5: üç kart da yenilenir. 6: üç kart da yenilenir ve bu sıranda buradaki ilk alışverişin {1} altın ucuz olur.', '{} pays {} gold and rolls a 4 at the market: nothing changes, and the gold comes back.': '{0} {1} altın ödeyip pazarda 4 attı: hiçbir şey değişmedi, altını geri aldı.', '{} pays {} gold and rolls a {} at the gear market: all three cards are replaced.': '{0} {1} altın ödeyip eşya pazarında {2} attı: üç kart da yenilendi.', '{} pays {} gold and rolls a {} at the origins market: all three cards are replaced.': '{0} {1} altın ödeyip köken pazarında {2} attı: üç kart da yenilendi.', ' The next purchase there this turn costs {} gold less.': ' Bu sırasında oradaki ilk alışveriş {0} altın ucuz.',
+    'Gear market: once on your turn you may buy one of these. It goes to your hand.': 'Eşya pazarı: kendi sıranda bir kez bunlardan birini satın alabilirsin. Kart eline gelir.',
     'Head start for later seats': 'Sonra oynayana avans', 'Players who go later start with gold: the second 100, the third 200, the fourth and every later one 300.': 'Sırası sonra gelen oyuncular altınla başlar: ikinci 100, üçüncü 200, dördüncü ve sonrakiler 300.',
     '{} wins: level {} reached.': '{0} kazandı: {1}. seviyeye ulaştı.',
     'Ways to win': 'Kazanma yolları', 'Getting ready and catching up': 'Hazırlık ve arayı kapatma', 'Gold and markets': 'Altın ve pazarlar', 'Monsters and misfortune': 'Canavarlar ve aksilikler', 'Characters': 'Karakterler',
     'Short game': 'Kısa oyun', 'The game is won at level 7, not 10. The last level still only comes from winning a fight.': 'Oyun 10. değil 7. seviyede kazanılır. Son seviye yine yalnızca bir dövüşü kazanarak alınır.',
-    'Haunting ghosts': 'Musallat olan hayaletler', 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.': 'Ölen oyuncu hayalet olarak bir dövüşe musallat olur: taraflardan birine -2. Kapalı: ölenler sıradaki turlarını bekler.',
-    'One skill per profession': 'Meslek başına tek yetenek', 'Every profession has only its first skill. Off: two skills each, one per turn.': 'Her mesleğin yalnızca ilk yeteneği vardır. Kapalı: her meslekte iki yetenek, her tur biri.',
+    'Haunting ghosts': 'Musallat olan hayaletler', 'A dead player haunts one fight as a ghost: -2 to either side. Off: the dead just wait for their next turn.': 'Ölen oyuncu hayalet olarak bir dövüşe musallat olur: taraflardan birine -2. Kapalı: ölenler sıralarını bekler.',
+    'One skill per profession': 'Meslek başına tek yetenek', 'Every profession has only its first skill. Off: two skills each, one per turn.': 'Her mesleğin yalnızca ilk yeteneği vardır. Kapalı: her meslekte iki yetenek, her sırada biri.',
     'changed': 'değişti', 'Needs: {}. ': 'Şunu gerektirir: {0}. ',
     '{} wins: the Crown held to the end.': '{0} kazandı: Taç sonuna kadar başında kaldı.',
     '{} wins: three secret goals completed.': '{0} kazandı: üç gizli hedefini tamamladı.',
@@ -1697,7 +1699,7 @@
     '{} can no longer use the {}; it goes back to their hand.': '{0} artık şunu kullanamıyor: {1}. Kart eline döndü.',
     '{} runs out of hands and puts the {} back in their hand.': '{0} için boş el kalmadı; şu eşya eline döndü: {1}.',
     'The Crown rolls back to the middle of the table{}.': 'Taç masanın ortasına geri yuvarlandı{0}.', ': royalty does not run': ': kraliyet kaçmaz',
-    '{} is dead{}. {}{} haunts the table until their next turn.': '{0} öldü{1}. {2}{3}, sıradaki turuna kadar masaya musallat olacak.',
+    '{} is dead{}. {}{} haunts the table until their next turn.': '{0} öldü{1}. {2}{3}, sırası gelene kadar masaya musallat olacak.',
     ', down 1 level': ' ve 1 seviye kaybetti', 'Rivals loot {} from the body. ': 'Rakipler cesetten {0} yağmaladı. ',
     ' {} grabs a dropped card.': ' {0} yere düşen bir kartı kaptı.', '{} is knocked out and will miss their next door.{}': '{0} bayıldı ve sıradaki kapısını kaçıracak.{1}',
     '{} casts {} on {}: down 1 level.': '{0}, {2:dat} şu laneti okudu: {1}. 1 seviye düştü.',
@@ -1735,7 +1737,7 @@
     'Help for 1 loot card, they keep {}': '1 ganimet kartına yardım et, ona {0} kalır', 'Help for 2 loot cards, they keep {}': '2 ganimet kartına yardım et, ona {0} kalır',
     'Help for all {} loot cards': 'Bütün ganimete yardım et ({0} kart)', 'Help for the loot card': 'Ganimet kartına yardım et', 'for all the loot': 'bütün ganimet karşılığında',
     " One of the fighter's cards is the Locksmith's extra draw, not the monster's loot.": ' Dövüşçünün kartlarından biri Çilingirin fazladan çekişidir, canavarın ganimeti değil.', 'Help for 300 gold': '300 altın karşılığı yardım et', 'Help for free': 'Bedavaya yardım et',
-    'Deal': 'Anlaştık', 'No deal': 'Olmaz', 'Next turn': 'Sıradaki tur',
+    'Deal': 'Anlaştık', 'No deal': 'Olmaz', 'Next turn': 'Sonraki sıra',
     '-2 to their roll': 'Zarına -2', '+2 to your roll': 'Kendi zarına +2', '+2 to their roll': 'Zarına +2', 'Just roll': 'Zarı at', 'Let them run': 'Bırak kaçsın',
     'Put on': 'Kuşan', 'Level up': 'Seviye atla', 'Hex {}': '{0:acc} lanetle', "Take {}'s {}": '{0:gen} şu eşyasını al: {1}', 'Heal': 'İyileş', 'Gain 2 energy': '2 enerji kazan', 'Draw 2 loot': '2 ganimet çek',
     '+{} to you': 'Sana +{0}', 'Escape': 'Kaç', 'Hand the fight to {}': 'Dövüşü {0:dat} devret', 'Pay {} gold, end the fight': '{0} altın öde, dövüşü bitir',
@@ -1746,8 +1748,8 @@
     'peek at the next door': 'sıradaki kapıya bak', '100 gold from the bank, up to 200 from the richest rival': 'bankadan 100 altın, en zengin rakipten en çok 200', '+3 to your side': 'senin tarafına +3', 'steal from {}': '{0:abl} çal',
     'Haunt: -2 to {}': 'Musallat ol: {0} tarafına -2', 'Stay out of it': 'Karışma', 'Finish it off': 'İşini bitir', 'Ask {} for help': '{0:abl} yardım iste', 'Run away': 'Kaç',
     'Buy a loot card, {} gold': 'Ganimet kartı al, {0} altın', 'Swap your {} for this, {} gold': '{0} yerine bunu al, {1} altın', 'Offer a trade': 'Takas teklif et',
-    'Duel {} for the Crown, +{} to you': 'Taç için {0} ile düello, sana +{1}', 'Duel {}': '{0} ile düello', 'Rest (no door this turn)': 'Dinlen (bu tur kapı yok)', 'Kick open the door': 'Kapıyı tekmele', 'End turn': 'Turu bitir',
-    '{} puts on the {} (+{}){}.': '{0} şunu kuşandı: {1} (+{2}){3}.', ' [first gear of the turn is free for a Blacksmith]': ' [Demircinin turdaki ilk eşyası bedava]',
+    'Duel {} for the Crown, +{} to you': 'Taç için {0} ile düello, sana +{1}', 'Duel {}': '{0} ile düello', 'Rest (no door this turn)': 'Dinlen (bu sıranda kapı yok)', 'Kick open the door': 'Kapıyı tekmele', 'End turn': 'Sıranı bitir',
+    '{} puts on the {} (+{}){}.': '{0} şunu kuşandı: {1} (+{2}){3}.', ' [first gear of the turn is free for a Blacksmith]': ' [Demircinin bu sıradaki ilk eşyası bedava]',
     '{} puts the {} in their backpack, face up.': '{0} şunu çantasına açık olarak koydu: {1}.',
     "{} drops a {} in {}'s path: -2 to the roll{}.": '{0}, {2:gen} yoluna şunu attı: {1}. Zara -2{3}.',
     '{} pays {} gold at the market: now a {}, no longer a {}.': '{0} pazarda {1} altın ödedi: artık {2}; önceki {3} pazara döndü.',
@@ -1780,10 +1782,10 @@
     '{} kicks open the door: {}, level {}.': '{0} kapıyı tekmeledi: {1}, {2}. seviye.', '{} kicks open the door. Trap! {}: 1 heart lost, {}.': '{0} kapıyı tekmeledi. Tuzak! {1}: 1 kalp gitti, {2}.',
 '{} finds the {}: up 1 level and fully healed.': '{0} şurayı buldu: {1}. 1 seviye atladı ve tamamen iyileşti.',
     '{} finds the {}: fully healed, and a loot card in place of the last level.': '{0} şurayı buldu: {1}. Tamamen iyileşti; son seviye yerine bir ganimet kartı aldı.',
-    "{}'s turn {}, with {} energy.": '{0:gen} {1}. turu, {2} enerjiyle.', '{} is back from the dead with full hearts and 2 fresh cards.': '{0} ölümden döndü: kalpleri dolu, elinde 2 yeni kart var.',
+    "{}'s turn {}, with {} energy.": '{0:gen} {1}. sırası, {2} enerjiyle.', '{} is back from the dead with full hearts and 2 fresh cards.': '{0} ölümden döndü: kalpleri dolu, elinde 2 yeni kart var.',
     '{} wears the Crown: it has counted {} of {} turns. Every rival may challenge for it at +{}.': '{0} Tacı takıyor: Taç {2} sıradan {1} tanesini saydı. Her rakip Taç için +{3} ile meydan okuyabilir.',
     '{} is the underdog and draws {}.': '{0} geride kaldığı için bir mazlum kartı çekti: {1}.',
-    '<b>{}</b>{} {} <b>{}</b>{} {} One skill per turn.': '<b>{0}</b>{1} {2} <b>{3}</b>{4} {5} Her tur tek yetenek.',
+    '<b>{}</b>{} {} <b>{}</b>{} {} One skill per turn.': '<b>{0}</b>{1} {2} <b>{3}</b>{4} {5} Her sırada tek yetenek.',
     'Monster · Deadly': 'Canavar · Ölümcül', 'Deadly': 'Ölümcül', 'Turn done this round': 'Bu tur sırasını oynadı', 'Monster': 'Canavar', 'Lv {}': 'Sv {0}',
     'Win: {}, {}<br>Caught: lose {}, {}{}': 'Yenersen: {0}, {1}<br>Yakalanırsan: {2} kaybet, {3}{4}', '<br>Deadly: at zero hearts you die': '<br>Ölümcül: kalbin sıfırlanırsa ölürsün',
     'Lose 1 heart, {}': '1 kalp kaybet, {0}', 'Go up 1 level, heal fully': '1 seviye atla, tamamen iyileş',
@@ -1798,19 +1800,19 @@
     '<h2>{} wins!</h2><p>{}</p><div class="row">{}{}</div>': '<h2>{0} kazandı!</h2><p>{1}</p><div class="row">{2}{3}</div>', 'Play again': 'Tekrar oyna', 'Change players or rules': 'Oyuncuları ya da kuralları değiştir',
     "<h2>{}'s turn</h2>{}": '<h2>Sıra: {0}</h2>{1}', '<p>Rummaging, plotting, adjusting a hat.</p>': '<p>Karıştırıyor, plan yapıyor, şapkasını düzeltiyor.</p>',
     'You have <b>{} energy</b>.': '<b>{0} enerjin</b> var.',
-    '<p><b>You have 0 energy, so you cannot pay to react or to defend yourself in a duel until your next turn.</b></p>': '<p><b>Enerjin 0; sıradaki turuna kadar tepki vermek ya da düelloda kendini savunmak için ödeme yapamazsın.</b></p>',
-    '<p><b>You have 0 energy, so you cannot pay to react until your next turn. If you are challenged to a duel, the first card you play in it is still free.</b></p>': '<p><b>Enerjin 0; sıradaki turuna kadar tepki için ödeme yapamazsın. Düelloya davet edilirsen o düelloda oynadığın ilk kart yine de bedava.</b></p>',
+    '<p><b>You have 0 energy, so you cannot pay to react or to defend yourself in a duel until your next turn.</b></p>': '<p><b>Enerjin 0; sıran gelene kadar tepki vermek ya da düelloda kendini savunmak için ödeme yapamazsın.</b></p>',
+    '<p><b>You have 0 energy, so you cannot pay to react until your next turn. If you are challenged to a duel, the first card you play in it is still free.</b></p>': '<p><b>Enerjin 0; sıran gelene kadar tepki için ödeme yapamazsın. Düelloya davet edilirsen o düelloda oynadığın ilk kart yine de bedava.</b></p>',
     ' The first card you play in this duel costs no energy.': ' Bu düelloda oynadığın ilk kart enerji harcamaz.',
     "<h2>Pass the screen to {}</h2><p>Everyone else, look away. {}'s hand is about to be shown.</p>{}": '<h2>Ekranı {0:dat} verin</h2><p>Diğerleri başka yere baksın. Birazdan {1:gen} eli görünecek.</p>{2}',
-    '<h2>{}, pick a profession</h2><p>You keep it all game. Each has a standing bonus and two skills. You may use only one skill per turn, so choose which.</p><div class="profs">': '<h2>{0}, mesleğini seç</h2><p>Oyun boyunca değişmez. Her mesleğin kalıcı bir avantajı ve iki yeteneği var. Her tur yalnızca birini kullanabilirsin; hangisini kullanacağını sen seçersin.</p><div class="profs">',
+    '<h2>{}, pick a profession</h2><p>You keep it all game. Each has a standing bonus and two skills. You may use only one skill per turn, so choose which.</p><div class="profs">': '<h2>{0}, mesleğini seç</h2><p>Oyun boyunca değişmez. Her mesleğin kalıcı bir avantajı ve iki yeteneği var. Her sıranda yalnızca birini kullanabilirsin; hangisini kullanacağını sen seçersin.</p><div class="profs">',
     '<h2>{}, pick a {}</h2><p>You start the game as one of these two. The other goes back into the origins deck. Later, {} gold at the market swaps it for a face-up card of the same type.</p><div class="hand">{}</div>': '<h2>{0}, {1} seç</h2><p>Oyuna bu ikisinden biri olarak başlarsın. Diğeri köken destesine döner. İleride pazarda {2} altın ödeyerek aynı türden açık bir kartla değiştirebilirsin.</p><div class="hand">{3}</div>',
     'class': 'sınıfını', 'race': 'ırkını',
-    "<h2>{}, what do you want?</h2><p>Pick one item from a rival's backpack. Tap a player to see their table. One offer per turn.</p>{}": '<h2>{0}, ne istiyorsun?</h2><p>Bir rakibin çantasından bir eşya seç. Masasını görmek için bir oyuncuya dokun. Her tur tek teklif.</p>{1}',
+    "<h2>{}, what do you want?</h2><p>Pick one item from a rival's backpack. Tap a player to see their table. One offer per turn.</p>{}": '<h2>{0}, ne istiyorsun?</h2><p>Bir rakibin çantasından bir eşya seç. Masasını görmek için bir oyuncuya dokun. Her sırada tek teklif.</p>{1}',
     '<h2>What will you give {}?</h2><div class="hand">{}</div><p>Offer gold, or one piece of your own gear from your hand or backpack below. You have <b>{} gold</b>. {} may refuse.</p>{}': '<h2>{0:dat} ne vereceksin?</h2><div class="hand">{1}</div><p>Altın ya da aşağıdaki elinden veya çantandan bir eşyanı teklif et. <b>{2} altının</b> var. {3} reddedebilir.</p>{4}',
     '<h2>{} makes {} an offer</h2><p>They want your <b>{}</b> and offer <b>{}</b> for it.</p><div class="hand">{}{}</div>{}': '<h2>{0}, {1:dat} teklif yaptı</h2><p>Senden istediği: <b>{2}</b>. Karşılığında verdiği: <b>{3}</b>.</p><div class="hand">{4}{5}</div>{6}',
     'their {}': 'kendi eşyası, {0}', '{} gold': '{0} altın', '<span class="note">They want this</span>': '<span class="note">Bunu istiyor</span>', '<span class="note">They offer this</span>': '<span class="note">Bunu veriyor</span>',
     '<h2>{}, your turn</h2><p>{} {} Your power is <b>{}</b>.</p>{}{}': '<h2>{0}, sıra sende</h2><p>{1} {2} Gücün <b>{3}</b>.</p>{4}{5}',
-    'You are recovering, so there is no door for you this turn. You can still play cards.': 'Toparlanıyorsun, bu tur sana kapı yok. Yine de kart oynayabilirsin.',
+    'You are recovering, so there is no door for you this turn. You can still play cards.': 'Toparlanıyorsun, bu sıranda sana kapı yok. Yine de kart oynayabilirsin.',
     'Play cards from your hand, then see what is behind the next door.': 'Elinden kart oyna, sonra sıradaki kapının ardında ne olduğuna bak.',
     '<h2>{}, fight!</h2>{}<p>{} {}</p>{}': '<h2>{0}, dövüş!</h2>{1}<p>{2} {3}</p>{4}', 'You are ahead. Strike, and see whether anyone interferes.': 'Öndesin. Vur ve araya giren olacak mı gör.',
     'You need <b>{} more</b>. Play one-shots, ask for help, or run (5 or 6 escapes{}).': '<b>{0} daha</b> lazım. Tek kullanımlık kart oyna, yardım iste ya da kaç (5 veya 6 gelirse kaçarsın{1}).', ', and you roll at {}{}': '; zarına {0}{1} eklenir',
@@ -1823,7 +1825,7 @@
     ', rolling at {}{}': '; zara {0}{1} eklenir',
     '<h2>{}, load the die?</h2>{}<p>You are running from the {} and need a 5 or 6 to escape{}. {}</p>{}': '<h2>{0}, zara hile katacak mısın?</h2>{1}<p>Şu canavardan kaçıyorsun: {2}. Kaçmak için 5 veya 6 lazım{3}. {4}</p>{5}',
     '<h2>{}, trip them up?</h2>{}<p>{} is running from the {} and needs a 5 or 6 to escape{}. {}</p>{}': '<h2>{0}, çelme takacak mısın?</h2>{1}<p>{2} şu canavardan kaçıyor: {3}. Kaçmak için 5 veya 6 lazım{4}. {5}</p>{6}',
-    [`<h2>{}'s turn, step by step</h2><ol class="recap">{}</ol>{}`]: '<h2>{0:gen} turu, adım adım</h2><ol class="recap">{1}</ol>{2}',
+    [`<h2>{}'s turn, step by step</h2><ol class="recap">{}</ol>{}`]: '<h2>{0:gen} sırası, adım adım</h2><ol class="recap">{1}</ol>{2}',
     '<h2>{} asks {} for help</h2>{}<p>Your power of <b>{}</b> would be added to their side. They would gain {} and {}. Your price comes out of that loot, and they keep the rest. Name your price.</p>{}': '<h2>{0}, {1:abl} yardım istiyor</h2>{2}<p><b>{3}</b> gücün onun tarafına eklenir. O da {4} ve {5} kazanır. Senin bedelin bu ganimetten çıkar, kalanı onda kalır. Bedelini söyle.</p>{6}',
     '<h2>{} will help {}</h2>{}<p>{}, their power of <b>{}</b> joins your side if you agree.</p>{}': '<h2>{0} yardım edecek: {1}</h2>{2}<p>{3}, kabul edersen onun <b>{4}</b> gücü senin tarafına katılır.</p>{5}',
     '<h2>{} wins the duel</h2><p>Take one piece of gear from {}. It goes to your hand.</p>{}': '<h2>{0} düelloyu kazandı</h2><p>{1:abl} bir eşya al. Eline gelir.</p>{2}',
@@ -1835,7 +1837,7 @@
     'Worth +{} on {}': '{1:loc} +{0} eder', "{}'s table": '{0:gen} masası',
     '<p>Level <b>{}</b>, power <b>{}</b>, <b>{} of {} hearts</b>, <b>{} gold</b>, <b>{}</b> in hand (kept secret).</p>': '<p>Seviye <b>{0}</b>, güç <b>{1}</b>, <b>{3} kalpten {2}</b>, <b>{4} altın</b>, elinde <b>{5}</b> (gizli).</p>',
     'Backpack, face up': 'Çanta, açık', 'Empty.': 'Boş.', 'Who {} is': '{0} kim?', 'What just happened': 'Az önce ne oldu', 'Origins market': 'Köken pazarı', 'Doors': 'Kapılar', 'Loot': 'Ganimet', 'You can swap now': 'Şimdi değiştirebilirsin',
-    'Origins market: on your turn, {} gold swaps your class or race for one of these': 'Köken pazarı: kendi turunda {0} altına sınıfını ya da ırkını bunlardan biriyle değiştirebilirsin',
+    'Origins market: on your turn, {} gold swaps your class or race for one of these': 'Köken pazarı: kendi sıranda {0} altına sınıfını ya da ırkını bunlardan biriyle değiştirebilirsin',
     '<p class="empty">Hands are hidden while the screen changes hands.</p>': '<p class="empty">Ekran el değiştirirken eller gizlenir.</p>', 'Done: {}': 'Tamam: {0}',
     '{} is wearing': '{0:gen} üstündekiler', "{}'s backpack ({} of {}, face up for all to see)": '{0:gen} çantası ({2} yerden {1} dolu, herkese açık)',
     '<p class="empty">Empty. Gear you park here does not count toward your hand limit.</p>': '<p class="empty">Boş. Buraya koyduğun eşya el sınırına sayılmaz.</p>',
@@ -1843,14 +1845,14 @@
     "{}'s hand ({} of {})": '{0:gen} eli ({1}/{2})', '<p class="empty">No cards. Go and find some.</p>': '<p class="empty">Kart yok. Git biraz bul.</p>',
     'Name of player {}': '{0}. oyuncunun adı', 'Who is playing?': 'Kim oynuyor?',
     'Two to six players. Humans share this screen and pass it around; computer players fill the other seats.': 'İki ile altı oyuncu. İnsanlar bu ekranı paylaşıp elden ele geçirir; diğer koltukları bilgisayar oyuncuları doldurur.',
-    '{} players': '{0} oyuncu', 'Pause after each computer turn: {}': 'Her bilgisayar turundan sonra dur: {0}', 'Save finished games: {}': 'Biten oyunları kaydet: {0}',
+    '{} players': '{0} oyuncu', 'Pause after each computer turn: {}': 'Her bilgisayar sırasından sonra dur: {0}', 'Save finished games: {}': 'Biten oyunları kaydet: {0}',
     'A finished game with a person in it is saved for later study: the names typed here, what everyone played, the result and the story of the game. Nothing else about you or your device is kept.': 'İçinde insan olan biten oyunlar, sonradan incelemek için kaydedilir: buraya yazılan adlar, herkesin ne oynadığı, sonuç ve oyunun hikâyesi. Sen ya da cihazın hakkında başka hiçbir şey tutulmaz.', 'Animations: {}': 'Animasyonlar: {0}', 'House rules': 'Ev kuralları', '{} changed': '{0} değişti', 'starting settings': 'başlangıç ayarları', 'Options': 'Seçenekler',
     'Switch rules on or off for this table. The balance was tested with the starting settings only.': 'Bu masa için kuralları aç ya da kapat. Denge yalnızca başlangıç ayarlarıyla test edildi.',
     'Back to the starting settings': 'Başlangıç ayarlarına dön', 'Deal the cards': 'Kartları dağıt',
     '{} in the deck': 'Destede {0} adet', 'Door deck: monsters': 'Kapı destesi: canavarlar', 'Door deck: traps and rooms': 'Kapı destesi: tuzaklar ve odalar', 'Loot deck: gear': 'Ganimet destesi: eşyalar',
     'Loot deck: plain one-shots and reactions': 'Ganimet destesi: düz tek kullanımlıklar ve tepkiler', 'Loot deck: trick cards': 'Ganimet destesi: hile kartları', 'Loot deck: everything else': 'Ganimet destesi: geri kalanlar',
     'Origins deck: classes and races, never in the loot deck': 'Köken destesi: sınıflar ve ırklar, ganimet destesinde asla bulunmaz', 'Underdog deck': 'Mazlum destesi', 'Secret goals ({} cards)': 'Gizli hedefler ({0} kart)',
-    'Professions (6, one per player; two skills each, one skill per turn)': 'Meslekler (6 tane, oyuncu başına bir; her birinde iki yetenek, her tur tek yetenek)',
+    'Professions (6, one per player; two skills each, one skill per turn)': 'Meslekler (6 tane, oyuncu başına bir; her birinde iki yetenek, her sırada tek yetenek)',
     '<div class="card back"><div><span>The Door Deck</span><small>Something is breathing behind it.</small></div></div>': '<div class="card back"><div><span>Kapı Destesi</span><small>Arkasında bir şey nefes alıyor.</small></div></div>',
     '{}: SQUEAK!': '{0}: VİK!', 'SQUEAK!': 'VİK!', '{}: the shield was never here.': '{0}: kalkan hiç burada olmadı.', '{}: the boots left first.': '{0}: çizmeler önden gitti.',
     'It is still just a ladder.': 'Hâlâ sadece bir merdiven.', 'At least {} is comfortable.': 'En azından {0} rahat.',
@@ -1866,7 +1868,7 @@
     '<h2>{}, the till is open</h2><p>Nobody is watching the gift shop. Leave {} gold and take a second loot card? You have <b>{} gold</b>.</p>{}': '<h2>{0}, kasa açık</h2><p>Hediyelik eşya dükkânına bakan yok. {1} altın bırakıp ikinci bir ganimet kartı alır mısın? <b>{2} altının</b> var.</p>{3}',
     'Preparation round': 'Hazırlık turu', 'In the first round nobody opens a door: everyone puts on gear for free and gets ready. Off: doors from the first turn.': 'İlk turda kimse kapı açmaz: herkes eşyalarını bedavaya kuşanır ve hazırlanır. Kapalıyken ilk turdan itibaren kapı açılır.',
     'The first round is for getting ready: gear goes on for free and nobody opens a door.': 'İlk tur hazırlık içindir: eşyalar bedavaya kuşanılır ve kimse kapı açmaz.',
-    '<h2>{}, get ready</h2><p>This is the preparation round: nobody opens a door yet. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Hand limit is {}.</p>{}': '<h2>{0}, hazırlan</h2><p>Bu hazırlık turu: henüz kimse kapı açmıyor. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. El sınırı {1}.</p>{2}',
+    '<h2>{}, get ready</h2><p>This is the preparation round: nobody opens a door yet. Put on your gear for free, pack things into your backpack, sell what you do not want, then end your turn. Hand limit is {}.</p>{}': '<h2>{0}, hazırlan</h2><p>Bu hazırlık turu: henüz kimse kapı açmıyor. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra sıranı bitir. El sınırı {1}.</p>{2}',
     'Speed: {}': 'Hız: {0}', 'Relaxed': 'Sakin', 'Normal': 'Normal', 'Quick': 'Hızlı', 'Sound: {}': 'Ses: {0}', 'Voices: {}': 'Seslendirme: {0}', 'Computer players talk: {}': 'Bilgisayar oyuncuları konuşsun: {0}',
     'Duels': 'Düellolar', 'Players may challenge each other to duels. Off: no duels at all; the Duelist class and the two duel goals are taken out, and there is no Crown.': 'Oyuncular birbirini düelloya davet edebilir. Kapalıyken hiç düello olmaz; Düellocu sınıfı ve iki düello hedefi oyundan çıkarılır, Taç da olmaz.',
     'No more cards': 'Başka kart yok', '<h2>{}, play a card in your duel?</h2>{}<p>{} Play cards from your hand one after another, then say you are done. {}{}</p>{}': '<h2>{0}, düellonda kart oynayacak mısın?</h2>{1}<p>{2} Elinden kartları art arda oyna, sonra bitirdiğini söyle. {3}{4}</p>{5}',
@@ -1875,11 +1877,11 @@
     'Monster matchups': 'Canavar eşleşmeleri', 'Each monster is stronger or weaker against certain professions, classes, races or gear, as its card says. Off: every monster is the same for everyone.': 'Her canavar, kartında yazdığı gibi bazı mesleklere, sınıflara, ırklara ya da eşyalara karşı daha güçlü ya da daha zayıftır. Kapalıyken her canavar herkes için aynıdır.',
     'A game is waiting': 'Yarım kalan bir oyun var', "{} players, round {}. It was {}'s turn.": '{0} oyuncu, {1}. tur. Sıra şundaydı: {2}.', 'Continue the game': 'Oyuna devam et', 'Start a new game': 'Yeni oyun başlat',
     'It was an online game: going on reopens room {}. The others still have the game on their screens, and anyone who left can come back with the room code.': 'Çevrim içi bir oyundu: devam edersen {0} odası yeniden açılır. Diğerlerinin ekranında oyun duruyor; ayrılan da oda koduyla geri gelebilir.',
-    "The game goes on from the start of {}'s turn.": 'Oyun, {0:gen} turunun başından devam ediyor.',
+    "The game goes on from the start of {}'s turn.": 'Oyun, {0:gen} sırasının başından devam ediyor.',
     'Computer players': 'Bilgisayar oyuncuları', "Tap Human or Computer to change who sits in a seat. Tap a computer player's level to change it: Beginner, Medium, Hard or Mastermind.": 'Bir koltukta kimin oturacağını değiştirmek için İnsan ya da Bilgisayar yazısına dokun. Bilgisayar oyuncusunun seviyesine dokunarak onu da değiştir: Acemi, Orta, Usta ya da Deha.', 'Beginner': 'Acemi', 'Medium': 'Orta', 'Hard': 'Usta', 'Computer players: {}.': 'Bilgisayar oyuncuları: {0}.',
     'Puts on its gear and plays its cards, but rarely plans ahead: no scheming, hardly any meddling, and it helps anyone who asks.': 'Eşyalarını kuşanır, kartlarını oynar ama pek ileriyi düşünmez: dolap çevirmez, başkasının işine pek karışmaz ve isteyen herkese yardım eder.',
     'Plays a solid game: gears up, bargains, and goes after whoever is in front.': 'Sağlam oynar: kuşanır, pazarlık eder ve öndekinin peşine düşer.',
-    'Mastermind': 'Deha', 'Everything the Hard player does. And on its own turn it plays the game ahead in its head, many times for each thing it could do, and does what won most often. It never peeks at the decks or at your hand.': 'Zor oyuncunun yaptığı her şeyi yapar. Üstüne, kendi turunda yapabileceği her şey için oyunu kafasında defalarca ileri oynar ve en çok kazandıranı yapar. Destelere de eline de asla bakmaz.', 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.': 'Gizli hedeflerinin ve Tacın peşinden bilerek gider, kartlarını kazanmak üzere olana saklar ve yardımına fiyat biçer.',
+    'Mastermind': 'Deha', 'Everything the Hard player does. And on its own turn it plays the game ahead in its head, many times for each thing it could do, and does what won most often. It never peeks at the decks or at your hand.': 'Zor oyuncunun yaptığı her şeyi yapar. Üstüne, kendi sırasında yapabileceği her şey için oyunu kafasında defalarca ileri oynar ve en çok kazandıranı yapar. Destelere de eline de asla bakmaz.', 'Works toward its secret goals and the Crown on purpose, saves its cards for whoever is about to win, and puts a price on its help.': 'Gizli hedeflerinin ve Tacın peşinden bilerek gider, kartlarını kazanmak üzere olana saklar ve yardımına fiyat biçer.',
     'Difficulty': 'Zorluk', 'Gentle': 'Yumuşak', 'Dangerous': 'Tehlikeli', 'Deadly': 'Ölümcül', 'Difficulty: {}.': 'Zorluk: {0}.', 'against you {}': 'sana karşı {0}',
     'Monsters as printed, and you have 6 hearts. Fights are rarely lost and hardly anyone falls.': 'Canavarlar kartta yazdığı gibi, 6 kalbin var. Dövüşler nadiren kaybedilir, neredeyse kimse yere serilmez.',
     'Monsters are half as strong again and hit 1 heart harder, and you have 5 hearts. Expect to run now and then, and sometimes to fall.': 'Canavarlar bir buçuk kat güçlü ve 1 kalp daha sert vurur; 5 kalbin var. Ara sıra kaçmayı, bazen de yere serilmeyi bekle.',
@@ -1906,31 +1908,31 @@
     newgame: 'Yeni oyun', howsum: 'Nasıl oynanır', cardsum: 'Bütün kartlar', close: 'Kapat',
     how: [
       '<b>Kazanmak</b> için üç yol var: 10. seviyeye ulaş, Taç başındayken masada 10 sıra oynansın (herkesin sırası sayılır, seninki de) ya da üç gizli hedefi tamamla. Onuncu seviye yalnızca bir dövüşü kazanarak alınır.',
-      '<b>İlk turdan önce</b> herkes bir meslek seçer; sonra iki sınıf görür ve birini tutar, ardından iki ırk görür ve birini tutar. Her mesleğin kalıcı bir avantajı ve iki yeteneği vardır; her tur yalnızca bir yetenek kullanabilirsin.',
-      '<b>Hazırlık turu</b>: ilk turda kimse kapı tekmelemez. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra turunu bitir. Kapılar ikinci turda başlar.',
+      '<b>İlk turdan önce</b> herkes bir meslek seçer; sonra iki sınıf görür ve birini tutar, ardından iki ırk görür ve birini tutar. Her mesleğin kalıcı bir avantajı ve iki yeteneği vardır; her sıranda yalnızca bir yetenek kullanabilirsin.',
+      '<b>Hazırlık turu</b>: ilk turda kimse kapı tekmelemez. Eşyalarını bedavaya kuşan, bir kısmını çantana koy, istemediklerini sat, sonra sıranı bitir. Kapılar ikinci turda başlar.',
       '<b>Masayı okumak</b>: her oyuncunun sayıları küçük resimlerle gösterilir. <span data-ic="star"></span>seviye, <span data-ic="power"></span>güç (seviye artı eşyalar), <span data-ic="heart"></span>kalan kalp, <span data-ic="energy"></span>enerji, <span data-ic="card"></span>eldeki kart, <span data-ic="pack"></span>çantadaki eşya, <span data-ic="gear"></span>kuşanılan eşya, <span data-ic="coin"></span>altın, <span data-ic="goal"></span>tamamlanan gizli hedef, <span data-ic="crown"></span>Taç ve saydığı sıralar. Aynı sayıları yazısıyla, kuşandığı eşyalar, çantası, mesleği, sınıfı ve ırkıyla birlikte görmek için bir oyuncuya dokun. Eller gizli kalır.',
-      '<b>Senin turun</b>: kart oyna, sonra bir kapıyı tekmele. Gücün (seviye, eşyalar ve tek kullanımlıklar) canavarın gücünden yüksekse canavarı yenersin. Beraberlik yenilgidir.',
+      '<b>Senin sıran</b>: kart oyna, sonra bir kapıyı tekmele. Gücün (seviye, eşyalar ve tek kullanımlıklar) canavarın gücünden yüksekse canavarı yenersin. Beraberlik yenilgidir.',
       '<b>Kapılar</b>: kapının ardında bir canavar, bir tuzak ya da sakin bir oda vardır. Canavarı yenersen kartının altında "Yenersen" diye yazan seviyeyi ve ganimet kartlarını alırsın.',
       '<b>Kazanamıyor musun?</b> Yardım iste (yardımcı bedelini söyler) ya da kaç: zar 5 veya 6 gelirse kurtulursun. Yakalanırsan kalp kaybeder ve canavarın cezasını çekersin.',
-      '<b>Kalpler</b>: sıfırlanınca bayılırsın. Bir kart düşürür, sıradaki kapını kaçırır ve yarım kalple geri dönersin. Ölümcül işaretli bir canavar ise öldürür: bir seviye ve elindeki kartları kaybedersin. Sıradaki turuna kadar hayaletsin ve bir dövüşe musallat olabilirsin (bir taraftan 2 düşer). Sıradaki turunda geri dönersin; o turun kapısını da kaçırırsın.',
-      '<b>Enerji</b>: ilk turunda 1, ikincisinde 2 alırsın; en çok 5 olur. Turunun başında yenilenir. Kartların ve yeteneklerin bedeli sarı dairede yazar. Harcamadığın enerji diğer oyuncuların turlarında sende kalır. Enerjin 0 ise sıradaki turuna kadar tepki vermek ya da düelloda kendini savunmak için ödeme yapamazsın.',
+      '<b>Kalpler</b>: sıfırlanınca bayılırsın. Bir kart düşürür, sıradaki kapını kaçırır ve yarım kalple geri dönersin. Ölümcül işaretli bir canavar ise öldürür: bir seviye ve elindeki kartları kaybedersin. Sıran gelene kadar hayaletsin ve bir dövüşe musallat olabilirsin (bir taraftan 2 düşer). Sıran gelince geri dönersin; o sıranın kapısını da kaçırırsın.',
+      '<b>Enerji</b>: ilk sıranda 1, ikincisinde 2 alırsın; en çok 5 olur. Sıranın başında yenilenir. Kartların ve yeteneklerin bedeli sarı dairede yazar. Harcamadığın enerji diğer oyuncuların sıralarında sende kalır. Enerjin 0 ise sıran gelene kadar tepki vermek ya da düelloda kendini savunmak için ödeme yapamazsın.',
       '<b>Eşya</b>: başına, gövdene ve ayağına birer eşya kuşanırsın; ayrıca dolduracak iki elin var. Bir parçayı kuşanmak 1 enerji tutar. Yeni parça, o yerdeki eskisini eline geri yollar.',
       '<b>Kim ne kuşanabilir</b>: bazı eşyalarda belli bir meslek, sınıf ya da ırk için "Yalnızca şunlar için", "Şunlar kullanamaz" ya da "Şunlar için +N fazla" yazar. Kuşandığın her eşya, sana şu an verdiği bonusla birlikte tam kart olarak gösterilir. Sınıfını ya da ırkını değiştirirsen ve bir eşya artık uymazsa eline döner.',
-      '<b>Çanta</b>: çantan en çok 3 eşya kartı alır. Kendi turunda eşyalarını bedavaya, açık olarak çantana koyabilirsin. El sınırına sayılmazlar; sonra kuşanabilir ya da satabilirsin. Ama herkes onları görür ve düello kazananı, takas, Kap Kaç ya da Vergi Tahsildarı onları alabilir.',
-      '<b>Altın ve el sınırı</b>: kartları altına sat. Kendi turunda 1.000 altın ödeyip bir seviye alabilirsin. Turunun sonunda el sınırı 5 karttır: fazlan varsa hangi kartları satacağını ya da çantaya koyacağını sen seçersin. Bir canavar ya da tuzak kart attırdığında da kartları sen seçersin.',
+      '<b>Çanta</b>: çantan en çok 3 eşya kartı alır. Kendi sıranda eşyalarını bedavaya, açık olarak çantana koyabilirsin. El sınırına sayılmazlar; sonra kuşanabilir ya da satabilirsin. Ama herkes onları görür ve düello kazananı, takas, Kap Kaç ya da Vergi Tahsildarı onları alabilir.',
+      '<b>Altın ve el sınırı</b>: kartları altına sat. Kendi sıranda 1.000 altın ödeyip bir seviye alabilirsin. Sıranın sonunda el sınırı 5 karttır: fazlan varsa hangi kartları satacağını ya da çantaya koyacağını sen seçersin. Bir canavar ya da tuzak kart attırdığında da kartları sen seçersin.',
       '<b>Gizli hedefler</b>: iki hedefin var ve onları yalnızca sen görürsün. Birinin dediğini yapınca hedef herkese açılır, tamamlanmış sayılır ve yenisini çekersin. Üç hedefi tamamlayan oyunu kazanır.',
       '<b>Gerisi, oyunda sırası geldikçe lazım olur.</b>',
       '<b>Taç</b>, biri ilk kez 4. seviyeye ulaştığında ortaya çıkar. Sahipsizken bir canavarı yenersen senin olur. Sana kazanma yolundan başka bir şey vermez ve seni hedef yapar: Taç sahibine meydan okuyan herkes düelloda +2 alır ve bunun için 2 değil 1 enerji öder. Düelloyu kaybedersen Tacı kazanan alır. Bir canavardan kaçarsan, yakalanırsan ya da bayılırsan Taç masanın ortasına geri yuvarlanır. Taç başında kaldıkça masada oynanan her sırayı sayar, seninkiler dahil. Sıran geldiğinde 10 sıra saymışsa kazanırsın. Taç el değiştirince sayım baştan başlar.',
-      '<b>Düellolar</b>: her tur bir kez, 2 enerjiye, düello gücü (seviye, eşyalar ve kalıcı bonuslar; tek kullanımlıklar hariç) seninkine eşit ya da daha yüksek olan bir rakibi düelloya davet edebilirsin; Taç sahibine ise herkes her zaman meydan okuyabilir. Kendi son turundan beri bir kez meydan okunmuş bir rakibe, Taç onda değilse, yeniden meydan okunamaz. Güce karşı güç. Davet eden Şövalye değilse beraberlikte savunan kazanır; kayıt hangisi olduğunu söyler. Kazanan bir eşya alır, kaybeden bir kalp kaybeder. Yalnızca kendi seviyendeki ya da daha yüksek seviyedeki birini yenersen seviye atlarsın.',
+      '<b>Düellolar</b>: her sıranda bir kez, 2 enerjiye, düello gücü (seviye, eşyalar ve kalıcı bonuslar; tek kullanımlıklar hariç) seninkine eşit ya da daha yüksek olan bir rakibi düelloya davet edebilirsin; Taç sahibine ise herkes her zaman meydan okuyabilir. Kendi son sırandan beri bir kez meydan okunmuş bir rakibe, Taç onda değilse, yeniden meydan okunamaz. Güce karşı güç. Davet eden Şövalye değilse beraberlikte savunan kazanır; kayıt hangisi olduğunu söyler. Kazanan bir eşya alır, kaybeden bir kalp kaybeder. Yalnızca kendi seviyendeki ya da daha yüksek seviyedeki birini yenersen seviye atlarsın.',
       '<b>Tepkiler</b>: biri bir dövüşü kazanmak üzereyken diğer herkes enerji harcayıp tek kullanımlık, hile kartı ya da lanet oynayarak sayıları değiştirebilir. Tepki sıran geldiğinde pas diyene kadar art arda kart oynayabilirsin. "Ağır Ol Bakalım" oynanan son kartı, yaptığı her şeyle birlikte iptal eder. Biri kaçarken Muz Kabuğu zardan 2 düşürür, Gayet Normal Zar ise zarı 2 artırır ya da azaltır; kaçan oyuncu en son cevap verir. Yalnızca gücünün yettiği bir kartın varsa sana sorulur; biri bu yüzden atlanırsa kayıtta yazar.',
       '<b>Hile kartları</b>nın her biri kuralını tek cümleyle söyler: canavar dövüşünü bir rakibe devret, canavara +5 verip ganimeti ikiye katla, son tek kullanımlığı kopyala, bir dövüşçüye elindeki en iyi eşyayı düşürt, yardımcıyı dondur, zara hile kat, canavarı yemle uzaklaştır, canavara rüşvet ver, kart oynayan herkese ganimet dağıt ya da bir çantadan eşya kap.',
-      '<b>Bedava olanlar</b>: kart satmak, İkinci Kahvaltı ve mazlum kartları enerji harcamaz. Demirci her tur ilk eşyasını bedavaya kuşanır. Kayıt, her hamlenin bedelini köşeli parantez içinde gösterir.',
+      '<b>Bedava olanlar</b>: kart satmak, İkinci Kahvaltı ve mazlum kartları enerji harcamaz. Demirci her sırasında ilk eşyasını bedavaya kuşanır. Kayıt, her hamlenin bedelini köşeli parantez içinde gösterir.',
       '<b>Ödül</b>: tek başına en yüksek seviyedeki oyuncunun başına, 3. seviyeden itibaren, ödül konur. Dövüşünü bozarsan 200 altın, onu düelloda yenersen 300 altın kazanırsın.',
-      '<b>Mazlum</b>: turunun başında, son sıradaysan ve liderin iki ya da daha fazla seviye gerisindeysen ya da kaçıncı olursan ol liderin üç ya da daha fazla seviye gerisindeysen bedava bir mazlum kartı çekersin. Her tur en çok bir kart.',
-      '<b>Köken pazarı</b>: sınıflar ve ırklar ganimet destesinde asla bulunmaz ve asla satılmaz. Üç tanesi kapı destesinin yanında açık durur. Kendi turunda bir kez, 300 altına sınıfını ya da ırkını aynı türden bir pazar kartıyla değiştirirsin; eskisi onun yerine geçer.',
-      '<b>Eşya pazarı</b> (ev kuralı): üç eşya kartı satılık olarak açık durur. Kendi turunda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin. Kart eline gelir, yerine yenisi açılır. En gösterişli eşyalar 1.000 altın ya da daha fazla tutacağı için pazara hiç çıkmaz.',
-      '<b>Pazar zarı</b> (ev kuralı): kendi turunda bir kez, 100 altın ödeyip köken pazarında ya da eşya pazarında zar atarsın. 1, 2 ya da 3 gelirse birinci, ikinci ya da üçüncü kart gider, yenisi gelir. 4 gelirse hiçbir şey değişmez, altının geri verilir. 5 gelirse üç kart da yenilenir. 6 gelirse üç kart da yenilenir ve bu tur o pazardaki ilk alışverişin 200 altın ucuz olur.',
-      '<b>Takas</b> (ev kuralı, açılmadıkça kapalı): her tur bir kez, bir rakibe çantasındaki bir eşya için tek bir teklif yapabilirsin. Bir miktar altın ya da kendi eşyalarından birini teklif et; rakip kabul eder ya da reddeder.',
+      '<b>Mazlum</b>: sıranın başında, sonuncuysan ve liderin iki ya da daha fazla seviye gerisindeysen ya da kaçıncı olursan ol liderin üç ya da daha fazla seviye gerisindeysen bedava bir mazlum kartı çekersin. Her sırada en çok bir kart.',
+      '<b>Köken pazarı</b>: sınıflar ve ırklar ganimet destesinde asla bulunmaz ve asla satılmaz. Üç tanesi kapı destesinin yanında açık durur. Kendi sıranda bir kez, 300 altına sınıfını ya da ırkını aynı türden bir pazar kartıyla değiştirirsin; eskisi onun yerine geçer.',
+      '<b>Eşya pazarı</b> (ev kuralı): üç eşya kartı satılık olarak açık durur. Kendi sıranda bir kez, birini satış fiyatına 200 altın ekleyerek satın alabilirsin. Kart eline gelir, yerine yenisi açılır. En gösterişli eşyalar 1.000 altın ya da daha fazla tutacağı için pazara hiç çıkmaz.',
+      '<b>Pazar zarı</b> (ev kuralı): kendi sıranda bir kez, 100 altın ödeyip köken pazarında ya da eşya pazarında zar atarsın. 1, 2 ya da 3 gelirse birinci, ikinci ya da üçüncü kart gider, yenisi gelir. 4 gelirse hiçbir şey değişmez, altının geri verilir. 5 gelirse üç kart da yenilenir. 6 gelirse üç kart da yenilenir ve bu sıranda o pazardaki ilk alışverişin 200 altın ucuz olur.',
+      '<b>Takas</b> (ev kuralı, açılmadıkça kapalı): her sıranda bir kez, bir rakibe çantasındaki bir eşya için tek bir teklif yapabilirsin. Bir miktar altın ya da kendi eşyalarından birini teklif et; rakip kabul eder ya da reddeder.',
       '<b>Derin zindan</b>: en büyük canavarlar (12. seviye ve üstü, onlarla birlikte Golem ve Zindan Müdürü), biri 4. seviyeye ulaşana kadar kapı destesinin dışında bekler. Sonra desteye karıştırılır.',
       '<b>Son kapı</b> (daha kısa bir zindan): kapı destesi kısadır ve yeniden karılmaz. Son kapının ardında ne beklediğini kendin göreceksin.',
       '<b>Ev kuralları</b>: kurulum ekranında bu kuralların bazıları için açma kapama düğmeleri var; Taç, gizli hedefler, kısa oyun ve koltuklar için zar atma gibi. Orada kapatılan bir kural, bu listede ne yazarsa yazsın o oyunda geçerli değildir.'
@@ -1941,7 +1943,7 @@
   const EXTRA = {
     'Boots of Brisk Retreat': ['<b>+1 when you roll to run.</b>', '<b>Kaçmak için attığın zara +1.</b>'],
     'Anvil on a Rope': ['<b>If a monster catches you, the rope snaps and the anvil is lost.</b>', '<b>Bir canavar seni yakalarsa ip kopar ve örs kaybolur.</b>'],
-    'Siege Baguette': ['<b>On your turn you may eat it: discard it and heal 3 hearts.</b>', '<b>Kendi turunda yiyebilirsin: at ve 3 kalp iyileş.</b>'],
+    'Siege Baguette': ['<b>On your turn you may eat it: discard it and heal 3 hearts.</b>', '<b>Kendi sıranda yiyebilirsin: at ve 3 kalp iyileş.</b>'],
     'Just a Ladder': ['Somebody left their paint on it. <b>Traps cost you no heart.</b>', 'Biri boyasını üstünde unutmuş. <b>Tuzaklar sana kalp kaybettirmez.</b>'],
     'Karaoke Banshee': ['<b>Nobody will help you fight her.</b>', '<b>Onunla dövüşürken kimse sana yardım etmez.</b>'],
     'Goose of Unusual Malice': ['The rubber chicken saw everything. <b>-1 when you roll to run from it.</b>', 'Lastik tavuk her şeyi gördü. <b>Ondan kaçarken zarına -1.</b>'],
@@ -3867,7 +3869,7 @@
   }
   // Remarks: now and then a computer player says something in a speech bubble. Each line is [English, Turkish].
   const BARKS = {
-    slow: [['Any day now.', 'Bugün içinde olur mu?'], ['I have aged.', 'Yaşlandım burada.'], ['Take your time. We only have forever.', 'Acele etme. Nasılsa sonsuza kadar buradayız.']],
+    slow: [['Any day now.', 'Bugün içinde olur mu?'], ['I have aged.', 'Yaşlandım burada.'], ['Take your time. We only have forever.', 'Acele etme. Nasılsa sonsuza kadar buradayız.'], ['Are we playing chess now?', 'Satranç mı oynuyoruz şimdi?'], ['My ale is getting warm.', 'Biram ılıdı burada.'], ['Should I order dinner?', 'Akşam yemeği söyleyeyim mi?'], ['Even the monsters are yawning.', 'Canavarlar bile esniyor artık.'], ['Still thinking, or asleep?', 'Düşünüyor musun, uyudun mu?']],
     low: [['I don\'t feel so good.', 'Kendimi pek iyi hissetmiyorum.'], ['Is the floor meant to spin?', 'Zemin hep böyle döner miydi?']],
     big: [['I\'d like to speak to the dungeon manager.', 'Zindan müdürüyle görüşmek istiyorum.'], ['That is not in my job description.', 'Bu benim görev tanımımda yok.']],
     hexed: [['Rude.', 'Ayıp.'], ['I felt that in my wallet.', 'Bunu cüzdanımda hissettim.']],
@@ -4022,6 +4024,7 @@
   // --- how it looks: the chosen atmosphere also dresses the table. Its art is named in atmosphere.json (crest, and a kit of
   // mat, start picture and colours); only what belongs to the chosen atmosphere is ever fetched. Cards, monsters, icons and
   // the shape and place of every control stay as they are. "Off" and the owner's page keep the game's own look.
+  const ATM_BACKDROP = ['cellar'];   // atmospheres with a full-width picture for wide screens (backdrop.webp); the others keep their two side bands
   const ATM_ART = /^rascals-art\/web\/atmo\/[\w\-]+\/[\w\-]+\.webp$/, ATM_HEX = /^#[0-9a-f]{6}$/i;
   const atmArt = (id, k) => { const b = ATM.d && ATM.d.atmospheres.find(q => q.id === id), f = b && (k === 'crest' ? b.crest : obj(b.kit)[k]); return typeof f === 'string' && ATM_ART.test(f) ? f : ''; };
   const crestHTML = id => { const c = atmArt(id, 'crest'); return c ? `<i class="crest" style="background-image:url(${c})"></i>` : ''; };
@@ -4052,7 +4055,9 @@
     set('--atmo-edge', edge && `url(${edge})`);
     const sd = on ? obj(obj(b.kit).sides) : {}, sl = typeof sd.left === 'string' && ATM_ART.test(sd.left) ? sd.left : '', sr = typeof sd.right === 'string' && ATM_ART.test(sd.right) ? sd.right : '';   // the two bands beside the game on a wide screen
     set('--atmo-side-l', sl && `url(${sl})`); set('--atmo-side-r', sr && `url(${sr})`);
-    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm()); root.classList.toggle('atmo-edge', !!edge); root.classList.toggle('atmo-sides', !!(sl && sr));
+    const back = on ? atmArt(id, 'backdrop') || (ATM_BACKDROP.includes(id) ? `rascals-art/web/atmo/${id}/backdrop.webp` : '') : '';
+    set('--atmo-back', back && `url(${back})`); root.classList.toggle('atmo-back', !!back);
+    root.classList.toggle('atmo', on); root.classList.toggle('atmo-glow', !!glow); root.classList.toggle('atmo-still', calm()); root.classList.toggle('atmo-edge', !!edge); root.classList.toggle('atmo-sides', !!(sl && sr) || !!back);
   }
   function atmoPaneHTML() {   // the atmospheres as picture cards: each with its place and its crest
     if (!ATM.d) return '';
@@ -4503,8 +4508,8 @@
     tape: 'One-shot, your fight', coupon: 'One-shot, any fight', partner: 'One-shot, helped fight', sock: 'Trick, your turn', borrow: 'Trick, your turn', gphoto: 'Trick, your turn', receipt: 'Trick, your turn', letter: 'Trick, your turn' };
   const SLOT = { head: 'Head', body: 'Body', feet: 'Feet' };
   const KIND_TR = { trap: 'Tuzak', quiet: 'Sakin oda', shrine: 'Şanslı buluş', fork: 'Sakin oda', staff: 'Sakin oda', well: 'Şanslı buluş', boost: 'Tek kullanımlık, her dövüş', nope: 'Tepki', trip: 'Tepki', hex: 'Lanet', level: 'Seviye atlama', smoke: 'Kaçış', heal: 'İyileşme', spark: 'Enerji', draw: 'Beklenmedik kazanç', flip: 'Tepki', armor: 'Koruma',
-    swap: 'Tek kullanımlık, kendi dövüşün', double: 'Tek kullanımlık, canavar dövüşü', mirror: 'Tek kullanımlık, her dövüş', butter: 'Tek kullanımlık, her dövüş', stage: 'Tepki, yardımlı dövüş', die: 'Tepki, her kaçış', decoy: 'Tek kullanımlık, canavar dövüşü', bribe: 'Tek kullanımlık, kendi dövüşün', group: 'Tek kullanımlık, her dövüş', snatch: 'Hırsızlık, kendi turun',
-    tape: 'Tek kullanımlık, kendi dövüşün', coupon: 'Tek kullanımlık, her dövüş', partner: 'Tek kullanımlık, yardımlı dövüş', sock: 'Hile, kendi turun', borrow: 'Hile, kendi turun', gphoto: 'Hile, kendi turun', receipt: 'Hile, kendi turun', letter: 'Hile, kendi turun' };
+    swap: 'Tek kullanımlık, kendi dövüşün', double: 'Tek kullanımlık, canavar dövüşü', mirror: 'Tek kullanımlık, her dövüş', butter: 'Tek kullanımlık, her dövüş', stage: 'Tepki, yardımlı dövüş', die: 'Tepki, her kaçış', decoy: 'Tek kullanımlık, canavar dövüşü', bribe: 'Tek kullanımlık, kendi dövüşün', group: 'Tek kullanımlık, her dövüş', snatch: 'Hırsızlık, kendi sıran',
+    tape: 'Tek kullanımlık, kendi dövüşün', coupon: 'Tek kullanımlık, her dövüş', partner: 'Tek kullanımlık, yardımlı dövüş', sock: 'Hile, kendi sıran', borrow: 'Hile, kendi sıran', gphoto: 'Hile, kendi sıran', receipt: 'Hile, kendi sıran', letter: 'Hile, kendi sıran' };
   const SLOT_TR = { head: 'Baş', body: 'Gövde', feet: 'Ayak' };
   const kindName = k => (LANG === 'tr' ? KIND_TR : KIND)[k] || '', slotName = k => (LANG === 'tr' ? SLOT_TR : SLOT)[k];
   const skillsHTML = pf => RULES.oneSkill ? `<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext}` : tl`<b>${pf.skill}</b>${EN(pf.cost)} ${pf.stext} <b>${pf.skill2}</b>${EN(pf.cost2)} ${pf.stext2} One skill per turn.`;
@@ -4642,7 +4647,7 @@
     if (!pr || S.winner != null || !['main', 'end', 'fight', 'react'].includes(pr.kind) || (NET.role && pr.i !== S.viewer)) return '';
     const p = P(pr.i), pf = p.human && p.prof ? PROFS[p.prof] : null;
     if (!pf || p.state === 'ghost') return '';
-    const free = pr.kind === 'main' || pr.kind === 'end', F = S.fight, turnOnly = A('only on your own turn', 'yalnızca kendi turunda');
+    const free = pr.kind === 'main' || pr.kind === 'end', F = S.fight, turnOnly = A('only on your own turn', 'yalnızca kendi sıranda');
     const why1 = () => {   // the first skill of each profession: what is missing right now
       if (p.prof === 'cook') return pr.kind === 'react' ? A('not while watching a fight', 'dövüşü izlerken olmaz') : A('nobody is hurt', 'yaralı kimse yok');
       if (p.prof === 'lock') return pr.kind === 'main' ? A('no door to peek at', 'bakılacak kapı yok') : A('only before you open a door', 'yalnızca kapıyı açmadan önce');
@@ -4661,7 +4666,7 @@
       if (p.prof === 'tax') return A('no backpack item you can afford', 'alabileceğin çanta eşyası yok');
       return A('not now', 'şimdi değil');
     };
-    const off = (name, cost, has, why) => has ? '' : `<span class="offbtn">${name}${EN(cost)}<small>${p.skillUsed ? A('one skill per turn, used', 'her tur tek yetenek, kullandın') : p.energy < cost ? A('not enough energy', 'enerji yetmiyor') : why()}</small></span>`;
+    const off = (name, cost, has, why) => has ? '' : `<span class="offbtn">${name}${EN(cost)}<small>${p.skillUsed ? A('one skill per turn, used', 'her sırada tek yetenek, kullandın') : p.energy < cost ? A('not enough energy', 'enerji yetmiyor') : why()}</small></span>`;
     const s1 = pr.opts.some(o => /^skill(:|$)/.test(o.a)), s2 = pr.opts.some(o => /^skill2/.test(o.a));
     return `<div class="enrow"><span class="enchip">${tok('energy', '⚡')}<b>${p.energy}</b>${A('energy left', 'enerji kaldı')}</span>${off(pf.skill, pf.cost, s1, why1)}${RULES.oneSkill ? '' : off(pf.skill2, pf.cost2, s2, why2)}</div>`;
   }
@@ -4787,7 +4792,7 @@
     const pr = S.prompt, opts = pr && (pr.kind === 'main' || pr.kind === 'end') && (!NET.role || pr.i === S.viewer) ? pr.opts : [], v = P(S.viewer);
     return `<h3>${tx('Gear market: once on your turn you may buy one of these. It goes to your hand.')}</h3><div class="hand">` +
       S.stall.map((c, k) => cardHTML(c, facesHTML(k) + (!canWear(v, c) ? `<span class="note">${tl`${v.name} cannot wear this`}</span>` : gb(v, c) !== c.bonus ? `<span class="note">${tl`Worth +${gb(v, c)} on ${v.name}`}</span>` : '') +
-        (pr && pr.i === S.viewer && (pr.kind === 'main' || pr.kind === 'end') && !opts.some(o => o.card === c.id && String(o.a).startsWith('buygear')) ? `<span class="note">${v.stallUsed ? A('You already bought here this turn', 'Bu tur buradan bir şey aldın') : v.gold < priceFor(v, c) ? A(`You need ${priceFor(v, c) - v.gold} more gold`, `${priceFor(v, c) - v.gold} altın daha lazım`) : ''}</span>` : '') +
+        (pr && pr.i === S.viewer && (pr.kind === 'main' || pr.kind === 'end') && !opts.some(o => o.card === c.id && String(o.a).startsWith('buygear')) ? `<span class="note">${v.stallUsed ? A('You already bought here this turn', 'Bu sıranda buradan bir şey aldın') : v.gold < priceFor(v, c) ? A(`You need ${priceFor(v, c) - v.gold} more gold`, `${priceFor(v, c) - v.gold} altın daha lazım`) : ''}</span>` : '') +
         opts.filter(o => o.card === c.id).map(o => btn(o.a, o.label, o.cls)).join(''))).join('') + '</div>' + shakeHTML(opts, 'stall');
   }
   function mineHTML(parts) {
@@ -4928,7 +4933,7 @@
     const cnt = c => { const f = c.nm != null && meetOn() ? 'nm' : 'n'; return c[f] == null ? 1 : c[f]; }, total = l => l.reduce((s, c) => s + cnt(c), 0);
     const grid = (title, list0) => { const list = list0.filter(c => cnt(c) > 0); return `<h3>${title} (${plural(total(list), 'card')})</h3><div class="hand">${list.map(c => cardHTML(c, `<span class="note">${tl`${cnt(c)} in the deck`}</span>`)).join('')}</div>`; };
     const kinds = (list, ...k) => list.filter(c => k.includes(c.kind) && inPack(c));
-    return `<p class="cardgloss">${A('<b>The words on a card.</b> <b>Gear</b>: you wear it and it adds to your power for as long as it stays on. <b>One-shot</b>: play it once in a fight for its bonus, then it is gone. <b>Reaction</b>: an answer to what someone has just done. <b>Hex</b>: it harms one rival, on your turn or in a fight. <b>Trick</b>: its own rule is written on the card. The number in the yellow circle is what the card costs in energy.', '<b>Kartın üstündeki sözler.</b> <b>Eşya</b>: kuşanırsın, üstünde kaldığı sürece gücüne eklenir. <b>Tek kullanımlık</b>: bir dövüşte bir kez oynanır, bonusunu verir ve gider. <b>Tepki</b>: birinin az önce yaptığına verilen cevaptır. <b>Lanet</b>: bir rakibe zarar verir; kendi turunda ya da bir dövüşte oynanır. <b>Hile</b>: kuralı kartın üstünde yazar. Sarı dairedeki sayı, kartın enerji bedelidir.')}</p>` +
+    return `<p class="cardgloss">${A('<b>The words on a card.</b> <b>Gear</b>: you wear it and it adds to your power for as long as it stays on. <b>One-shot</b>: play it once in a fight for its bonus, then it is gone. <b>Reaction</b>: an answer to what someone has just done. <b>Hex</b>: it harms one rival, on your turn or in a fight. <b>Trick</b>: its own rule is written on the card. The number in the yellow circle is what the card costs in energy.', '<b>Kartın üstündeki sözler.</b> <b>Eşya</b>: kuşanırsın, üstünde kaldığı sürece gücüne eklenir. <b>Tek kullanımlık</b>: bir dövüşte bir kez oynanır, bonusunu verir ve gider. <b>Tepki</b>: birinin az önce yaptığına verilen cevaptır. <b>Lanet</b>: bir rakibe zarar verir; kendi sıranda ya da bir dövüşte oynanır. <b>Hile</b>: kuralı kartın üstünde yazar. Sarı dairedeki sayı, kartın enerji bedelidir.')}</p>` +
       grid(tx('Door deck: monsters'), MONSTERS.filter(inPack).map(asDoor)) +   // shown as the chosen difficulty makes them
       grid(tx('Door deck: traps and rooms'), ROOMS.filter(inPack)) +
       grid(tx('Loot deck: gear'), kinds(LOOT, 'gear')) +
@@ -5460,7 +5465,7 @@
     } else if (U.sec === 'songs') {
       const Z = ADM.song, all = songList(), F = obj(D.files), fileOf = (sg, l) => sg.wordless ? `bard/${sg.id}.mp3` : `bard/${l}/${sg.id}.mp3`, secs = p => Number(obj(F[p]).duration_s) || 0;
       const dur = p => { const n = Math.round(secs(p)); return n ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : ''; };
-      const EV = { any: A('any time', 'her zaman'), run: A('after someone runs away a second time', 'biri ikinci kez kaçınca'), one: A('after a 1 is rolled on a run', 'kaçış zarı 1 gelince'), hoard: A('when a turn ends on ' + HOARD_GOLD + ' gold or more', 'bir tur ' + HOARD_GOLD + ' altın ya da fazlasıyla bitince') };
+      const EV = { any: A('any time', 'her zaman'), run: A('after someone runs away a second time', 'biri ikinci kez kaçınca'), one: A('after a 1 is rolled on a run', 'kaçış zarı 1 gelince'), hoard: A('when a turn ends on ' + HOARD_GOLD + ' gold or more', 'bir sıra ' + HOARD_GOLD + ' altın ya da fazlasıyla bitince') };
       const halls = rooms.filter(r => (obj(D.defaults.bard).enabled_rooms || []).includes(r));
       const title = sg => esc(LANG === 'tr' ? sg.title_tr || sg.id : sg.title_en || sg.id), other = sg => esc(LANG === 'tr' ? sg.title_en || '' : sg.title_tr || '');
       const list = all.filter(sg => Z.f === 'all' || (Z.f === 'event' ? !!atmSongAfter(sg) : sg.mood === Z.f)), cur = all.find(sg => sg.id === Z.id);
@@ -5547,7 +5552,7 @@
       ['lang', A('Language', 'Dil'), A('The language the game opens in.', 'Oyunun açıldığı dil.')],
       ['n', A('Number of players', 'Oyuncu sayısı'), A('How many seats the start screen shows at first.', 'Başlangıç ekranının ilk gösterdiği koltuk sayısı.')],
       ['danger', A('Monster difficulty', 'Canavar zorluğu'), A('How strong monsters are and how hard they hit.', 'Canavarların ne kadar güçlü olduğu ve ne kadar sert vurduğu.')],
-      ['pace', A('Speed', 'Hız'), A('How long computer turns and animations stay on screen.', 'Bilgisayar turlarının ve animasyonların ekranda kalma süresi.')],
+      ['pace', A('Speed', 'Hız'), A('How long computer turns and animations stay on screen.', 'Bilgisayar sıralarının ve animasyonların ekranda kalma süresi.')],
       ['fx', A('Animations', 'Animasyonlar'), A('Dice, stamps and flying cards.', 'Zarlar, damgalar ve uçan kartlar.')],
       ['sound', A('Sound', 'Ses'), A('All sound: effects, voices and music. The mute button in the menu always stays.', 'Bütün sesler: efektler, seslendirme ve müzik. Menüdeki sessize alma düğmesi her zaman kalır.')],
       ['sfx', A('Effects', 'Efektler'), A('Button taps, dice, cards, hits, coins and the sounds of the scene pictures.', 'Düğme tıkları, zar, kartlar, darbeler, altın ve sahne resimlerinin sesleri.')],
@@ -5555,7 +5560,7 @@
       ['music', A('Music', 'Müzik'), A('Background music and room sound. Players only see this switch once there is a music file.', 'Arka plan müziği ve ortam sesi. Oyuncular bu düğmeyi ancak bir müzik dosyası olunca görür.')],
       ['room', A('Room sound', 'Ortam sesi'), A('The sound of the place around the table: the room, the fire, voices at the next table and the bard. Only heard with an atmosphere chosen.', 'Masanın çevresindeki yerin sesi: ortam, ateş, yan masadaki sesler ve ozan. Yalnızca bir atmosfer seçiliyken duyulur.')],
       ['talk', A('Computer players talk', 'Bilgisayar oyuncuları konuşur'), A('Remarks from computer players in speech bubbles.', 'Bilgisayar oyuncularının konuşma balonundaki lafları.')],
-      ['recap', A('Pause after each computer turn', 'Her bilgisayar turundan sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar turundan sonra bir dokunuş bekler.')],
+      ['recap', A('Pause after each computer turn', 'Her bilgisayar sırasından sonra dur'), A('The game waits for a tap after every computer turn.', 'Oyun her bilgisayar sırasından sonra bir dokunuş bekler.')],
       ['scenes', A('Scene pictures', 'Sahne resimleri'), A('A short moving picture in the middle of the screen at big moments. Off with Animations, too.', 'Büyük anlarda ekranın ortasında kısa, hareketli bir resim. Animasyonlar kapalıyken de kapalıdır.')],
       ['table', A('Fixed table', 'Sabit masa'), A('The game as one screen that does not scroll: rivals at the top, the fight in the middle, your hand at the bottom. Off: the long page that scrolls. To try it on one device without saving, add ?masa to the address.', 'Oyun, kaymayan tek bir ekran olur: rakipler üstte, dövüş ortada, elin altta. Kapalıyken: aşağı kayan uzun sayfa. Kaydetmeden tek bir cihazda denemek için adresin sonuna ?masa ekle.')],
       ['hints', A('Hints', 'İpuçları'), A('One-line tips for new players, each shown once on a device. After the last one the switch turns itself off on that device; switching it on again shows them all again.', 'Yeni oyuncular için tek satırlık ipuçları; her biri bir cihazda bir kez gösterilir. Sonuncusundan sonra düğme o cihazda kendiliğinden kapanır; yeniden açılırsa hepsi baştan gösterilir.')],
