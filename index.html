@@ -17,7 +17,7 @@
 </head>
 <body><meta name="claude:viewport-fit-sides" content="cover">
 <title>Rascals &amp; Relics: Table Brawl</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Titan+One&family=Grandstander:wght@700&family=Nunito:wght@400;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Titan+One&family=Grandstander:wght@600;700;800&family=Nunito:wght@400;700;800&display=swap">
 <style>
   /* Layout: a card table for 2 to 6 players. Scoreboard on top, the door card and the
      decision panel side by side, then the log, then the things of whoever holds the screen. */
@@ -58,10 +58,12 @@
   h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 5vw, 2.3rem); line-height: 1; color: var(--mustard); text-wrap: balance; }
   header p { margin: 4px 0 0; color: var(--muted); }
   h2 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.15rem; text-wrap: balance; }
-  h3 { margin: 0 0 8px; font-size: 0.78rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+  h3 { margin: 0 0 8px; font-family: 'Grandstander', var(--font-body); font-size: 1rem; line-height: 1.2; color: var(--muted); font-weight: 700; }
 
-  button { font-family: var(--font-body); font-weight: 800; font-size: 0.9rem; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 2px solid var(--mustard); background: var(--mustard); color: var(--ink); }
-  button:hover { background: var(--paper); border-color: var(--paper); }
+  :where(button[data-act], button[data-pick]):where(:not(.atmcard)) { box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5); }   /* a pressed button goes down; weight zero, so any button with a shape of its own keeps it */
+  :where(button[data-act], button[data-pick]):where(:active) { translate: 0 2px; }
+  button { font-family: 'Grandstander', var(--font-body); font-weight: 700; font-size: 0.92rem; border-radius: 5px 8px 6px 7px / 7px 5px 8px 6px; padding: 8px 14px; cursor: pointer; border: 2px solid var(--ink); background: var(--mustard); color: var(--ink); }
+  button:hover { background: var(--paper); border-color: var(--ink); }
   button.ghost { background: transparent; color: var(--paper); border-color: var(--felt-line); }
   button.ghost:hover { border-color: var(--paper); background: transparent; }
   button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
@@ -120,7 +122,7 @@
   .optsart .optlist .seg.two button, .optsart .optlist .seg.two button.on { height: 100%; padding: 0; background: none; color: var(--muted); font-size: 0.82rem; text-shadow: none; }
   .optsart .optlist .seg.two button.on { color: var(--ink); }
   .optsart .optlist p { margin: 8px 8px 0; color: var(--muted); text-align: center; text-shadow: none; line-height: 1.35; }
-  #seatroll { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px 16px; background: radial-gradient(circle at 50% 35%, #2b4a42, #14241f 75%); color: var(--paper); text-align: center; overflow: auto; }
+  #seatroll { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 20px 16px; background: linear-gradient(rgba(6, 8, 9, 0.72), rgba(6, 8, 9, 0.72)), var(--atmo-start, url(rascals-art/web/ui/backdrop-start.webp)) center / cover no-repeat #0d1110; color: var(--paper); text-align: center; overflow: auto; }
   #seatroll h2, #seatroll p { margin: 0; }
   #seatroll p { color: #cfd8c8; max-width: 420px; }
   #seatroll .tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; max-width: 720px; }
@@ -139,9 +141,9 @@
   @keyframes seatspin { to { transform: rotate(360deg); } }
   #seatroll .rk { position: absolute; top: -6px; right: 6px; z-index: 1; min-width: 26px; height: 26px; border-radius: 50%; background: var(--mustard); color: var(--ink); font-weight: 900; line-height: 26px; border: 2px solid var(--ink); }
   .hint { margin: 10px 0 0; padding: 8px 12px; border-left: 5px solid var(--mustard); border-radius: 6px; background: rgba(0, 0, 0, 0.28); color: var(--paper); font-size: 0.9rem; }
-  .hint b { color: var(--mustard); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.76rem; margin-right: 6px; }
+  .hint b { color: var(--mustard); font-size: 0.82rem; margin-right: 6px; }
   .awards { margin: 12px 0 4px; display: flex; flex-direction: column; gap: 6px; text-align: left; }
-  .awards h3 { margin: 0 0 2px; font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mustard); }
+  .awards h3 { margin: 0 0 2px; font-size: 0.86rem; color: var(--mustard); }
   .award { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.25); }
   .award > i { flex: none; width: 56px; height: 56px; display: grid; place-items: center; font-style: normal; font-size: 1.5rem; color: var(--mustard); }
   .award > i img { width: 100%; height: 100%; object-fit: contain; }
@@ -287,12 +289,12 @@
   .ticker:hover { background: var(--felt-deep); border-color: var(--paper); }
   .ticker:empty { display: none; }
   .ticker .warn { display: block; color: var(--mustard); margin-bottom: 5px; }
-  .ticker span { display: block; font-size: 0.66rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+  .ticker span { display: block; font-size: 0.72rem; color: var(--muted); font-weight: 800; }
   .ticker.fresh { animation: slide 0.35s ease-out; }
   /* the origins market, folded into one strip: small pictures and names; tap to open the cards */
   .mkt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; width: 100%; text-align: left; background: var(--felt-deep); color: var(--paper); border: 2px solid var(--felt-line); border-radius: 10px; padding: 8px 12px; font-size: 0.84rem; }
   .mkt:hover { background: var(--felt-deep); border-color: var(--paper); }
-  .mkt > span:first-child { font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+  .mkt > span:first-child { font-size: 0.76rem; color: var(--muted); font-weight: 800; }
   .mkt .minis { display: flex; gap: 2px; }
   .mkt .minis i { display: block; width: 30px; height: 34px; }
   .mkt .minis i.dk { box-sizing: border-box; width: 26px; height: 36px; margin-right: 6px; border: 2px solid var(--paper); border-radius: 5px; overflow: hidden; box-shadow: 0 2px 0 #9d9889; }
@@ -330,13 +332,13 @@
   /* the house rules fold away: closed until opened */
   .house { border: 2px solid var(--felt-line); border-radius: 10px; }
   .house + .house { margin-top: -4px; }
-  .house > summary { list-style: none; cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 11px 14px; font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; border-radius: 8px; }
+  .house > summary { list-style: none; cursor: pointer; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 11px 14px; font-family: 'Grandstander', var(--font-body); font-size: 1rem; font-weight: 700; border-radius: 6px; }
   .house > summary::-webkit-details-marker { display: none; }
   .house > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 4px 2px 2px; border-right: 3px solid var(--mustard); border-bottom: 3px solid var(--mustard); transform: rotate(-45deg); transition: transform 0.15s; }
   .house[open] > summary::before { transform: rotate(45deg); }
   .house > summary:hover { background: rgba(251, 246, 230, 0.05); }
   .house > summary:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
-  .house > summary small { color: var(--muted); font-size: 0.74rem; letter-spacing: 0.04em; }
+  .house > summary small { color: var(--muted); font-size: 0.84rem; }
   .house > .inner { display: flex; flex-direction: column; gap: 12px; padding: 2px 14px 14px; }
   .house > .inner > p { margin: 0; }
   @media (prefers-reduced-motion: reduce) { .house > summary::before { transition: none; } }
@@ -348,7 +350,7 @@
   .rules h4:first-child { margin-top: 0; }
   .rule.sub { margin-left: 22px; padding-left: 10px; border-left: 2px solid var(--felt-line); }
   .rule.na { opacity: 0.55; }
-  .rule .tag { font-style: normal; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mustard); margin-left: 6px; }
+  .rule .tag { font-style: normal; font-size: 0.74rem; font-weight: 800; color: var(--mustard); margin-left: 6px; }
   .adm .rule { flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px solid var(--felt-line); }
   .adm .rules { max-width: none; }
   .adm .pairbtn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -401,14 +403,14 @@
   .table > .panel { grid-column: 2; grid-row: 1 / span 2; }
   /* the decks: face-down piles the cards are dealt from */
   .decks { display: flex; gap: 14px; align-items: flex-start; padding: 2px 4px 6px 0; }
-  .deck { position: relative; flex: 1 1 0; max-width: 72px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); text-align: center; }
+  .deck { position: relative; flex: 1 1 0; max-width: 72px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 0.74rem; font-weight: 800; color: var(--muted); text-align: center; }
   .deck .pile, .dealt { display: block; aspect-ratio: 5 / 7; border: 3px solid var(--paper); border-radius: 8px; overflow: hidden; background: var(--plum); }
   .deck .pile { width: 100%; box-shadow: 0 3px 0 #cfc8b3, 0 6px 0 #9d9889, 0 9px 8px rgba(0, 0, 0, 0.4); }
   .deck .pile.few { box-shadow: 0 3px 0 #cfc8b3, 0 6px 6px rgba(0, 0, 0, 0.4); }
   .deck .pile > *, .dealt > * { display: block; width: 100%; height: 100%; object-fit: cover; }
   .deck b { position: absolute; top: -7px; right: -7px; min-width: 24px; padding: 3px 5px; border-radius: 999px; background: var(--mustard); color: var(--ink); border: 2px solid var(--ink); font-size: 0.74rem; line-height: 1; letter-spacing: 0; }
   .dealt { width: 62px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.3); }
-  .panel { background: var(--felt-deep); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .panel { background: var(--felt-deep); border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ink); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .panel p { margin: 0; color: var(--muted); max-width: 62ch; }
   .panel p b { color: var(--paper); }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -459,7 +461,7 @@
   /* worn gear: one cell per slot, the item shown as its full card, empty slots left visible */
   .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .slot { border: 2px dashed var(--felt-line); border-radius: 10px; padding: 6px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .slot .lbl { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); padding: 0 4px; }
+  .slot .lbl { font-size: 0.76rem; font-weight: 800; color: var(--muted); padding: 0 4px; }
   .slot .card { flex: 1; }
   .slot .none { color: var(--felt-line); font-weight: 700; padding: 0 4px 4px; }
   .card .acts .note { overflow-wrap: anywhere; }
@@ -985,22 +987,105 @@
   @keyframes atmoglow { from { opacity: 0.55; } to { opacity: 1; } }
   html.atmo-still body::after { animation: none; }
   /* the near edge of the table, with the atmosphere's things on it: the very end of the long page, under the hand. The fixed table has no room for it. */
-  .whobox { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: relative; }
-  .seatpic { display: none; }
-  @media (min-width: 900px) {
-    .whobox { padding-right: 330px; min-height: 300px; }
-    .seatpic { display: block; position: absolute; right: 10px; top: 0; width: 300px; height: 300px; pointer-events: none; }
-    .seatpic img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  }
   #atmoedge { display: none; }
   #atmosides { display: none; }
   @media (min-width: 1500px) {   /* only where there is an empty band of 220 px or more on each side of the game; never on a phone */
-    html.atmo-sides #atmosides { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    html.atmo-sides #atmosides { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; }   /* below the page: at 0 it would cover every plain panel and text */
     #atmosides i { position: absolute; top: 0; bottom: 0; width: min(40vh, calc((100vw - 1060px) / 2)); background-repeat: no-repeat; background-size: auto 100%; }
     #atmosides .l { left: 0; background-image: var(--atmo-side-l); background-position: right center; }   /* each picture is held by its inner edge, where it melts into the page */
     #atmosides .r { right: 0; background-image: var(--atmo-side-r); background-position: left center; }
     html.atmo-back #atmosides { background: var(--atmo-back) center / cover no-repeat; }   /* one picture of the whole room behind the game, where it has been painted; it replaces the two bands */
     html.atmo-back #atmosides i { display: none; }
+    html.atmo-back body.tbl #atmoprops { display: none; }   /* the loose things were made to lie on the mat; in front of a painted room they would hang in the air */
+  }
+  /* ---------- the start screen: the room fills the window, the table stands in it, the menu hangs beside it on wooden signs ---------- */
+  body.titlepg { padding-block: 14px 24px; }
+  .titlepg #atmosides { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(rgba(6, 8, 9, 0.35), rgba(6, 8, 9, 0.1) 30%, rgba(6, 8, 9, 0.45)), var(--atmo-start, url(rascals-art/web/ui/backdrop-start.webp)) center / cover no-repeat; }
+  .titlepg #atmosides i { display: none; }
+  .wrap.title { gap: 10px; }
+  html.uiart .wrap.title:not(.playing) header { display: block; position: static; min-height: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; text-align: center; }
+  html.uiart .wrap.title:not(.playing) header::after { content: none; }
+  .wrap.title header .tagline, .wrap.title .menu button:not(.ib) { display: none; }
+  html.uiart .wrap.title:not(.playing) h1.logo img { width: min(64%, 270px); margin: 0 auto; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, 0.55)); }
+  html.uiart .wrap.title:not(.playing) h1.logo span { margin: 4px 0 0; font-size: 1.05rem; letter-spacing: 0; text-transform: none; text-shadow: 0 2px 0 #000, 0 0 12px #000; }
+  .wrap.title .menu { position: absolute; z-index: 3; top: max(10px, env(safe-area-inset-top, 0px)); left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); flex-direction: column; align-items: flex-end; pointer-events: none; }
+  .wrap.title .menu button { pointer-events: auto; }
+  html.uiart .wrap.title:not(.playing) .menu .ib { width: 44px; height: 44px; min-width: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 50%; box-shadow: none; background: rgba(10, 8, 6, 0.6); }
+  .wrap.title .menu .ib img { width: 34px; height: 34px; }
+  .wrap.title #atmobtn { position: absolute; top: 0; left: 0; }
+  #setup { min-width: 0; }
+  .title #setup { display: flex; flex-direction: column; gap: 14px; }
+  .title .stage { order: 1; min-width: 0; }
+  .title .signs { order: 2; }
+  /* signs: planks of the same wood as the trays in the game, each nailed up a little differently */
+  .signs { display: flex; flex-direction: column; gap: 9px; }
+  .sign { position: relative; min-height: 52px; padding: 8px 30px; border: 3px solid #120c07; border-radius: 5px 8px 4px 7px / 8px 4px 7px 5px; color: #fbeccb; background: linear-gradient(rgba(255, 226, 170, 0.14), transparent 35%, rgba(0, 0, 0, 0.3)), url(rascals-art/web/texture/wood.webp) center / 300px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55); font-family: 'Grandstander', var(--font-body); font-weight: 800; font-size: 1.18rem; line-height: 1.15; text-align: left; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.75); }
+  .sign small { display: block; margin-top: 2px; font-family: var(--font-body); font-weight: 700; font-size: 0.84rem; color: #ecd2a0; }
+  .sign::before, .sign::after { content: ''; position: absolute; top: calc(50% - 5px); width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c8c2b4, #3c3832 70%); box-shadow: 0 1px 0 #000; }
+  .sign::before { left: 10px; } .sign::after { right: 10px; }
+  .sign:nth-child(odd) { transform: rotate(-0.7deg); } .sign:nth-child(even) { transform: rotate(0.6deg); background-position: 0 0, 40% 70%; }
+  .sign:hover, .sign.on { border-color: #120c07; color: #fff; background: linear-gradient(rgba(255, 190, 80, 0.4), rgba(255, 170, 60, 0.12) 60%, rgba(0, 0, 0, 0.15)), url(rascals-art/web/texture/wood.webp) center / 300px; }
+  .sign:active { translate: 0 3px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.55); }
+  /* the table: on a phone the six chairs are three above and three below */
+  .tbltop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-areas: 's6 s1 s2' 't t t' 's5 s4 s3'; gap: 4px 7px; align-items: end; }
+  .tbltop .seats { grid-area: t; position: relative; width: min(100%, 340px); aspect-ratio: 1; margin: 0 auto; pointer-events: none; }
+  .tbltop .seats img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tbltop .hats { z-index: 3; }
+  .p1 { grid-area: s1; } .p2 { grid-area: s2; } .p3 { grid-area: s3; } .p4 { grid-area: s4; } .p5 { grid-area: s5; } .p6 { grid-area: s6; }
+  .p3, .p4, .p5 { align-self: start; }
+  /* a name card: folded paper with ink on it */
+  .place { position: relative; z-index: 1; min-width: 0; padding: 5px 6px 7px; border: 3px solid var(--ink); border-radius: 3px 5px 4px 6px; background: #f2e3c2 url(rascals-art/web/texture/paper.webp); background-blend-mode: multiply; color: var(--ink); box-shadow: 0 4px 0 rgba(0, 0, 0, 0.5); }
+  .p1, .p5, .p3 { transform: rotate(-1.2deg); } .p2, .p4, .p6 { transform: rotate(1deg); }
+  .place input[type=text] { box-sizing: border-box; display: block; width: 100%; padding: 3px 2px; border: 0; border-bottom: 2px solid rgba(28, 35, 33, 0.35); border-radius: 0; background: none; color: var(--ink); font-family: 'Grandstander', var(--font-body); font-weight: 800; font-size: 0.84rem; text-align: center; text-overflow: ellipsis; }
+  .place input[type=text]:focus-visible { outline: 3px solid var(--rust); outline-offset: 0; }
+  .place > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 5px; }
+  .place > div button { flex: 1 1 auto; min-height: 32px; padding: 2px 5px; border: 2px solid var(--ink); border-radius: 4px; background: #fffaf0; color: var(--ink); box-shadow: none; font-size: 0.8rem; }
+  .place > div .lvl { background: var(--rust); color: #fff; }
+  .place > div button:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .place .leave { position: absolute; top: -21px; right: -13px; width: 32px; height: 32px; padding: 0; border: 3px solid var(--ink); border-radius: 50%; background: #a8352b; color: #fff; box-shadow: none; font-size: 0.8rem; line-height: 1; }
+  .place.free { align-self: center; min-height: 48px; border: 3px dashed #f2e3c2; background: rgba(10, 8, 6, 0.62); color: #f2e3c2; box-shadow: none; font-family: 'Grandstander', var(--font-body); font-weight: 700; font-size: 0.95rem; line-height: 1.1; }
+  .place.free:hover { background: #f2e3c2; color: var(--ink); }
+  /* the ribbon across the table deals the cards */
+  .tbltop .dealbtn { grid-area: t; z-index: 2; justify-self: center; align-self: start; box-sizing: border-box; width: 218px; height: 64px; margin-top: min(57%, 196px); padding: 0 34px 11px; border: 0; border-radius: 0; background: url(rascals-art/web/ui/ribbon.webp) center / 100% 100% no-repeat; color: var(--ink); box-shadow: none; font-family: var(--font-display); font-weight: 400; font-size: 1.02rem; white-space: nowrap; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.5)); transition: transform 0.12s; }
+  .tbltop .dealbtn:hover { transform: scale(1.05); } .tbltop .dealbtn:active { transform: scale(0.97); }
+  .wrap:lang(en) .dealbtn { font-size: 0.86rem; }   /* the English letters are wider */
+  .tblnote { margin: 10px auto 0; max-width: 46ch; text-align: center; font-weight: 700; font-size: 0.86rem; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+  /* a board: the same dark wood and gold edge as the Options box */
+  .board { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 18px 18px 22px; border: 3px solid #9f7934; border-radius: 10px; background: #3a2616 url(rascals-art/web/ui/opts-bg.webp) 0 0 / 256px; box-shadow: 0 0 0 3px #120c07, 0 14px 34px rgba(0, 0, 0, 0.6); }
+  .board p { margin: 0; max-width: 62ch; color: #e2d3b4; } .board h2 { color: var(--mustard); font-size: 1.35rem; }
+  .board h3, .board h4 { margin: 10px 0 0; } .board .rule span, .board .seat small { color: #d4c29c; }
+  .boardhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+  .board .rules h4 { font-family: 'Grandstander', var(--font-body); font-size: 1.05rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--mustard); }
+  .board h3 { font-size: 1.15rem; color: var(--paper); }
+  .board button.ghost { border-color: #9f7934; background: rgba(0, 0, 0, 0.3); }
+  .optsart .board .rule > button { flex: none; width: 68px; min-width: 0; height: 36px; padding: 0; border: 0; box-shadow: none; font-size: 0; background: url(rascals-art/web/ui/opts-switch-on.webp) center / contain no-repeat; }   /* the painted switches of the Options box; the word On or Off stays for a screen reader */
+  .optsart .board .rule > button.ghost { background-image: url(rascals-art/web/ui/opts-switch-off.webp); }
+  .board input[type=text] { border-color: #120c07; background: #f2e3c2; color: var(--ink); }
+  .board .house { border-color: #120c07; background: rgba(0, 0, 0, 0.22); }
+  .title .resume { order: 0; margin: 0; border: 3px solid var(--ink); border-radius: 3px 6px 4px 7px; background: #f2e3c2 url(rascals-art/web/texture/paper.webp); background-blend-mode: multiply; color: var(--ink); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.5); }
+  .title .resume p { color: #4a4437; } .title .resume button.ghost { color: var(--ink); background: transparent; border-color: var(--ink); }
+  @media (min-width: 900px) {
+    .titlepg #atmosides { background: linear-gradient(90deg, rgba(6, 8, 9, 0.35), rgba(6, 8, 9, 0.05) 45%, rgba(6, 8, 9, 0.2)), var(--atmo-back, var(--atmo-start, url(rascals-art/web/ui/backdrop-start.webp))) center / cover no-repeat; }
+    .wrap.title { max-width: 1180px; display: grid; grid-template-columns: 310px minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 46px; min-height: calc(100vh - 38px); align-content: center; }
+    .wrap.title .menu { flex-direction: row; justify-content: flex-end; }
+    .wrap.title #atmobtn { position: static; }
+    .wrap.title > header { grid-area: 1 / 1; align-self: end; padding-top: min(9vh, 90px) !important; }
+    html.uiart .wrap.title:not(.playing) h1.logo img { width: 100%; }
+    .title #setup { display: contents; }
+    .title .signs { grid-area: 3 / 1; gap: 12px; align-self: start; margin-top: 20px; }
+    .title .resume { grid-area: 2 / 1; margin-top: 20px; }
+    .title .stage { grid-area: 1 / 2 / span 3 / auto; align-self: center; }
+    .board { max-height: calc(100vh - 110px); overflow: auto; }
+    .tbltop { --t: max(300px, min(600px, 100vh - 262px, 100vw - 540px)); position: relative; display: block; width: calc(var(--t) + 150px); height: calc(var(--t) + 138px); margin: 0 auto; }
+    .tbltop .seats { position: absolute; left: 75px; top: 64px; width: var(--t); margin: 0; }
+    .place { position: absolute; width: 186px; padding: 6px 9px 9px; }
+    .place input[type=text] { font-size: 1.1rem; }
+    .place.free { width: 150px; }
+    .p1 { left: calc(50% - 93px); top: 0; } .p4 { left: calc(50% - 93px); bottom: 0; } .p4.free { left: calc(50% - 75px); bottom: 16px; }
+    .p2, .p3 { right: 0; } .p5, .p6 { left: 0; }
+    .p2, .p6 { top: calc(64px + var(--t) * 0.37); } .p3, .p5 { top: calc(64px + var(--t) * 0.83); }
+    .tbltop .dealbtn { position: absolute; left: calc(50% - 150px); top: calc(64px + var(--t) * 0.59); width: 300px; height: 86px; margin: 0; padding: 0 46px 15px; font-size: 1.4rem; }
+    .wrap:lang(en) .dealbtn { font-size: 1.18rem; }
   }
   html.atmo-edge body:not(.tbl) #atmoedge { display: block; aspect-ratio: 1040 / 220; margin: 8px 0 -40px; background: var(--atmo-edge) center bottom / 100% 100% no-repeat; pointer-events: none; }
   @media (max-width: 1072px) { html.atmo-edge body:not(.tbl) #atmoedge { margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); } }
@@ -4889,11 +4974,7 @@
   }
   function renderSetup() {
     $('#game').hidden = true; $('#setup').hidden = false;
-    let seats = '';
-    for (let k = 0; k < CFG.n; k++) {
-      const s = CFG.seats[k];
-      seats += `<div class="seat"><span class="no">${k + 1}</span><input type="text" maxlength="18" data-seat="${k}" value="${esc(s.name)}" aria-label="${tl`Name of player ${k + 1}`}">${btn('cfg:kind:' + k, s.human ? tx('Human') : tx('Computer'), 'ghost')}${s.human ? '' : btn('cfg:lvl:' + k, tx(AI[s.ai == null ? 1 : s.ai].name), 'ghost lvl')}</div>`;
-    }
+    $('.wrap').classList.toggle('title', !ADMIN_MODE || !!NET.role); document.body.classList.toggle('titlepg', !ADMIN_MODE || !!NET.role);
     if (ADMIN_MODE && !NET.role) { $('#setup').innerHTML = adminHTML(); admFilter(); songSlot(); return; }
     const onOff = on => on ? tx('On') : tx('Off'), shownRules = RULE_DEFS.filter(r => !r.hide), changed = shownRules.filter(r => RULES[r.k] !== r.on).length;
     // rules in groups; a rule that needs another one is set in under it and greyed out while that one is off
@@ -4912,21 +4993,34 @@
     const aiFold = fold('ai', tx('Computer players'), tx(AI[CFG.ai].name), `<div class="row">${AI.map((a, k) => btn('cfg:ai:' + k, tx(a.name), k === CFG.ai ? '' : 'ghost')).join('')}</div><p>${tx(AI[CFG.ai].text)}</p>`);
     const dangerFold = OPT_HIDE.danger && !NET.role ? '' : `<div class="row">${btn('cfg:dangernext:0', tl`Monster difficulty: ${tx(danger().name)}`, 'ghost')}</div><p class="empty">${tx(danger().text)}</p>`;
     if (NET.role) {   // in an online room: the room takes the place of "who is playing"; only the host sets the rules
-      $('#setup').innerHTML = `<div class="panel">${roomHTML()}${ui('divider')}` +
-        (NET.role === 'host' ? aiFold + dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</div>';
+      $('#setup').innerHTML = `<div class="stage"><section class="board">${roomHTML()}${ui('divider')}` +
+        (NET.role === 'host' ? aiFold + dangerFold + fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'), `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` + (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : '') + '</section></div>';
       return;
     }
     if (FOLD_OPEN.online == null && netKind() && netRecall()) FOLD_OPEN.online = true;   // a room to come back to: show the way in at once
-    $('#setup').innerHTML = `<div class="panel">` + resumeHTML() +
-      (netKind() ? fold('online', tx('Play online'), tx('each on their own device'), onlineHTML()) : '') +
-      `<div class="whobox"><div class="seatpic" aria-hidden="true"><img src="rascals-art/web/ui/start-seats.webp" alt="" draggable="false" onerror="this.parentNode.remove()">${Array.from({ length: CFG.n }, (_, k) => `<img src="rascals-art/web/ui/start-seat-${k + 1}.webp" alt="" draggable="false" onerror="this.remove()">`).join('')}</div><h2>${tx('Who is playing?')}</h2><p>${tx('Two to six players. Humans share this screen and pass it around; computer players fill the other seats.')}</p>` +
-      (OPT_HIDE.n ? '' : `<div class="row">${[2, 3, 4, 5, 6].map(n => btn('cfg:n:' + n, tl`${n} players`, n === CFG.n ? '' : 'ghost')).join('')}</div>`) + seats + (CFG.seats.slice(0, CFG.n).some(s => !s.human) ? `<p class="empty">${tx('Tap Human or Computer to change who sits in a seat. Tap a computer player\'s level to change it: Beginner, Medium, Hard or Mastermind.')}</p>` : '') + '</div>' +
-      dangerFold + `<div class="row">${btn('again', tx('Deal the cards'))}</div>${ui('divider')}` +
-      fold('house', tx('House rules'), changed ? tl`${changed} changed` : tx('starting settings'),
-        `<p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
-        (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) +
-      '</div>';
+    // The start screen is the table itself: a name card at every chair, the ribbon on the table deals. The signs open a board in its place.
+    const view = SETUP_VIEW || (FOLD_OPEN.online && netKind() ? 'online' : 'table');
+    const lvlName = q => tx(AI[q.ai == null ? 1 : q.ai].name);
+    const chair = k => {
+      const s = CFG.seats[k];
+      if (k < CFG.n) return `<div class="place p${k + 1}"><input type="text" maxlength="18" data-seat="${k}" value="${esc(s.name)}" aria-label="${tl`Name of player ${k + 1}`}"><div>${btn('cfg:kind:' + k, s.human ? tx('Human') : tx('Computer'))}${s.human ? '' : btn('cfg:lvl:' + k, lvlName(s), 'lvl')}</div>` +
+        (k === CFG.n - 1 && CFG.n > 2 && !OPT_HIDE.n ? `<button type="button" class="leave" data-act="cfg:n:${k}" aria-label="${A('Take this player away', 'Bu oyuncuyu kaldır')}" title="${A('Take this player away', 'Bu oyuncuyu kaldır')}">✕</button>` : '') + '</div>';
+      return k === CFG.n && !OPT_HIDE.n ? `<button type="button" class="place p${k + 1} free" data-act="cfg:n:${k + 1}">${A('Add a player', 'Oyuncu ekle')}</button>` : '';
+    };
+    const img = f => `<img src="rascals-art/web/ui/${f}.webp" alt="" draggable="false" onerror="this.remove()">`;
+    const table = `<div class="tbltop"><div class="seats" aria-hidden="true">${img('start-seats')}</div><div class="seats hats" aria-hidden="true">${Array.from({ length: CFG.n }, (_, k) => img('start-seat-' + (k + 1))).join('')}</div>${[0, 1, 2, 3, 4, 5].map(chair).join('')}${btn('again', tx('Deal the cards'), 'dealbtn')}</div>` +
+      `<p class="tblnote">${A('Touch Human or Computer to change who sits there. Humans share this screen and pass it around.', 'Kimin oturacağını değiştirmek için İnsan ya da Bilgisayar yazısına dokun. İnsanlar bu ekranı elden ele geçirir.')}</p>`;
+    const board = (title, body) => `<section class="board"><div class="boardhead"><h2>${title}</h2>${btn('cfg:view:table', A('Back to the table', 'Masaya dön'))}</div>${body}</section>`;
+    const sign = (v, label, note) => `<button type="button" class="sign${view === v ? ' on' : ''}" data-act="cfg:view:${view === v ? 'table' : v}">${label}${note ? `<small>${note}</small>` : ''}</button>`;
+    const rulesNote = [OPT_HIDE.danger ? '' : tx(danger().name), changed ? tl`${changed} changed` : ''].filter(Boolean).join(', ');
+    $('#setup').innerHTML = resumeHTML() +
+      `<div class="signs">${netKind() ? sign('online', tx('Play online'), tx('each on their own device')) : ''}${sign('rules', A('Difficulty and house rules', 'Zorluk ve ev kuralları'), rulesNote)}` +
+      `<button type="button" class="sign" data-sheet="how">${A('How to play', 'Nasıl oynanır')}</button><button type="button" class="sign" data-sheet="cards">${A('All the cards', 'Bütün kartlar')}</button></div>` +
+      `<div class="stage">${view === 'online' ? board(tx('Play online'), onlineHTML()) : view === 'rules' ? board(A('Difficulty and house rules', 'Zorluk ve ev kuralları'), dangerFold +
+        `<h3>${tx('House rules')}</h3><p>${tx('Switch rules on or off for this table. The balance was tested with the starting settings only.')}</p><div class="rules">${rules}</div>` +
+        (changed ? `<div class="row">${btn('cfg:rule:reset', tx('Back to the starting settings'), 'ghost')}</div>` : '')) : table}</div>`;
   }
+  let SETUP_VIEW = '';   // display only: what stands on the start screen now: the table, or the board of one of the signs
   const FOLD_OPEN = {};   // display only: which sections are open, kept so a section does not fold shut each time something in it is switched
   document.querySelector('#setup').addEventListener('toggle', e => { const k = e.target.dataset && e.target.dataset.fold; if (k) FOLD_OPEN[k] = e.target.open; }, true);
   function cardListHTML() {
@@ -4989,7 +5083,7 @@
     document.body.classList.toggle('tbl', T); placeMenu(T);
     if (!S) { if (['view', 'log', 'market', 'stall', 'menu', 'card', 'gear', 'pack', 'goals', 'shop'].includes(SHEET)) sheet(''); renderSetup(); return; }
     if (!T && ['menu', 'card', 'gear', 'pack', 'goals', 'shop'].includes(SHEET)) { sheet(''); return; }   // the layout was switched off while one of its pop-ups was open
-    $('#setup').hidden = true; $('#game').hidden = false;
+    $('#setup').hidden = true; $('#game').hidden = false; $('.wrap').classList.remove('title'); document.body.classList.remove('titlepg');
     $('#tblmenu').hidden = $('#tblhow').hidden = $('#tblopts').hidden = !T; $('#tblhow').title = A('How to play', 'Nasıl oynanır'); $('#tblhow').setAttribute('aria-label', A('How to play', 'Nasıl oynanır')); if (T) $('#tblopts').innerHTML = ui('btn-settings', 'ic') || '⚙';
     $('#game').classList.toggle('choosing', T && !!S.prompt && S.prompt.i === S.viewer && (S.prompt.kind === 'prof' || S.prompt.kind === 'origin'));   // before the game has begun there is no hand to play: the choice has the whole screen
     const pr = S.prompt, prKey = pr ? pr.i + ':' + pr.kind + ':' + S.asks : '';   // a guest gets the question as a fresh copy with every picture of the game, so it is told apart by what it asks, not by which copy it is
@@ -5936,6 +6030,7 @@
     if (NET.role === 'host' && S && S.prompt && S.prompt.i !== S.viewer) return;   // the host cannot answer for another player
     if (name === 'cfg') {
       if (x === 'n') CFG.n = Number(y);
+      else if (x === 'view') { SETUP_VIEW = y; FOLD_OPEN.online = y === 'online'; render(); const st = document.querySelector('#setup .stage'); if (st && st.getBoundingClientRect().top < 0) st.scrollIntoView({ block: 'start' }); return; }
       else if (x === 'recap') CFG.recap = !CFG.recap;
       else if (x === 'rec') CFG.rec = !CFG.rec;
       else if (x === 'fx') CFG.fx = !CFG.fx;
